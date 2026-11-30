@@ -36,8 +36,9 @@ identifiers is a live concern.
 
 **What we present.** The ISO flavor as the proof of depth: one grammar
 covering the printed scheme's full stage and type system; the RFC 5141 gap
-(a published URN form that drops the year — RFC 5141-bis work is in the
-repo, `docs/RFC-5141-BIS-COMPLIANCE-REPORT.md`) alongside the lossless
+(a published URN form that drops the year — the compliance report against
+RFC 5141-bis is `docs/RFC-5141-BIS-COMPLIANCE-REPORT.md`) alongside the
+lossless
 complement; the corpus row counts; the playground parsing TC 154's own
 published references live.
 
