@@ -24,6 +24,9 @@
         atom "typed_stage.type_code", "tstypecode"
         atom "typed_stage.harmonized_stages", "tshs", kind: :list
         atom "identifiers", "ids", kind: :ids
+        # The document graph (issue #806): the consolidated edge toward the
+        # first member.
+        atom "relations", "edges", kind: :edges
         type "pubid:bsi:adopted-european-norm", "aen", core: []
         type "pubid:bsi:adopted-international-standard", "ais", core: []
         type "pubid:bsi:amendment", "amd", core: ["number"]

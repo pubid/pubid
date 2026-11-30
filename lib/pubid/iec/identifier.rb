@@ -189,6 +189,9 @@ module Pubid
         map "stage", with: { to: :stage_to_kv, from: :stage_from_kv }
         # A Boolean attribute whose `false` default ::Pubid::Identifier#to_hash
         # already drops, so a plain map suffices (the GB spelling).
+        # The document graph (issue #806): the consolidated edge toward the
+        # first member.
+        map "relations", to: :relations
       end
 
       # --- publisher: primary only when non-default; copublishers as a list ---

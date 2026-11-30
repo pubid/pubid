@@ -87,6 +87,10 @@ module Pubid
       atom "note", "note"
       atom "parenthetical_content", "paren"
       atom "relationships.*.relationship_type", "rel"
+      # The document graph (issue #806): the typed edges — supersedes,
+      # revises, amends and the attested reaffirmation/redesignation faces
+      # — each carrying its parsed targets.
+      atom "relations", "edges", kind: :edges
       # Identifiers an IEEE id nests.
       atom "ieee_identifier", "ieeeid", kind: :id
       atom "iec_identifier", "iecid", kind: :id

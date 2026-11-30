@@ -78,6 +78,11 @@ module Pubid
             identifier.public_send(setter, realized) if attrs.key?(key.to_sym)
           end
         end
+        # The construction tail (issue #806): the loop above assigns through
+        # setters — the parse path for every flavor building on this shared
+        # loop — so the relation faces (ISO's nested `base`, the parsed
+        # relationships) are on the identifier only now.
+        identifier.derive_relations!
       end
 
       def handle_key(_identifier, _key, _value)

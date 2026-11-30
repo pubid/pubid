@@ -115,8 +115,51 @@ module Pubid
         when :int then typed(value, Integer, atom, schema).to_s
         when :id then nested(typed(value, Hash, atom, schema))
         when :ids then nested_list(typed(value, Array, atom, schema))
+        when :edges then edge_list(typed(value, Array, atom, schema), atom,
+                                   schema)
         else slot_value(value, atom, schema)
         end
+      end
+
+      # The document graph (issue #806): one segment per edge, joined by a
+      # top-level comma. An edge is "<type>-(<targets>)" — the type word
+      # ("supersedes"), then the nested identifier list — extended in a
+      # fixed order by the optional face clauses an "as amended by …" face
+      # carries: "-(<intermediate amendments>)", then "-approved". "-"
+      # separates and not ":", because a top-level ":" would end the atom
+      # token; everything bracketed is paren-protected from the splitters.
+      # The relation type words never carry a "-" (Components::Relation
+      # validates that), so the type reads unambiguously before the first
+      # bracketed group.
+      def edge_list(edges, atom, schema)
+        edges.map do |edge|
+          edge_value(typed(edge, Hash, atom, schema), atom, schema)
+        end.join(",")
+      end
+
+      def edge_value(edge, atom, schema)
+        type = edge["type"]
+        unless type.is_a?(String) &&
+            ::Pubid::Components::Relation::TYPE_NAME.match?(type)
+          raise Errors::InvalidInputError,
+                "#{schema.type} #{atom.path}: #{type.inspect} is not a " \
+                "relation type"
+        end
+
+        targets = edge["targets"]
+        unless targets.is_a?(Array) && targets.any?
+          raise Errors::InvalidInputError,
+                "#{schema.type} #{atom.path}: the #{type} edge states no " \
+                "targets"
+        end
+
+        parts = ["#{type}-(#{nested_list(targets)})"]
+        intermediates = edge["intermediate_amendments"]
+        if intermediates.is_a?(Array) && intermediates.any?
+          parts << "(#{nested_list(intermediates)})"
+        end
+        parts << "approved" if edge["approved_amendments_flag"]
+        parts.join("-")
       end
 
       # The value of a :string, :bool or list atom, or of a facet.

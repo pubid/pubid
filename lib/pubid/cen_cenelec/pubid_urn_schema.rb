@@ -30,6 +30,9 @@ module Pubid
       atom "stage", "stage"
       atom "adopted", "adopted", kind: :id
       atom "identifiers", "ids", kind: :ids
+      # The document graph (issue #806): the consolidated edge toward the
+      # first member.
+      atom "relations", "edges", kind: :edges
 
       type "pubid:cencenelec:adopted-european-norm", "aen", core: []
       type "pubid:cencenelec:amendment", "amd"

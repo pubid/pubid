@@ -371,7 +371,8 @@ RSpec.describe "Pubid::BsiPfs parity with the coded Pubid::Bsi" do
       expect(plain.to_mr_string).to eq("bs.10125.2014")
       expect(plain.to_pubid_urn)
         .to eq("urn:pubid:bsi:consol:ids-(bsi:bs:10125:year-2014)," \
-               "(bsi:bs:10125:year-2014:amd:1:year-2016)")
+               "(bsi:bs:10125:year-2014:amd:1:year-2016):edges-consolidates-" \
+               "((bsi:bs:10125:year-2014))")
 
       adopted = Pubid::BsiPfs.parse("BS EN 1005-1:2001+A1:2008")
       expect(adopted).to be_a(Pubid::BsiPfs::Identifiers::ConsolidatedIdentifier)

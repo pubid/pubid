@@ -108,3 +108,5 @@ and `typed_stage` serialize every registry field, so each field is its own
 atom (`typeabbr-`, `stagehs-`, `tsabbr-` …; `typed_stage.abbr` is a list)
 — the NIST ruling; reducing them would change `to_hash` and need a
 re-crawl.
+
+- **The consolidated bundle states `consolidates` (issue #806)**: `ConsolidatedIdentifier` includes `Components::Relation::ConsolidatedEdge` — one edge toward `identifiers.first` on the additive `relations` wire key; the URN schema carries the `edges-` atom.

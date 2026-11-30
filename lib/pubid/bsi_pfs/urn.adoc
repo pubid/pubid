@@ -11,7 +11,10 @@ The PFS-compiled module-composition flavor of bsi (pubid/pubid#706 §4 —
 the first module-composition proof flavor, `definitions/bsi.pfs` in
 pubid-grammar). The composed definition declares the scheme-canonical
 tags with a narrowed atom table (`pub-`, `part-`, `year-`, the adopted
-node and the consolidated `ids`), registered under the `bsi_pfs` flavor
+node and the consolidated `ids`, followed by `edges-` (`relations`,
+issue #806 — a consolidated bundle states
+`edges-consolidates-((<first member>))`)), registered under the
+`bsi_pfs` flavor
 key. to_pubid_urn emits and round-trips on every absorbed face: the
 plain BS face, the composed consolidated bundles and the PAS
 designation, and the adoption wrappers — the codec composes nested

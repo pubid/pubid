@@ -532,6 +532,19 @@ module Pubid
     attribute :stage, Components::Stage
     attribute :locality, Components::Locality
     attribute :typed_stage, Components::TypedStage
+    # The document graph (issue #806): the typed relation edges the
+    # identifier's own faces state — "Supersedes X", "Revision of X",
+    # "Amendment to X (as amended by …)", the consolidated +AMD+COR chains.
+    # Derived once at construction ({Identifier.derive_relations}), carried
+    # on the wire additively: an identifier without relation faces
+    # serializes exactly as before, the empty collection lutaml omits.
+    # Equality skips it (`equality_ignored`): a parsed face and a stored row
+    # that keeps only the face's type must stay one document to a search —
+    # the derivation of the one cannot survive the other's wire. Assert the
+    # edges themselves, not `==`, when a spec needs them to round-trip.
+    attribute :relations, Components::Relation, collection: true,
+                initialize_empty: true
+    equality_ignored :relations
     # "All parts" is a class, not a flag: see {Pubid::AllParts}. These two
     # readers keep a caller that read the old attribute working.
     # rubocop:disable Naming/PredicateMethod
@@ -776,6 +789,59 @@ module Pubid
       attrs = self.class.normalize_init_attributes(attrs)
       attrs[:_type] ||= self.class.polymorphic_name
       super
+      derive_relations!
+    end
+
+    # Fill `relations` once, from the relation-bearing attributes already
+    # assigned on this identifier. The construction tail — the base
+    # `initialize`, the IEEE and NIST overrides at the end of their
+    # hand-assignment loop, and the shared builder loop after
+    # `assign_attributes` — so a parsed face and a manually built
+    # identifier derive alike. Edges the caller stated explicitly win:
+    # `new(relations: [...])` is never overwritten. `from_hash` restores
+    # `relations` from the wire through the same assignment path and never
+    # passes through here with attributes, so a stored row is never
+    # re-derived — an index row that predates the graph key round-trips
+    # byte-identically.
+    def derive_relations!
+      return if relations&.any?
+
+      edges = derive_relations
+      self.relations = edges unless edges.empty?
+    end
+
+    # The relation edges (issue #806, {Components::Relation}) this
+    # identifier's own relation-bearing attributes state. The generic
+    # derivation reads only the attributes this class declares, so every
+    # flavor without the IEEE machinery answers `[]`: the parsed
+    # `relationships` faces (whose targets ride the runtime
+    # `related_identifiers`), and the direct `supersedes` / `revision_of`
+    # attributes an index row written before this change carries. A flavor
+    # whose relation face lives elsewhere overrides this — the consolidated
+    # bundles state `consolidates` toward their first member
+    # ({Components::Relation::ConsolidatedEdge}), the ISO amendment states
+    # `amends` toward its base.
+    #
+    # @return [Array<Components::Relation>] may be empty; never nil
+    def derive_relations
+      edges = []
+      if self.class.attributes.key?(:relationships)
+        Array(relationships).each do |face|
+          edges << Components::Relation.from_face(face)
+        end
+      end
+      edges.concat(Components::Relation.direct_edges(
+                     supersedes: attribute_when_declared(:supersedes),
+                     revision_of: attribute_when_declared(:revision_of),
+                   ))
+      edges.compact.uniq
+    end
+
+    # The attribute value when the class declares the attribute, else nil —
+    # the generic derivation runs on flavors that declare none of the
+    # relation attributes.
+    def attribute_when_declared(name)
+      self.class.attributes.key?(name) ? public_send(name) : nil
     end
 
     # Pure function of the class name; relaton resolves it per registry

@@ -27,9 +27,9 @@ RSpec.describe "ISO pubid-scheme URN" do
     "ISO/TR 23455:2019" => "urn:pubid:iso:tr:23455:year-2019",
     "ISO/DIS 9001" => "urn:pubid:iso:is:9001:stage-dis",
     "ISO 9001:2015/Amd 1:2016" =>
-      "urn:pubid:iso:is:9001:year-2015:amd:1:year-2016",
+      "urn:pubid:iso:is:9001:year-2015:amd:1:year-2016:edges-amends-((iso:is:9001:year-2015))",
     "ISO 9001:2015/Amd 1:2016/Cor 1:2017" =>
-      "urn:pubid:iso:is:9001:year-2015:amd:1:year-2016:cor:1:year-2017",
+      "urn:pubid:iso:is:9001:year-2015:amd:1:year-2016:edges-amends-((iso:is:9001:year-2015)):cor:1:year-2017",
     "ISO 9001 (all parts)" => "urn:pubid:iso:all:ids-(iso:is:9001)",
   }.each do |input, urn|
     it "renders #{input} as #{urn}" do
@@ -69,7 +69,9 @@ RSpec.describe "ISO pubid-scheme URN" do
     base = Pubid::Iso.parse("ISO 9001:2015")
     amd = Pubid::Iso::Identifiers::Amendment.new(base: base, year: "2016")
     urn = amd.to_pubid_urn
-    expect(urn).to eq("urn:pubid:iso:is:9001:year-2015:amd:year-2016")
+    expect(urn).to eq(
+      "urn:pubid:iso:is:9001:year-2015:amd:year-2016:edges-amends-((iso:is:9001:year-2015))"
+    )
     expect(Pubid.parse_urn(urn).to_hash).to eq(amd.to_hash)
   end
 

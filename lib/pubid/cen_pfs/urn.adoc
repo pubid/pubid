@@ -10,7 +10,10 @@ file is `docs/URN-SCHEMES.adoc`.
 The PFS-compiled module-composition surface of cen_cenelec
 (pubid/pubid#706 §4 — the NSB port). The composed definition models the
 published EN face and declares the scheme-canonical tag
-(`pubid:cencenelec:european-norm`) with the atoms of the composed model
+(`pubid:cencenelec:european-norm`) with the atoms of the composed
+model — `ids-` (`identifiers`) followed by `edges-` (`relations`,
+issue #806 — a consolidated bundle states
+`edges-consolidates-((<first member>))`)
 (`part-`, `year-`); its URN parity with the coded flavor on to_urn /
 to_mr_string is the measured boundary (the typed-stage machinery is
 blocker 2 of `definitions/cen.pfs`), while to_pubid_urn emits and

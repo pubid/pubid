@@ -51,6 +51,9 @@ module Pubid
       atom "cispr_identifier", "cispr", kind: :id
       atom "languages.*.code", "lang"
       atom "identifiers", "ids", kind: :ids
+      # The document graph (issue #806): the consolidated edge toward the
+      # first member.
+      atom "relations", "edges", kind: :edges
 
       facet "languages.*.original_code", "langsrc"
 
