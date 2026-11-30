@@ -649,6 +649,9 @@ rubocop:enable Naming/PredicateMethod
 ### `annotation_tokens`
 
 The tokens {Renderers::Annotator} looks for in this identifier's rendered
+### `attribute_when_declared(name)`
+
+The attribute value when the class declares the attribute, else nil —
 ### `base`
 
 base is declared by supplement subclasses with proper type
@@ -658,6 +661,12 @@ The underlying standard, with amendment / corrigendum / Expert-commentary
 ### `dated_version_of?(other)`
 
 Self and +other+ refer to the same document but differ only in the
+### `derive_relations`
+
+The relation edges (issue #806, {Components::Relation}) this
+### `derive_relations!`
+
+Fill `relations` once, from the relation-bearing attributes already
 ### `document_identity`
 
 The [publisher, number, part] tuple naming the document this
