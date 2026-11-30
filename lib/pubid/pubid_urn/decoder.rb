@@ -102,8 +102,54 @@ module Pubid
         when :int then integer(raw)
         when :id then nested(raw)
         when :ids then PubidUrn.split_top(raw, ",").map { |item| nested(item) }
+        when :edges then decode_edges(raw)
         else slot_value(raw, atom)
         end
+      end
+
+      # The document graph (issue #806): the inverse of
+      # Encoder#edge_list — one "<type>-(<targets>)[-<clauses>]" segment
+      # per edge, joined by a top-level comma.
+      def decode_edges(raw)
+        PubidUrn.split_top(raw, ",").map { |item| decode_edge(item) }
+      end
+
+      def decode_edge(item)
+        parts = PubidUrn.split_top(item, "-")
+        type = parts.shift
+        unless /\A[a-z][a-z0-9_]*\z/.match?(type)
+          fail!("bad relation type #{type.inspect}")
+        end
+
+        edge = { "type" => type,
+                 "targets" => identifier_group(parts.shift) }
+        intermediates = []
+        until parts.empty?
+          part = parts.shift
+          if part == "approved"
+            edge["approved_amendments_flag"] = true
+          elsif part.start_with?("(")
+            intermediates.concat(identifier_group(part))
+          else
+            fail!("bad relation clause #{part.inspect}")
+          end
+        end
+        edge["intermediate_amendments"] = intermediates unless
+          intermediates.empty?
+        edge
+      end
+
+      # One bracketed, comma-joined list of nested identifiers.
+      def identifier_group(raw)
+        nested_list(raw)
+      end
+
+      def nested_list(raw)
+        unless raw.is_a?(String) && raw.start_with?("(") && raw.end_with?(")")
+          fail!("nested identifier list #{raw.inspect} needs brackets")
+        end
+
+        PubidUrn.split_top(raw[1..-2], ",").map { |item| nested(item) }
       end
 
       # The value of a :string, :bool or list atom, or of a facet.

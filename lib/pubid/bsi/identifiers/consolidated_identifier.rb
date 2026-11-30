@@ -7,6 +7,9 @@ module Pubid
       # Example: "BS 4592-0:2006+A1:2012" = [BS 4592-0:2006, Amendment 1:2012]
       class ConsolidatedIdentifier < SingleIdentifier
         include RootIdentity
+        # The document-graph edge (issue #806): the bundle consolidates its
+        # first member.
+        include ::Pubid::Components::Relation::ConsolidatedEdge
 
         attribute :identifiers, ::Pubid::Identifier, polymorphic: true,
                                                      collection: true

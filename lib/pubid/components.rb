@@ -10,6 +10,7 @@ module Pubid
     autoload :Language, "pubid/components/language"
     autoload :Locality, "pubid/components/locality"
     autoload :Publisher, "pubid/components/publisher"
+    autoload :Relation, "pubid/components/relation"
     autoload :Relationship, "pubid/components/relationship"
     autoload :Stage, "pubid/components/stage"
     autoload :Supplement, "pubid/components/supplement"

@@ -304,6 +304,11 @@ RSpec.describe "Pubid::CenCenelec relaton contract" do
       },
       "EN 285:2015+A1:2021" => {
         "_type" => "pubid:cencenelec:consolidated-identifier",
+        "relations" => [
+          { "type" => "consolidates",
+            "targets" => [{ "_type" => "pubid:cencenelec:european-norm",
+                            "number" => "285", "year" => "2015" }] },
+        ],
         "identifiers" => [
           { "_type" => "pubid:cencenelec:european-norm",
             "number" => "285", "year" => "2015" },

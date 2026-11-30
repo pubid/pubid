@@ -203,12 +203,29 @@ module PubidUrnContract
         depth += 1
       elsif char == ")"
         depth -= 1
-        out << "(#{cut_body(segment[(start + 1)...index])})" if depth.zero?
+        out << "(#{cut_group(segment[(start + 1)...index])})" if depth.zero?
       elsif depth.zero?
         out << char
       end
     end
     out
+  end
+
+  # The inner of a bracketed group: a comma-joined list of node bodies.
+  # The edges atom (the document graph, issue #806) wraps its target list
+  # one level deeper than the other nested atoms — "((iso:is:9001))" — so
+  # each element is unwrapped, its own groups cut, then its node body cut,
+  # before it is wrapped back. Anything not fully bracketed is a plain
+  # node body and takes the cut_body path the other atoms always had.
+  def cut_group(inner)
+    items = Pubid::PubidUrn.split_top(inner, ",")
+    if items.all? { |item| item.start_with?("(") && item.end_with?(")") }
+      items.map do |item|
+        "(#{cut_body(cut_nested(item[1..-2]))})"
+      end.join(",")
+    else
+      cut_body(inner)
+    end
   end
 end
 

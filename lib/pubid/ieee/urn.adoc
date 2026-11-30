@@ -58,7 +58,12 @@ Core: `number` (the bare digits, the relaton index key: `C37.09` is `37` with
 `draftstatus`, `ts*` for a `typed_stage` that does not collapse to `stage`),
 `lang`, `loc`, the IEEE flags (`project`, `redline`, `interp`, …), the
 free-text designations (`nick`, `note`, `paren`, `rel` …), then the nested
-identifiers. Facets: `sep`, `seps`, `revsep`, `yearsep`, `datesep`,
+identifiers, then `edges-` (`relations`, the document graph of
+issue #806: one `edges-<type>-(<targets>)` segment per edge — the type
+word is the canonical verb (`supersedes`, `amends`, `revises`) or the
+attested face type (`reaffirmation_of`, `redesignation_of`, …) — with
+the face clauses `-(<intermediate amendments>)` and `-approved`
+appended in that order). Facets: `sep`, `seps`, `revsep`, `yearsep`, `datesep`,
 `format`, `langsrc`.
 
 ----

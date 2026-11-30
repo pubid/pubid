@@ -154,8 +154,14 @@ module Pubid
           elsif extra.include?(key) && respond_to?(setter)
             public_send(setter, value)
           end
+
         end
 
+        # The construction tail (issue #806): derive the graph edges from
+        # the faces this loop just assigned — the relationships carry their
+        # parsed targets as runtime state (`related_identifiers`), which is
+        # what the derivation reads.
+        derive_relations!
       end
 
             # Override accessors to return component objects.

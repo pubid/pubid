@@ -74,6 +74,9 @@ module Pubid
       atom "bundle_type", "btype"
       atom "identifiers", "ids", kind: :ids
       atom "na_supplements", "nasup", kind: :ids
+      # The document graph (issue #806): the consolidated edge toward the
+      # first member.
+      atom "relations", "edges", kind: :edges
 
       type "pubid:bsi:addendum-document", "ad"
       type "pubid:bsi:adopted-european-norm", "aen", core: []

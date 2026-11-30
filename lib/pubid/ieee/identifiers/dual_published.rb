@@ -43,6 +43,15 @@ module Pubid
           hash
         end
 
+        # The same delete, nested-safe (issue #806): lutaml serializes an
+        # identifier inside another one's collection — a relations edge
+        # target — through its own transform, which bypasses the to_hash
+        # override above. The canonicalizer's class hook is called for
+        # nested models too, so the derived key drops on every path.
+        def self.compact_hash(_model, hash)
+          hash.delete("publisher") if hash.is_a?(::Hash)
+        end
+
         # A dual-published document is one document under two designations, and
         # this wrapper carries neither number itself — so `root.number`, the key
         # relaton-index sorts and bsearches on, was "". Walk to the first

@@ -26,6 +26,8 @@ module Pubid
       atom "supplement_version", "v"
       atom "languages.*.code", "lang"
       atom "locality.value", "loc"
+      # The document graph (issue #806): the amendment edge toward its base.
+      atom "relations", "edges", kind: :edges
 
       facet "languages.*.original_code", "langsrc"
       facet "edition.original_text", "edsrc"

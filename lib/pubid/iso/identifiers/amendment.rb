@@ -126,6 +126,18 @@ module Pubid
           { key: :amd,
             web: :amendment, title: "Amendment", short: "AMD" }
         end
+
+        # The document-graph edge (issue #806): the amendment's `base` IS
+        # the amendment reference, stated as an `amends` edge toward the
+        # document it amends. The corrigendum states none — issue #806's
+        # canonical verbs cover the amendment faces.
+        def derive_relations
+          return [] unless base
+
+          [::Pubid::Components::Relation.new(
+            type: ::Pubid::Components::Relation::AMENDS, targets: [base],
+          )]
+        end
       end
     end
   end

@@ -43,7 +43,11 @@ path-safe, and give no collision.
 Core: `number`. Atoms, canonical order: `pub-`, `co-` (list), `part-`,
 `subpart-`, `year-`, `month-`, `day-`, `undated-` (bool), `ed-`
 (`edition.number`), `stage-`, `iter-` (`stage_iteration`), `v-`
-(`supplement_version`), `lang-` (`languages.*.code`, list), `loc-`;
+(`supplement_version`), `lang-` (`languages.*.code`, list), `loc-`,
+`edges-` (`relations`, the document graph of issue #806: one
+`edges-<type>-(<targets>)` segment per edge, with the face clauses
+`-(<intermediate amendments>)` and `-approved` appended in that order;
+an ISO amendment states `amends` toward its base);
 `tcdoc` adds `tctype-`, `tc-`, `sctype-`, `sc-`, `wgtype-`, `wg-`; `dir`
 adds `subgroup-`; `all` adds `ids-(…)`; `bundle` adds `sups-(…)`. Facets:
 `langsrc` (`languages.*.original_code`), `edsrc` (`edition.original_text`).
@@ -53,6 +57,6 @@ ISO 9001                            urn:pubid:iso:is:9001
 ISO/IEC/IEEE 8802-3:2021            urn:pubid:iso:is:8802:co-IEC,IEEE:part-3:year-2021
 ISO/DIS 9001                        urn:pubid:iso:is:9001:stage-dis
 ISO 9001:2015(E)                    urn:pubid:iso:is:9001:year-2015:lang-en:f:0.langsrc-E
-ISO 9001:2015/Amd 1:2016/Cor 1:2017 urn:pubid:iso:is:9001:year-2015:amd:1:year-2016:cor:1:year-2017
+ISO 9001:2015/Amd 1:2016/Cor 1:2017 urn:pubid:iso:is:9001:year-2015:amd:1:year-2016:edges-amends-((iso:is:9001:year-2015)):cor:1:year-2017
 ISO 9001 (all parts)                urn:pubid:iso:all:ids-(iso:is:9001)
 ----

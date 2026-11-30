@@ -253,3 +253,5 @@
   (`identifiers/full/iso-pubid-tc-documents.txt` →
   `pass/tc_document.txt`, 7 faces) and the testsuite exports them as
   `tests/iso/tc_document.yaml` rows.
+
+- **The amendment states its `amends` edge (issue #806)**: `Identifiers::Amendment#derive_relations` turns the `base` attribute into a `Components::Relation` edge (`amends` → base) on the additive `relations` wire key — the ISO amendment reference made first-class. Corrigenda state no edge (no attested verb). The wire key needs the `map "relations"` in the top-class `key_value` block (ISO enumerates its maps), the `edges-` atom in the URN schema, and equality skips `relations`, so stored rows and parsed faces stay one document to a search.

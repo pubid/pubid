@@ -22,7 +22,8 @@ RSpec.describe "CEN/CENELEC pubid-scheme URN" do
       "urn:pubid:cencenelec:aen:adopted-(iso:is:12100:year-2010)",
     "EN 196-3:2005+A1:2008" =>
       "urn:pubid:cencenelec:consol:ids-(cencenelec:en:196:part-3:year-2005)," \
-      "(cencenelec:amd:1:year-2008)",
+      "(cencenelec:amd:1:year-2008):edges-consolidates-" \
+      "((cencenelec:en:196:part-3:year-2005))",
   }.each do |input, urn|
     it "keeps #{input} as #{urn}" do
       expect(Pubid::CenCenelec.parse(input).to_pubid_urn).to eq(urn)

@@ -310,6 +310,18 @@ module Pubid
           end
           hash
         end
+
+        # Nested-safe twin of the deletes above (issue #806): lutaml
+        # serializes an identifier inside another one's collection — a
+        # relations edge target — through its own transform, which
+        # bypasses the to_hash override. The canonicalizer's class hook is
+        # called for nested models too.
+        def self.compact_hash(_model, hash)
+          return unless hash.is_a?(::Hash)
+
+          hash.delete("publisher")
+          hash.delete("copublisher")
+        end
       end
     end
   end

@@ -45,7 +45,8 @@ RSpec.describe "GOST pubid-scheme URN" do
     input = "ГОСТ 35292-2025 (EN 14988:2017+A1:2020)"
     expect(Pubid::Gost.parse(input).to_pubid_urn).to end_with(
       "adoptedidentifiers-(cencenelec:consol:ids-" \
-      "(cencenelec:en:14988:year-2017),(cencenelec:amd:1:year-2020))",
+      "(cencenelec:en:14988:year-2017),(cencenelec:amd:1:year-2020):" \
+      "edges-consolidates-((cencenelec:en:14988:year-2017)))",
     )
     expect_round_trip(input)
   end
@@ -71,7 +72,8 @@ RSpec.describe "GOST pubid-scheme URN" do
       "adoptedidentifiers-(iec:tr:60079:part-32:subpart-1:year-2013)",
     "ГОСТ 33000-2014 (IEC 60079-0:2017+AMD1:2020)" =>
       "adoptedidentifiers-(iec:consol:ids-(iec:is:60079:part-0:year-2017)," \
-      "(iec:amd:1:year-2020))",
+      "(iec:amd:1:year-2020):edges-consolidates-" \
+      "((iec:is:60079:part-0:year-2017)))",
   }.each do |input, tail|
     it "nests the adopted document of #{input}" do
       expect(Pubid::Gost.parse(input).to_pubid_urn).to end_with(tail)

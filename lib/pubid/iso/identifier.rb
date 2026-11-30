@@ -145,6 +145,9 @@ module Pubid
         # unique typed-stage `code` under "stage" and recompute the rest on
         # load. _type already pins the document type.
         map "stage", with: { to: :stage_to_kv, from: :stage_from_kv }
+        # The document graph (issue #806): the amendment edge toward its
+        # base. Polymorphic nested identifiers, omitted when empty.
+        map "relations", to: :relations
       end
 
       # Serialize typed_stage as just its unique code (e.g. "is", "dis",

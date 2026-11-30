@@ -8,7 +8,9 @@ module Pubid
     # +path+ is a dotted key path into the node's +to_hash+; "*" walks the
     # elements of an Array ("languages.*.code"). +kind+ is one of
     # :string, :list (of Strings), :bool, :bools (a list of booleans), :int,
-    # :id (a nested identifier hash) or :ids (an Array of them). A path with
+    # :id (a nested identifier hash), :ids (an Array of them) or :edges (the
+    # document graph of issue #806: an Array of
+    # {"type" =>, "targets" => [, …]} relation edges). A path with
     # "*" is always a list: :list, or :bools when its elements are booleans.
     Atom = Struct.new(:path, :prefix, :kind) do
       def parts
@@ -86,7 +88,7 @@ module Pubid
     # has the shape PubidUrn::STRUCTURE reads as structure.
     class FlavorSchema
       NAME = /\A[a-z][a-z0-9]*\z/
-      KINDS = %i[string list bool bools int id ids].freeze
+      KINDS = %i[string list bool bools int id ids edges].freeze
       FACET_KINDS = %i[string list bool bools].freeze
       CORE_KINDS = %i[string int].freeze
       # "f" opens the facet group; "type" is the type-metadata URN

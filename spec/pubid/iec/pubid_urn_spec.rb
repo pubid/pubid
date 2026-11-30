@@ -107,7 +107,8 @@ RSpec.describe "IEC pubid-scheme URN" do
     urn = Pubid::Iec.parse("CISPR 11:1975+AMD1:1976 CSV").to_pubid_urn
     expect(urn).to eq(
       "urn:pubid:iec:consol:ids-(iec:is:11:pub-CISPR:year-1975)," \
-      "(iec:amd:1:year-1976):vi:vap-CSV",
+      "(iec:amd:1:year-1976):edges-consolidates-" \
+      "((iec:is:11:pub-CISPR:year-1975)):vi:vap-CSV",
     )
     expect_round_trip("CISPR 11:1975+AMD1:1976 CSV")
   end

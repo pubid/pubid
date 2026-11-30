@@ -2386,11 +2386,13 @@ extract_optional(parsed, attributes, :rev_sep) unless attributes[:revision] =~ /
         # Main relationship
         if parsed_hash[:relationship_type]
           rel_type = extract_relationship_type(parsed_hash[:relationship_type])
-          related = parse_identifier_list(parsed_hash[:related_ids])
+          related, tail_flag = parse_related_identifiers(
+            parsed_hash[:related_ids],
+          )
 
           # Handle "as amended by" clause
           amendments = nil
-          approved_flag = false
+          approved_flag = tail_flag
 
           if parsed_hash[:amendments]
             # Check if it's the "and its approved amendments" flag
@@ -2416,11 +2418,13 @@ extract_optional(parsed, attributes, :rev_sep) unless attributes[:revision] =~ /
 
           additional.each do |rel_data|
             rel_type = extract_relationship_type(rel_data[:relationship_type])
-            related = parse_identifier_list(rel_data[:related_ids])
+            related, tail_flag = parse_related_identifiers(
+              rel_data[:related_ids],
+            )
 
             # Handle "as amended by" clause for additional relationships
             amendments = nil
-            approved_flag = false
+            approved_flag = tail_flag
 
             if rel_data[:amendments]
               if rel_data[:amendments].is_a?(Hash) && rel_data[:amendments][:approved_amendments]
@@ -2455,6 +2459,43 @@ extract_optional(parsed, attributes, :rev_sep) unless attributes[:revision] =~ /
       # Parse a list of identifier strings into identifier objects
       # @param list_data [Hash, Array, nil] the parsed identifier list data
       # @return [Array<Identifier>] array of parsed identifier objects
+      # The approved-amendments tail of a relationship face — "Amendment to
+      # IEEE Std 802.3-2018 and its approved amendments", "Revision of
+      # IEEE Std 802.3-2002 including all approved amendments". The grammar
+      # hands the clause back inside the related-ids list, where it cannot
+      # parse as an identifier and used to degrade into a junk target
+      # ("IEEE Std (its approved amendments)"). Cut it from the id text and
+      # set the flag {Components::Relationship} already models instead.
+      APPROVED_AMENDMENTS_TAIL =
+        /\A\s*(?<id>.*?)\s*(?:and\s+its|including\s+all|its)\s+
+            approved\s+amendments\s*\z/x.freeze
+
+      # @return [Array(Array<Identifier>, Boolean)] the parsed targets and
+      #   whether the list carried the approved-amendments tail
+      def parse_related_identifiers(list_data)
+        approved_flag = false
+        targets = extract_identifier_strings(list_data).filter_map do |id_str|
+          match = APPROVED_AMENDMENTS_TAIL.match(id_str)
+          if match
+            approved_flag = true
+            id = match[:id]
+            id = nil if id.nil? || id.strip.empty?
+          else
+            id = id_str
+          end
+          next unless id
+
+          begin
+            Identifier.parse(id)
+          rescue Pubid::Errors::ParseError
+            # If parsing fails, create minimal identifier with just the
+            # string. This maintains graceful degradation.
+            Identifier.new(parenthetical_content: id)
+          end
+        end
+        [targets, approved_flag]
+      end
+
       def parse_identifier_list(list_data)
         return [] unless list_data
 

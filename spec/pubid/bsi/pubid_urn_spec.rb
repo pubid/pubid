@@ -30,7 +30,8 @@ RSpec.describe "BSI pubid-scheme URN" do
       "ids-(bsi:id:68:prefix-2SP),(bsi:id:71:prefix-2SP:expprefix-true:exppub-true)",
     "BS A 242-A 245:1974+A1:2017" =>
       "urn:pubid:bsi:consol:ids-(bsi:as:242:prefix-A:part-A~20245:year-1974)," \
-      "(bsi:as:242:prefix-A:part-A~20245:year-1974:amd:1:year-2017)",
+      "(bsi:as:242:prefix-A:part-A~20245:year-1974:amd:1:year-2017):edges-consolidates-" \
+      "((bsi:as:242:prefix-A:part-A~20245:year-1974))",
     "BS 1902-2.3:Addendum No.  1:1976" =>
       "urn:pubid:bsi:bs:1902:part-2.3:ad:addn-1:addy-1976",
     "AMD 11015" => "urn:pubid:bsi:sa:11015",

@@ -10,6 +10,10 @@ module Pubid
       class ConsolidatedIdentifier < Identifier
         attribute :identifiers, Identifier, polymorphic: true, collection: true
 
+        # The document-graph edge (issue #806): the bundle consolidates its
+        # first member.
+        include ::Pubid::Components::Relation::ConsolidatedEdge
+
         # Common fields are delegated to identifiers.first, so suppress the
         # inherited common maps and serialize the wrapped identifiers (base
         # document + supplements) instead. Route each nested hash back through

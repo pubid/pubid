@@ -85,3 +85,5 @@ them; `dateyear-`/`datemonth-` after `month-`), so a GOST-nested URN
 encodes identically. The nested `type`/`typed_stage` of an EN whose stage
 is not in the registry stays unplaced — no parse makes that shape today,
 and it keeps raising "does not place" instead of a silent drop.
+
+- **The consolidated bundle states `consolidates` (issue #806)**: `ConsolidatedIdentifier` includes `Components::Relation::ConsolidatedEdge` — one `amends`-style edge toward `identifiers.first` on the additive `relations` wire key (CEN has no `key_value` block, so the key serializes by default; the URN schema carries the `edges-` atom). Equality skips the key, so stored rows round-trip byte-identically. The nested CEN node's edge also reaches GOST/BSI adoptions that nest a consolidated EN.

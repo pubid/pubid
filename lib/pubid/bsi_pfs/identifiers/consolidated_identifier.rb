@@ -8,6 +8,10 @@ module Pubid
         attribute :identifiers, ::Pubid::BsiPfs::Identifier,
                   polymorphic: true, collection: true
 
+        # The document-graph edge (issue #806): the bundle consolidates its
+        # first member.
+        include ::Pubid::Components::Relation::ConsolidatedEdge
+
         # The origin document. Members live in `identifiers`, so
         # walk the first member to its root.
         def root
