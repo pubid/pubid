@@ -187,9 +187,7 @@ module Pubid
           '\1\2'
         )
 
-        # NEW Phase 1 (Session 141): Remove literal trademark symbol
-        # "C57.110™-2018" → "C57.110-2018"
-        cleaned = cleaned.gsub(/™/, "")
+        cleaned = cleaned.gsub(/[™®]/, "")
 
         # NEW Phase 1 (Session 141): Fix specific year typo
         # "19969" → "1969" (very specific pattern, won't affect other text)
