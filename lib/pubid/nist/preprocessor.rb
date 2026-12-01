@@ -34,6 +34,15 @@ module Pubid
         "X" => "10",
       }.freeze
 
+      TRANSLATION_TAIL_CODES = (
+        %w[ara fra fre ind jpn kor por slo spa ukr vie zho] +
+        Caster::TRANSLATION_MAP.keys
+      ).uniq.freeze
+      SPACED_OR_LETTERED_TRANSLATION_TAIL = /
+        \A([A-Z]+[. ][A-Z]+[. ]\d+[A-Z]?)
+        \.(#{Regexp.union(TRANSLATION_TAIL_CODES).source})\z
+      /x
+
       def initialize(input)
         @input = input.to_s.strip
         @cleaned = Core::UpdateCodes.apply(@input, :nist)
@@ -365,12 +374,10 @@ module Pubid
       # MR-format translation codes (".spa", ".por", ".ind") would be
       # misparsed as letter suffixes — convert the trailing dot to a space.
       def normalize_mr_translation_codes!
-        @cleaned = @cleaned.gsub(
-          /^([A-Z]+)\.SP\.(\d+)\.([a-z]{2,4})$/, '\1.SP.\2 \3'
+        @cleaned = @cleaned.sub(
+          /\A([A-Z]+\.[A-Z]+\.\d+)\.([a-z]{2,4})\z/, '\1 \2'
         )
-        @cleaned = @cleaned.gsub(
-          /^([A-Z]+)\.([A-Z]+)\.(\d+)\.([a-z]{2,4})$/, '\1.\2.\3 \4'
-        )
+        @cleaned = @cleaned.sub(SPACED_OR_LETTERED_TRANSLATION_TAIL, '\1 \2')
       end
 
       # Trailing "-YYYY" → "eYYYY" edition marker, but only when the

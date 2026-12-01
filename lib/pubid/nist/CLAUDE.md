@@ -220,3 +220,30 @@ Read this before you change `lib/pubid/nist/` or `spec/pubid/nist/`. The root
   non-normalized aliases of the canonical cases, the two bare ones as
   canonical `publisher_was_parsed: false` cases) with the gem twin in
   lockstep.
+
+- **A dotted tail after a bare number reads the same in every prefix form
+  (relaton-data-nist#37).** The relaton NIST crawler spaces only the DOI's
+  `PUB.SERIES.` prefix, so it parses a **mixed** spelling: `NIST SP 1271.ukr`.
+  `normalize_mr_translation_codes!` turned the final `.xxx` into ` xxx` only for
+  the all-dots form with a pure-digit number, so the mixed form (and
+  `NIST.IR.8259B.spa`, a letter-suffixed number) reached the grammar with the
+  dot, which reads `.u` as a part letter and `kr` as a two-letter translation:
+  `NIST SP 1271-u(kr)` — a face the gem then could not parse, so 14 published
+  ids were dropped from the index. A second rule now accepts a dot or a space
+  after the publisher and after the series, and an optional capital letter
+  after the number — but **only for a known language tail**
+  (`Preprocessor::TRANSLATION_TAIL_CODES`: the codes in relaton-data-nist plus
+  the `Caster::TRANSLATION_MAP` keys). **Do not widen it to any lowercase
+  tail.** A first version did, and review found that spacing a marker gives it
+  a wrong meaning: `NBS CIRC 154.sup` silently lost its supplement, and
+  `NIST SP 1262.rev` became revision `ev`. The all-dots MR rule keeps its old
+  any-tail behaviour unchanged. Marker tails in the mixed form are still
+  corrupted (`NIST FIPS 197.ipd` → `197-i(pd)`, `NBS TN 467.add` →
+  `467-a(dd)`); they are not in #37, and they need their own per-marker
+  ruling. A hyphenated number (`800-181.spa`) never needed it. Verified byte-identical
+  over the 21,382-id `full/` corpus. Three ids of #37 still fail and need the
+  grammar (`NIST NWIRP GCR 1-2`, `NBS RPT SA150`; hand-off
+  `pubid__pubid-grammar__nist-nwirp-gcr-and-rpt-letter-number`); two are a
+  crawler bug (`…;https://…`, hand-off `relaton__relaton__nist-doi-semicolon-split`).
+  Locked by `spec/pubid/nist/dotted_translation_spec.rb`, which also pins those
+  rejections.
