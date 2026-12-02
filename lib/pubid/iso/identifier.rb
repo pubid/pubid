@@ -300,31 +300,7 @@ module Pubid
       end
 
       def self.parse(string, format: :auto)
-        unless string.is_a?(String)
-          raise Pubid::Errors::InvalidInputError,
-                Pubid::INPUT_NOT_A_STRING_MESSAGE
-        end
-
-        if string.length > Pubid::MAX_INPUT_LENGTH
-          raise Pubid::Errors::InvalidInputError, Pubid::INPUT_TOO_LONG_MESSAGE
-        end
-
-        string = ::Pubid.utf8_input(string)
-
-        format = Pubid::FormatDetector.detect(string) if format == :auto
-
-        case format
-        when :urn
-          Pubid::Iso::UrnParser.parse(string)
-        when :mr_string
-          Pubid::Parsers::MrString.parse(string)
-        else
-          # The baked PG artifact parses through the grammar's declared
-          # bindings: the Builder consumes the typed bound map (every
-          # capture bound by name, supplement layers position-scoped).
-          parsed = Pubid::Parg::Model.bound(:iso, string)
-          Pubid::Iso::Builder.new.build(parsed)
-        end
+        Pubid::Iso.parse(string, format: format)
       end
 
       # from_hash is the shared polymorphic dispatch on Pubid::Identifier, which

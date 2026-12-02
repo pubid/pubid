@@ -72,6 +72,39 @@ RSpec.describe "ISO update_codes normalizations" do
     end
   end
 
+  # relaton parses through the class method (`Relaton::Iso::DataParser#pubid`,
+  # `Relaton::Iso::Docidentifier#content=`), so it must run the same
+  # normalizer as the module method (relaton/relaton-data-iso#49).
+  describe "Pubid::Iso::Identifier.parse" do
+    [
+      "ISO/NP TS 6041-_",
+      "ИСО 3858",
+      "Руководства ИСО 2",
+      "ISO 8327:1987/DAD 2",
+      "ISO/IEC DIS TR 14143-5",
+    ].each do |input|
+      it "gives the module result for #{input.inspect}" do
+        expected = Pubid::Iso.parse(input)
+        actual = Pubid::Iso::Identifier.parse(input)
+        expect(actual).to eq(expected)
+        expect(actual.to_s).to eq(expected.to_s)
+      end
+    end
+
+    it "drops the unassigned-part placeholder" do
+      expect(Pubid::Iso::Identifier.parse("ISO/NP TS 6041-_").to_s)
+        .to eq("ISO/NP TS 6041")
+    end
+
+    it "passes the format keyword through" do
+      id = Pubid::Iso.parse("ISO 9001:2015")
+      expect(Pubid::Iso::Identifier.parse(id.to_urn, format: :urn).to_s)
+        .to eq(Pubid::Iso.parse(id.to_urn, format: :urn).to_s)
+      expect(Pubid::Iso::Identifier.parse(id.to_mr_string, format: :mr_string))
+        .to eq(Pubid::Iso.parse(id.to_mr_string, format: :mr_string))
+    end
+  end
+
   describe "negatives — must NOT be rewritten" do
     # FDIS Suppl is itself a canonical typed-stage abbr (in TYPED_STAGES_SUPPLEMENTS)
     # and gets rendered as the short form FDSuppl by the renderer, not by update_codes.

@@ -79,7 +79,8 @@
   render byte-identically. No grammar or renderer change was needed.
 
 - **Typed model bindings (Phase D): the builder consumes the grammar's bound
-  map, not a parse tree.** `Identifier.parse` and `Normalizer` parse through
+  map, not a parse tree.** `Normalizer` (which `Identifier.parse` reaches
+  through `Pubid::Iso.parse`) parses through
   `Pubid::Parg::Model.bound(:iso, …)`; `UrnParser#build_identifier` constructs
   the same bound-map dialect. The grammar is edition 2 with every
   builder-consumed capture bound (`grammars/iso.parg`, `bindings identifier`).
@@ -217,9 +218,22 @@
   A `data/iso/update_codes.yaml` regex removes `-_` after a digit when a
   separator (`:`, `/`, `(`, space) or the end follows, so the id parses as
   `ISO/NP TS 6041` with a nil part. A nil part is the honest model (the part
-  is unknown), and `Pubid::Iso.parse` of the `-_` form (the call relaton's
-  crawler and lookup make) gives the same identifier as the index row. The
-  render is normalized, not byte-exact. No grammar or artifact change.
+  is unknown), and a parse of the `-_` form gives the same identifier as
+  the index row. The render is normalized, not byte-exact. No grammar or
+  artifact change.
+  **The first fix did not reach relaton (relaton/relaton-data-iso#49).**
+  relaton calls `Pubid::Iso::Identifier.parse` (`Relaton::Iso::DataParser#pubid`,
+  `Relaton::Iso::Docidentifier#content=`), not `Pubid::Iso.parse`. The class
+  method had its own body that went straight to the grammar and skipped
+  `Normalizer` — no update codes, no Cyrillic decode, no DAD rewrite — so the
+  stored docid stayed unparseable and every Deploy reported it again. Over
+  the 7,674 ISO `full/` inputs the two entry points differed on 44 (the
+  `-_` id was not in the corpus; the 44 were all Cyrillic, `ИСО 3858`), and
+  every time the class method raised. The class method now delegates to
+  `Pubid::Iso.parse`, the jcgm/nist shape, so one path holds every ISO
+  normalization. A 400-input sample of every other flavor showed no such
+  split. **Lesson**: a normalization belongs behind every public entry
+  point; test it through the one the consumer calls.
   **Known gap:** the rule is ISO-only, and IEC's grammar accepts `_` as a
   part, so `Pubid.parse("ISO 6041-_")` routes to IEC (an exact round trip
   wins) with part `"_"`. The reported `ISO/NP TS 6041-_` still reaches ISO,
