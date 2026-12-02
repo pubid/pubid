@@ -27,10 +27,6 @@ module Pubid
         private
 
         def parse_with_builder(string)
-          # R2 ingestion hook: normalized strings reach the model through
-          # the same parser of record as Identifier.parse (the baked PG
-          # artifact's bindings), so every Tier-3 normalization feeds one
-          # grammar.
           parsed = Pubid::Parg::Model.bound(:iso, string)
           Pubid::Iso.builder.build(parsed)
         end
