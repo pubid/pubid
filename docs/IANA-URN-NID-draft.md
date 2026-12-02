@@ -341,11 +341,31 @@ character is escaped per the rules above and the result conforms to RFC 8141.
 
 ### Resolution
 
-**No global resolution mechanism is currently intended or anticipated** —
-this namespace declares no r-component semantics and registers no resolution
-service in the RFC 2276 / RFC 2483 sense.
+**The registrant operates a public resolution service for this namespace:**
+<https://pubid-resolver.crimson-ribose.workers.dev> (deployed on Cloudflare
+Workers; the self-deployable artifact of the relaton-api-js pattern, so any
+consumer can run its own instance). The contract, served as OpenAPI 3.1 at
+`/openapi.json`:
 
-Consumer-side resolution exists and is the deployment path:
+- `GET /{identifier}` — the full resolution document: the typed parse
+  (components, canonical render), the URN forms, flavor detection, the
+  canonical publisher URL + DOI mapping, and the `parse_ok` verdict;
+  unparseable input answers a structured error with Integer positions.
+- `GET /chain/{identifier}` — the live-edition chain over the document
+  graph (supersedes/revises/amends/consolidates edges): the origin, its
+  relation edges, and the attested incoming holders; `current` names the
+  deepest replacement/consolidation.
+- `GET /parse|/urn|/detect|/validate|/resolve|/flavors|/health` — the
+  single-contract surface shared with the CLI (`--json`), the MCP tools,
+  and the WASM build.
+
+Parse-failure telemetry is emitted as `pubid-grammar-miss/v1` events
+(best-effort, via Workers Logpush). The service is deployed by the
+registrant; a formal RFC 2483-style DDDS resolution advertisement may be
+added to a revised registration (version 2) if the deployment topology
+changes.
+
+Consumer-side resolution also exists and remains a deployment path:
 
 - **relaton / relaton-api**: the URN (via its bijective slug transform) is the
   HTTP path slug of every indexed document — resolution is ordinary HTTP on
