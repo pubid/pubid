@@ -77,10 +77,9 @@ module Pubid
 
         identifier = ::Pubid.utf8_input(identifier)
 
-        # Apply legacy update_codes normalization first
         normalized = Core::UpdateCodes.apply(identifier, :ccsds)
-        parsed = Pubid::Parg::Model.bound(:ccsds, normalized)
-        Pubid::Ccsds::Builder.build(parsed)
+        face = Parser.normalize_input(normalized)
+        Pubid::Ccsds::Builder.build(Pubid::Parg::Model.bound(:ccsds, face))
       end
 
       # from_hash is the shared polymorphic dispatch on Pubid::Identifier.
