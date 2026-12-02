@@ -19845,3 +19845,25 @@ FIPS PUB 199 Rev. 1
 NIST 800-90B
 800-53
 NIST 800-53
+
+# The bare compound series is the series reference (the relaton fuzz gate's
+# "NBS CS" mutant), and the NIST-led spelling of a FIPS revision. These
+# lines lived only in the pass files, so a classification run dropped them.
+NBS CS
+NBS CS-E
+NBS CSM
+NBS CIS
+NIST DCI
+NIST PS
+NIST FIPS 199 Rev. 1
+
+# relaton-data-nist#37 - the NWIRP Grant/Contractor Report sub-series and a
+# letter-prefixed NBS report number, in the crawler's spaced, half-dotted
+# and DOI-suffix spellings.
+NIST NWIRP GCR 1-2
+NIST NWIRP GCR 1-3
+NIST NWIRP GCR.1-2
+NIST.NWIRP.GCR.1-2
+NIST.NWIRP.GCR.1-3
+NBS RPT SA150
+NBS.RPT.SA150

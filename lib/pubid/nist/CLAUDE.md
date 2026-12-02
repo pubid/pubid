@@ -241,9 +241,28 @@ Read this before you change `lib/pubid/nist/` or `spec/pubid/nist/`. The root
   corrupted (`NIST FIPS 197.ipd` → `197-i(pd)`, `NBS TN 467.add` →
   `467-a(dd)`); they are not in #37, and they need their own per-marker
   ruling. A hyphenated number (`800-181.spa`) never needed it. Verified byte-identical
-  over the 21,382-id `full/` corpus. Three ids of #37 still fail and need the
-  grammar (`NIST NWIRP GCR 1-2`, `NBS RPT SA150`; hand-off
-  `pubid__pubid-grammar__nist-nwirp-gcr-and-rpt-letter-number`); two are a
-  crawler bug (`…;https://…`, hand-off `relaton__relaton__nist-doi-semicolon-split`).
-  Locked by `spec/pubid/nist/dotted_translation_spec.rb`, which also pins those
-  rejections.
+  over the 21,382-id `full/` corpus. Two ids are a crawler bug (`…;https://…`,
+  hand-off `relaton__relaton__nist-doi-semicolon-split`). Locked by
+  `spec/pubid/nist/dotted_translation_spec.rb`, which also pins that rejection.
+
+- **`NIST NWIRP GCR` and `NBS RPT SA150` (the grammar half of #37).** The
+  vendored `data/parg/nist.json` comes from pubid-grammar PR #170. It adds the
+  compound series `NIST NWIRP GCR` / `NIST.NWIRP.GCR` and a letter-prefixed
+  number on the `RPT` path only. The RPT forms needed no gem change. The GCR
+  sub-series needed two: the grammar captures the MR spelling as one token
+  `NIST.NWIRP.GCR`, so `Caster::DOTTED_COMPOUND_SERIES` folds it onto the
+  spaced token before the publisher split (else the publisher is nil and the
+  MR face is `NIST.NIST.NWIRP.GCR.1-2`); and the series value keeps its space
+  (`NWIRP GCR`), so `Identifiers::Base::MR_SERIES_FACES` prints it dotted in
+  the MR face. `to_mr_style` does **not** read the `mr` table of
+  `data/nist/series.yaml`; wiring that table in would move many MR faces
+  (`MONO` → `MN`), so the map stays narrow. Other spaced series (`CSRC Book`,
+  `ITL Bulletin`) still print a space in the MR face; that is older and not
+  in #37. The official `to_urn` prints the series raw
+  (`urn:nist:nwirp gcr:1-2.supp`); it parses back, and the pass corpus
+  already has 114 `Rev. N` URNs with a space, so it was left. The pubid-scheme
+  URN escapes the space (`series-NWIRP~20GCR`). Locked by
+  `spec/pubid/nist/nwirp_gcr_rpt_letter_number_spec.rb`.
+  The classification run for these fixtures dropped seven inputs that lived
+  only in `pass/` (the bare series references `NBS CS` … and
+  `NIST FIPS 199 Rev. 1`); they are now in `full/complete.txt`.

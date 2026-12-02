@@ -31,6 +31,10 @@ module Pubid
       COMPACT_FLAT_VALUES = %w[volume].freeze
       COMPACT_DROP_ATTRS = %w[first_number second_number].freeze
 
+      # A compound sub-series keeps its space in the series value and turns
+      # it into a dot in the MR face, the DOI suffix NIST publishes.
+      MR_SERIES_FACES = { "NWIRP GCR" => "NWIRP.GCR" }.freeze
+
       # Deserialize a (possibly compact) hash: expand the flattened scalars
       # back into Code sub-hashes, then let the shared polymorphic from_hash
       # do the real work. Nested `base` documents are expanded recursively by
@@ -808,7 +812,10 @@ module Pubid
                              series.to_s
                            end
 
-        result += ".#{effective_series}" if effective_series
+        if effective_series
+          result += ".#{MR_SERIES_FACES.fetch(effective_series,
+                                              effective_series)}"
+        end
         result += ".#{number}" if number
         result += parts.map { |p| "-#{p}" }.join if parts&.any?
 

@@ -25,7 +25,7 @@ module Pubid
         "BRPD-CRPL-D", "CRPL-F-A", "CRPL-F-B", "CS-E",
         "CSRC Building Block", "CSRC Use Case", "CSRC Book",
         "ITL Bulletin", "NIST LC", "NIST PS", "NIST DCI",
-        "NIST Other", "NSRDS-NBS",
+        "NIST Other", "NSRDS-NBS", "NIST NWIRP GCR",
       ].freeze
 
       # Check if series is valid
