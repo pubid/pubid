@@ -21,6 +21,12 @@ module Pubid
         "esp" => "spa",
       }.freeze
 
+      # The grammar captures the MR spelling of these compound series as one
+      # token. They fold onto the spaced spelling, so both are one identity.
+      DOTTED_COMPOUND_SERIES = {
+        "NIST.NWIRP.GCR" => "NIST NWIRP GCR",
+      }.freeze
+
       # Cast parsed value to appropriate component type
       # ALL conversions happen in this single method
       # @param type [Symbol] the parameter type
@@ -56,7 +62,7 @@ module Pubid
         when :series
           return nil if value.nil? || value.to_s.strip.empty?
 
-          str_value = value.to_s
+          str_value = DOTTED_COMPOUND_SERIES.fetch(value.to_s, value.to_s)
           publisher_extracted = nil
 
           # Compound series carry the publisher inside the series token (e.g.

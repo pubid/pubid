@@ -62,13 +62,9 @@ RSpec.describe "NIST dotted translation tail after a bare number " \
     end
   end
 
-  context "when the fix needs the grammar or the crawler " \
-          "(hand-offs nist-nwirp-gcr-and-rpt-letter-number, " \
-          "nist-doi-semicolon-split)" do
+  context "when the fix needs the crawler " \
+          "(hand-off nist-doi-semicolon-split)" do
     [
-      "NIST NWIRP GCR 1-2",
-      "NIST.NWIRP.GCR.1-2",
-      "NBS RPT SA150",
       "NIST TN 1731;https://purl.fdlp.gov/GPO/gpo102019",
     ].each do |input|
       it "still rejects #{input}" do
