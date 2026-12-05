@@ -65,3 +65,18 @@ facets (spelling only); `style` names how the designation reads and is an
 atom; the language format rides `langformat-` and a paren-year
 translation's year `transyear-`. A bundle's members are `ids-`; a
 supplement's document goes along `base`.
+
+## Corrigendum faces (relaton-data-cie#12)
+
+The grammar reads two attested corrigendum surfaces. The older numbered
+record is `CIE 232:2019/Cor1:2020` (`/CorN:year`); the consolidated
+correction CIE publishes as `CIE 249:2022-Cor1` (DOI
+`10.25039/TR.249.2022.Cor1`) carries no corrigendum year and uses the dash
+face. In the grammar the slash face always binds `cor_year` and the dash
+face never does, so `Corrigendum#year` alone selects the rendering:
+`year ? "/CorN:year" : "-CorN"`. No spelling attribute is stored, the
+canonical hash of the dash row has no `year` key, and existing slash rows
+keep their hash/URN/render byte for byte. The legacy
+`urn:cie:cie…` form is unchanged (it already omits wrappers); the
+pubid-scheme URN is `urn:pubid:cie:std:249:year-2022:cor:1` and round-trips.
+Locked by `spec/pubid/cie/identifiers/corrigendum_spec.rb`.
