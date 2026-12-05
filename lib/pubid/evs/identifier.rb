@@ -9,6 +9,8 @@ module Pubid
     #   "EVS-EN 18216:2026"            (base: EN 18216:2026)
     #   "EVS-EN ISO 9001:2015/A1:2024" (base: EN ISO 9001:2015/A1:2024)
     #   "EVS-ISO 9001:2015"            (intl_org: ISO)
+    #   "EVS-ISO/IEC 20000-1:2013"     (intl_org: ISO/IEC)
+    #   "EVS-ISO 28000:2022+A1:2024"   (intl_org: ISO; the amendment is its own)
     #   "EVS-IEC 62368-1:2020"         (intl_org: IEC)
     #   "EVS 921:2019", "EVS-TS 1:2019"
     #

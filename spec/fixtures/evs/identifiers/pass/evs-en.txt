@@ -32,9 +32,21 @@ EVS 811:2018 et-en
 EVS-EN 1993-1-1:2005+NA:2010 et
 # The wave-2 rows (the EVS catalogue examples).
 EVS-EN 16798-1:2019
-EVS-EN TS 16798-1:2019
+# The adopted TS face is dropped on render (pubid ruling 2026-10-13): a
+# normalizing parse, recorded in the "!input!rendered" pass-fixture shape.
+!EVS-EN TS 16798-1:2019!EVS-EN 16798-1:2019
 EVS-EN 302 326-2 V2.2.1:2026
 EVS-EN 301 406-1 V3.2.1:2026
 EVS-EN IEC 61000-4-30:2026
 EVS 906:2026
 EVS 945:2023
+# The direct ISO/IEC adoptions of the corpus (pubid#822): the joint
+# ISO/IEC org, and the amendment/corrigendum faces a direct adoption
+# carries itself.
+EVS-ISO 28000:2022
+EVS-ISO 28000:2022+A1:2024
+EVS-ISO 28000:2022/A1:2024
+EVS-ISO 30301:2019/A1:2024
+EVS-ISO 37001:2018
+EVS-ISO/IEC 20000-1:2013
+EVS-EN ISO 13485:2016/AC:2018
