@@ -9,7 +9,9 @@ module Pubid
     #   "EVS-EN ISO/IEC 27017:2026"    → urn:evs:en:iso-iec:27017:2026
     #   "EVS-EN ISO 9001:2015/A1:2024" → urn:evs:en:iso:9001:2015:amd:1:2024
     #   "EVS-ISO 9001:2015"            → urn:evs:iso:9001:2015
+    #   "EVS-ISO/IEC 20000-1:2013"     → urn:evs:iso-iec:20000-1:2013
     #   "EVS-IEC 62368-1:2020"         → urn:evs:iec:62368-1:2020
+    #   "EVS-ISO 28000:2022+A1:2024"   → urn:evs:iso:28000:2022:plus:amd:1:2024
     #   "EVS 921:2019"                 → urn:evs:921:2019
     #   "EVS-TS 1:2019"                → urn:evs:ts:1:2019
     #
@@ -34,7 +36,11 @@ module Pubid
                     else
                       body = +""
                       if identifier.is_a?(Identifiers::InternationalAdoption)
-                        body << "#{identifier.intl_org.downcase}:"
+                        # The joint org takes the CEN copublisher spelling
+                        # ("iso-iec", cen_cenelec/urn_generator.rb), so the
+                        # direct adoption of an ISO/IEC text keys where the
+                        # EN adoption of the same text does.
+                        body << "#{identifier.intl_org.downcase.tr('/', '-')}:"
                         body << identifier.number.to_s
                         body << "-#{identifier.part}" if identifier.part
                       else

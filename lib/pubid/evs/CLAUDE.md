@@ -57,6 +57,65 @@
   flavor introduces it. Its `PENDING_RAW_DEFAULTS` table is empty today; an
   entry that starts to pass turns red, which is the signal to delete it.
 
+- **The joint ISO/IEC org and a direct adoption's supplement faces are
+  grammar work, not normalization (pubid#822)**: `evs_intl` read only
+  `ISO`/`IEC`, and the EVS-level supplement list read only the EVS
+  spellings (`AMD`, `COR`, ` AC`), so four corpus designations raised
+  ParseError — `EVS-ISO/IEC 20000-1:2013`, `EVS-ISO 28000:2022+A1:2024`,
+  `EVS-ISO 28000:2022/A1:2024`, `EVS-ISO 30301:2019/A1:2024`. An EN
+  adoption never hit it because the CEN spine consumes `/A1`, `+A1`,
+  `/AC` and `+AC` itself. A `Parser.normalize_input` rewrite (the CCSDS
+  route, d3142d93) cannot carry these: `/A1:2024` and `+A1:2024` are both
+  canonical printings and the separator is identity.
+  **The artifact was re-baked in this repository** from its embedded
+  source at grammar `0.4.0` (`data/parg/evs.json`). `pubid-grammar` main
+  still carries `0.3.0`, so that repository owes a sync of
+  `grammars/evs.parg` (the embedded `source` is the text to copy). A
+  re-bake MUST resolve `use cen_cenelec` from the edition-2 source embedded
+  in `data/parg/cen_cenelec.json` — the `data/parg/cen_cenelec.parg` beside
+  it is the stale edition-1 text and bakes different `entries` — and MUST
+  run on the CI toolchain (ruby 3.4.8, parsanol 1.5.1.0): `unicode_tables`
+  is a Ruby stamp inside the checksum, so a bake on another Ruby is not
+  byte-identical. Verified: the unmodified source reproduces the vendored
+  file byte for byte on that toolchain.
+  **Three grammar decisions, each locked by a spec**:
+  - `"ISO/IEC"` is listed BEFORE `"ISO"` in `evs_intl` — ordered choice is
+    decisive, so `"ISO"` first would claim the prefix and fail on the
+    slash (the `bs1_publisher` shape in `iso.parg`).
+  - the CEN-style `+A1` / `/A1` is a separate rule `evs_a`, not a widened
+    `evs_amd`: the space spelling belongs to `AMD` alone
+    (`reject "EVS-ISO 28000:2022 A1:2024"` in the grammar's self-test and
+    in `spec/pubid/evs/designation_set_spec.rb`).
+  - `evs_cor` reads `("COR" / "AC")` under `+` / `/`; the EN branch is
+    unchanged because `cen_cenelec.identifier` is tried first and is
+    greedy over its supplements.
+  **URN**: the joint org takes the CEN copublisher spelling
+  (`urn:evs:iso-iec:20000-1:2013`, `downcase.tr('/', '-')` as
+  cen_cenelec/urn_generator.rb joins copublishers), and `UrnParser` now
+  consumes the `plus` / `slash` / `amd` / `cor` segments after a direct
+  adoption's body as well (the former `adopted_supplement`, now
+  `supplement_faces`). The real corpus round-trips exactly through the
+  URN: all 52 editions (`spec/pubid/evs/designation_set_spec.rb`).
+
+- **The EVS fixture spec ran zero examples**: its glob pointed at
+  `../../../fixtures/evs/identifiers/pass` — the repo root's `fixtures/`,
+  which does not exist — so the 36 identifier rows of
+  `spec/fixtures/evs/identifiers/pass/evs-en.txt` were never read. It is `../../fixtures/evs/identifiers/pass`
+  now, with the GB tripwire ("finds the fixture files"). Activating it
+  surfaced two things the dead spec hid:
+  - `EVS-EN TS 16798-1:2019` is a *normalizing* row (the TS face drops,
+    pubid ruling 2026-10-13); it is recorded in the `!input!rendered`
+    pass-fixture shape now, and the examples read through
+    `FixtureFileHelper#read_pass_fixture_entries`.
+  - the legacy `urn:evs:` cannot round-trip the EVS-only supplement
+    spellings (` AMD1`, `+COR`, `/COR`, ` AC`, `/NA` → `+NA`) nor the
+    ETSI `V2.2.1` rows (the CEN URN drops the version and keeps the space
+    of "302 326-2"). `lib/pubid/evs/urn.adoc` promises no round trip for
+    it, so the fixture example asserts the shared URN-stability contract
+    (`spec/support/urn_round_trip.rb`); the exact printed round trip
+    through the URN is asserted on the real designations in
+    `spec/pubid/evs/designation_set_spec.rb`.
+
 ## pubid-scheme URN (issue #670)
 
 `lib/pubid/evs/pubid_urn_schema.rb`; rulings in `docs/URN-SCHEMES.adoc`
