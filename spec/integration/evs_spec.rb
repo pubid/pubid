@@ -16,6 +16,7 @@ RSpec.describe "EVS Integration Tests" do
     ["EVS-EN ISO 9001:2015/A1:2024"],
     ["EVS-EN ISO/IEC 27017:2026"],
     ["EVS-EN ISO/IEC 27701:2025"],
+    ["EVS-EN ISO 13485:2016/AC:2018"],
 
     # Printed space form (kept verbatim on render)
     ["EVS EN 18216:2026"],
@@ -27,6 +28,24 @@ RSpec.describe "EVS Integration Tests" do
       expect(parsed).to be_a(Pubid::Evs::Identifiers::NationalAdoption),
                         "expected NationalAdoption for #{input.inspect}"
       expect(parsed.to_s).to eq(expected || input), "for #{input.inspect}"
+    end
+  end
+
+  # The direct international adoptions (pubid#822): the EVS identifier
+  # carries the adopted ISO/IEC text and its supplements itself.
+  it "parses and renders the direct ISO/IEC adoptions" do
+    [
+      "EVS-ISO 28000:2022+A1:2024",
+      "EVS-ISO 28000:2022/A1:2024",
+      "EVS-ISO/IEC 20000-1:2013",
+
+      # Printed space form (kept verbatim on render)
+      "EVS ISO 28000:2022",
+    ].each do |input|
+      parsed = Pubid.parse(input)
+      expect(parsed).to be_a(Pubid::Evs::Identifiers::InternationalAdoption),
+                        "expected InternationalAdoption for #{input.inspect}"
+      expect(parsed.to_s).to eq(input), "for #{input.inspect}"
     end
   end
 

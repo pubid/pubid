@@ -7,6 +7,8 @@ module Pubid
     #   "EVS-EN 18216:2026"
     #   "EVS-EN ISO 9001:2015/A1:2024"
     #   "EVS-ISO 9001:2015"
+    #   "EVS-ISO/IEC 20000-1:2013"
+    #   "EVS-ISO 28000:2022+A1:2024"
     #   "EVS-IEC 62368-1:2020"
     #   "EVS 921:2019"
     #   "EVS-TS 1:2019"

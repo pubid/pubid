@@ -11,6 +11,14 @@ id = Pubid::Evs.parse("...")
 
 ## Identifier Types
 
+### Estonian Standard
+
+**Class:** `Pubid::Evs::Identifiers::EstonianStandard`
+
+### International Adoption
+
+**Class:** `Pubid::Evs::Identifiers::InternationalAdoption`
+
 ### National Adoption
 
 **Class:** `Pubid::Evs::Identifiers::NationalAdoption`
