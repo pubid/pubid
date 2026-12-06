@@ -151,18 +151,26 @@ module Pubid
         # Extract FRAG/FRAGC indicator if present
         frag_abbrs = Pubid::Iec::Identifiers::FragmentIdentifier::TYPED_STAGES
           .flat_map(&:abbr)
-        is_fragment = frag_abbrs.include?(parsed_hash[:type_with_stage]) ||
-          parsed_hash[:type_with_stage] == "FRAGC" ||
-          frag_abbrs.include?(parsed_hash[:supp_type_with_stage]) ||
-          parsed_hash[:supp_type_with_stage] == "FRAGC"
+        type_token = parsed_hash[:type_with_stage]
+        supp_token = parsed_hash[:supp_type_with_stage]
+        type_fragment = fragment_token?(type_token, frag_abbrs)
+        supp_fragment = fragment_token?(supp_token, frag_abbrs)
+        is_fragment = type_fragment || supp_fragment
         fragment_typed_stage = nil
         fragment_number = nil
         fragment_edition = nil
 
         if is_fragment
-          # For FRAG typed stages, look up the fragment's own typed stage
-          fragment_typed_stage = Pubid::Iec.locate_stage(parsed_hash[:type_with_stage] ||
-            parsed_hash[:supp_type_with_stage])
+          # The FRAGMENT's own typed stage comes from the token that carries
+          # the FRAG layer, never from the base's type: a fragment of a
+          # typed document is still a FRAG ("IEC TR 60825-5/FRAG1 ED2" — the
+          # base is the TR, the fragment is the fragment). Reading the base's
+          # type token here built a fragment whose typed_stage was the
+          # base's, so the parsed object was not == its own from_hash(to_hash)
+          # twin (the deserialization path defaults a fragment to the
+          # published FRAG stage).
+          fragment_token = supp_fragment ? supp_token : type_token
+          fragment_typed_stage = Pubid::Iec.locate_stage(fragment_token)
 
           # FRAGC is a rendering notation, not a typed stage abbreviation;
           # fall back to the canonical "FRAG" typed stage
@@ -346,9 +354,15 @@ module Pubid
           raise(ArgumentError, "Unknown type abbreviation: '#{typed_stage_string}'")
       end
 
+      # A FRAG token in a layer's type slot: a fragment-ladder abbr, or
+      # the FRAGC rendering notation.
+      def fragment_token?(token, frag_abbrs)
+        frag_abbrs.include?(token) || token == "FRAGC"
+      end
+
       # Wrap identifier with FragmentIdentifier for /FRAGN notation
       def wrap_with_fragment(base, fragment_number,
-      edition_data = nil, typed_stage = nil)
+                             edition_data = nil, typed_stage = nil)
         fragment = Identifiers::FragmentIdentifier.new(
           base: base,
           fragment_number: fragment_number,
