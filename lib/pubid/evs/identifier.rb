@@ -40,6 +40,61 @@ module Pubid
       # amendments with the national annex interleaved ("+A1+NA+A2:2021").
       attribute :supplements, Supplement, collection: true, default: -> { [] }
 
+      # The per-kind readers of the list, for the callers that read one
+      # supplement of a kind (relaton's `HitCollection#consolidated?` reads
+      # `amd_separator` and `cor_separator`). They are READERS over the list
+      # and not storage: the list is the model, a chain carries more than one
+      # amendment, and these name the first of each kind. A caller that cares
+      # about a chain reads `supplements`.
+      def amd_separator
+        first_supplement(&:amendment?)&.separator
+      end
+
+      def amd_kind
+        first_supplement(&:amendment?)&.kind
+      end
+
+      def amd_number
+        first_supplement(&:amendment?)&.number
+      end
+
+      def amd_year
+        first_supplement(&:amendment?)&.year
+      end
+
+      def cor_separator
+        first_supplement(&:corrigendum?)&.separator
+      end
+
+      def cor_kind
+        first_supplement(&:corrigendum?)&.kind
+      end
+
+      def cor_number
+        first_supplement(&:corrigendum?)&.number
+      end
+
+      def cor_year
+        first_supplement(&:corrigendum?)&.year
+      end
+
+      def na_separator
+        first_supplement(&:national_annex?)&.separator
+      end
+
+      def na_year
+        first_supplement(&:national_annex?)&.year
+      end
+
+      # True when a "+" supplement is printed: the full standard plus its
+      # supplements, as against the supplement alone (relaton keys its
+      # consolidated-record slug on this).
+      #
+      # @return [Boolean]
+      def consolidated?
+        supplements.any? { |supplement| supplement.separator == "+" }
+      end
+
       def to_s(**opts)
         render(format: :human, **opts)
       end
@@ -64,6 +119,13 @@ module Pubid
         string = ::Pubid.utf8_input(string)
 
         Pubid::Evs.parse(string)
+      end
+
+      private
+
+      # The first supplement of the list that the block selects.
+      def first_supplement(&selector)
+        supplements.find(&selector)
       end
     end
   end
