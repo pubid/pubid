@@ -15,6 +15,8 @@ module Pubid
       def build(data)
         data = flatten_array(data) if data.is_a?(Array)
 
+        guard_separator!(data)
+
         identifier =
           if data[:adopted]
             adopted_data = data[:adopted]
@@ -62,23 +64,55 @@ module Pubid
       end
 
       def attach_supplements(identifier, data)
-        if data[:na]
-          identifier.na_separator = supplement_separator(data[:na])
-          identifier.na_year = extract(data[:na][:na_year])
-        end
-        if data[:evs_amd]
-          identifier.amd_separator = supplement_separator(data[:evs_amd])
-          identifier.amd_kind = extract(data[:evs_amd][:amd_kind])
-          identifier.amd_number = extract(data[:evs_amd][:amd_number])
-          identifier.amd_year = extract(data[:evs_amd][:amd_year])
-        end
-        if data[:evs_cor]
-          identifier.cor_separator = supplement_separator(data[:evs_cor])
-          identifier.cor_kind = extract(data[:evs_cor][:cor_kind])
-          identifier.cor_number = extract(data[:evs_cor][:cor_number])
-          identifier.cor_year = extract(data[:evs_cor][:cor_year])
+        identifier.supplements = Array(data[:supplements]).map do |entry|
+          build_supplement(entry)
         end
         identifier
+      end
+
+      # One item of the run. The grammar binds every item as
+      # `{supplement: {<wrapper> => {…}}}`, where the wrapper names the face
+      # the item was read with: `evs_amd` (the AMD and A spellings), `evs_cor`
+      # (the COR and AC spellings) or `na`.
+      def build_supplement(entry)
+        item = entry.is_a?(Hash) && entry[:supplement] ? entry[:supplement] : entry
+
+        if (amd = item[:evs_amd])
+          Supplement.new(
+            separator: supplement_separator(amd),
+            kind: extract(amd[:amd_kind]),
+            number: extract(amd[:amd_number]),
+            year: extract(amd[:amd_year]),
+          )
+        elsif (cor = item[:evs_cor])
+          Supplement.new(
+            separator: supplement_separator(cor),
+            kind: extract(cor[:cor_kind]),
+            number: extract(cor[:cor_number]),
+            year: extract(cor[:cor_year]),
+          )
+        else
+          na = item[:na]
+          Supplement.new(
+            separator: supplement_separator(na),
+            kind: Supplement::NATIONAL_ANNEX_KIND,
+            year: extract(na[:na_year]),
+          )
+        end
+      end
+
+      # The "/" separator is the printed face of the typed plain standard
+      # ("EVS/TS 1:2025", the form the EVS shop prints today). The grammar
+      # reads it in front of every branch because it models the printed
+      # surface; the model states where it belongs, as CEN states that "EN
+      # cannot be TR".
+      def guard_separator!(data)
+        return unless data[:evs_separator].to_s == "/"
+        return if data[:plain] && data[:plain][:evs_type]
+
+        raise Pubid::Errors::ParseError,
+              "the \"/\" separator belongs to the typed plain standard " \
+              "(\"EVS/TS 1:2025\"): an adoption prints with its dash"
       end
 
       def supplement_separator(supp)

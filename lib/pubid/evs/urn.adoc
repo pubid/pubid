@@ -24,7 +24,7 @@ Corpus: 36 of 36 pass ids parse.
 | `pubid:evs:national-adoption` | `na` | number | 28 | `EVS-EN 18216:2026`
 |===
 
-Atoms, canonical order: `part-` (`part`), `year-` (`year`), `lang-` (`language`), `amdkind-` (`amd_kind`), `amdnumber-` (`amd_number`), `amdyear-` (`amd_year`), `corkind-` (`cor_kind`), `coryear-` (`cor_year`), `evstype-` (`evs_type`), `intlorg-` (`intl_org`), `nayear-` (`na_year`).
+Atoms, canonical order: `part-` (`part`), `year-` (`year`), `lang-` (`language`), `evstype-` (`evs_type`), `intlorg-` (`intl_org`), `supkind-` (`supplements.*.kind`, list), `supnumber-` (`supplements.*.number`, list), `supyear-` (`supplements.*.year`, list).
 
 *Landed (issue #670) as drafted*, with two kind corrections: `draft_prefix`
 is the bool the corpus serializes, and an adoption of a European document
@@ -34,10 +34,18 @@ qualified token (`EVS-EN 18216:2026` is
 adoption of an organization pubid does not model as a nested identifier.
 All 36 corpus rows emit.
 
-Facet candidates (spelling-only): `separator`, `amd_separator`, `cor_separator`, `na_separator`.
+Facet candidates (spelling-only): `separator`, `supplements.*.separator` (`supseparator`).
+
+The supplement list is a collection (pubid#826), so its columns are list
+atoms: one segment per column, the items comma-joined in the order they
+print. `EVS-EN 1993-1-4:2006+A1+NA+A2:2021` (the `+A1` is the CEN bundle
+inside `base`) writes `supkind-NA,A`, `supnumber-~,2`, `supyear-~,2021` —
+an absent item value is the list's `~` placeholder. A chain of amendments on
+a direct adoption (`EVS-IEC 60050-131:2013+A1+A2+A3:2021`) is
+`supkind-A,A,A`.
 
 `draft_prefix` was a facet when the schema landed and is an atom now
-(`draftprefix-`, bool, after `nayear-`): `prEVS-EN 100:2026` is the draft,
+(`draftprefix-`, bool, after the supplement columns): `prEVS-EN 100:2026` is the draft,
 another document than `EVS-EN 100:2026`, so identity compares it (issue
 #656), as CEN/CENELEC's strict stage does for `prEN`.
 

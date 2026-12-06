@@ -37,7 +37,7 @@ Corpus: 192 of 192 pass ids parse.
 | `pubid:cencenelec:technical-specification` | `ts` | number | 4 | `CEN/CLC/TS 17880:2022`
 |===
 
-Atoms, canonical order: `pub-` (`publisher`), `co-` (`copublishers`, list), `part-` (`part`), `year-` (`year`), `month-` (`month`), `v-` (`version`), `stage-` (`stage`), `adopted-` (kind `:id`), `ids-` (`identifiers`), `edges-` (`relations`, issue #806 — a consolidated bundle states `edges-consolidates-((<first member>))`).
+Atoms, canonical order: `pub-` (`publisher`), `co-` (`copublishers`, list), `part-` (`part`), `sheet-` (`sheet`), `year-` (`year`), `month-` (`month`), `v-` (`version`), `stage-` (`stage`), `adopted-` (kind `:id`), `ids-` (`identifiers`), `edges-` (`relations`, issue #806 — a consolidated bundle states `edges-consolidates-((<first member>))`).
 
 Nested identifiers: `adopted-(…)` (`adopted`, id), `ids-(…)` (`identifiers`, ids).
 
@@ -66,3 +66,9 @@ now; `subpart` has its atom. An EN whose stage is not in the registry
 keeps nested `type`/`typed_stage` (CEN's `compact_hash` declines) — no
 parse makes that shape today, so it stays unplaced and keeps raising
 "does not place" instead of a silent drop.
+
+The harmonization document's sheet column (pubid#826) has its atom:
+`HD 120 S1:2003` is `urn:pubid:cencenelec:hd:120:sheet-1:year-2003`. The
+printed part separator is a facet (`partsep`): `HD 21.11 S1:2001` is
+`urn:pubid:cencenelec:hd:21:part-11:sheet-1:year-2001:f:0.partsep-.`, and the
+same document written `HD 21-11 S1:2001` differs in that facet only.

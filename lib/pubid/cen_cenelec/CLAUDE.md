@@ -87,3 +87,42 @@ is not in the registry stays unplaced — no parse makes that shape today,
 and it keeps raising "does not place" instead of a silent drop.
 
 - **The consolidated bundle states `consolidates` (issue #806)**: `ConsolidatedIdentifier` includes `Components::Relation::ConsolidatedEdge` — one `amends`-style edge toward `identifiers.first` on the additive `relations` wire key (CEN has no `key_value` block, so the key serializes by default; the URN schema carries the `edges-` atom). Equality skips the key, so stored rows round-trip byte-identically. The nested CEN node's edge also reaches GOST/BSI adoptions that nest a consolidated EN.
+
+## The harmonization document's sheet and part separator (pubid#826)
+
+A CENELEC harmonization document carries a **sheet** column and prints its
+part with a **dot** in the sheet series: `HD 120 S1:2003`, `HD 21.11 S1:2001`
+(HD 21, Part 11, Sheet 1), `HD 384.7.711 S1:2003`. Both are the printed
+surface of this flavor's own designation — the EVS shop prints them bare in
+its Base Documents — so they live here and every adoption of an HD (EVS, and
+any national prefix) inherits them.
+
+- `sheet` (the ordinal alone, `"1"`) renders as ` S1` between the number and
+  the date, and keys `sheet`/`sheet-1` in the two URNs.
+- `part_separator` is a **spelling facet** (`equality_ignored`, default `-`):
+  `HD 21.11 S1:2001` and `HD 21-11 S1:2001` are one document that prints two
+  ways, exactly like EVS's `EVS-EN` / `EVS EN`. The default is dropped by
+  `to_hash`, so no existing row moved.
+- The dotted face **repeats** the part rule (`HD 384.7.711` is three parts),
+  so `cast(:parts)` joins the levels with the separators they print with
+  instead of reading the first — reading the first silently rendered
+  `HD 384.7 S1:2003`.
+- `guard_hd_faces!` rejects both on every other publisher ("EN cannot carry a
+  sheet"), the same guard `"EN" cannot be "TR"` is: the grammar models the
+  printed surface, the model states where a face belongs.
+
+## The supplement run builds left to right (pubid#826)
+
+`build_supplement_run` replaced `has_slash_supplements?` +
+`extract_supplements` + `build_standalone_supplement`. The old dispatch read
+a run containing **any** slash item from its first item only, so
+`EN 13480-2:2017+A1+A2+A3+A7:2020/A8:2021` (a CEN printing, sold by EVS)
+parsed and **silently dropped** everything after `+A1`, and
+`EN 71-1:2011/A1/A2/A3:2021` lost `/A2/A3:2021` the same way.
+
+The rule now: walk the run in printed order — a `+` item joins the
+consolidated bundle of the document before it, a `/` item wraps that
+document as a standalone amendment/corrigendum. A pure plus run is the
+consolidated bundle it always was and a single slash item is the standalone
+wrapper it always was, so no existing row moved; the shapes that moved are
+the ones that were being truncated.

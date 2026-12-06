@@ -20,9 +20,9 @@ module Pubid
         result << "pr" if @id.draft_prefix
         result << "EVS#{@id.separator}"
         result << body
-        result << supplement(@id.amd_separator, @id.amd_kind, @id.amd_number, @id.amd_year)
-        result << supplement(@id.cor_separator, @id.cor_kind || "COR", @id.cor_number, @id.cor_year)
-        result << supplement(@id.na_separator, "NA", nil, @id.na_year)
+        # The supplement list prints in captured order — the order is the
+        # designation ("+A1+NA+A2:2021" is not "+NA+A1+A2:2021").
+        @id.supplements.each { |supplement| result << supplement.to_s }
         result << " #{@id.language}" if @id.language
         result
       end
@@ -47,18 +47,6 @@ module Pubid
           plain << ":#{@id.year}" if @id.year
           plain
         end
-      end
-
-      # The separator is semantic ("+X" a full standard plus the
-      # supplement, "/X" the supplement only, " AMD" the space spelling)
-      # and prints as captured.
-      def supplement(separator, kind, number, year)
-        return "" unless separator
-
-        face = +"#{separator}#{kind}"
-        face << number.to_s if number
-        face << ":#{year}" if year
-        face
       end
     end
   end

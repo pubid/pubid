@@ -111,6 +111,11 @@ module Pubid
           parts[-1] = "#{parts[-1]}-#{sp}"
         end
 
+        # The harmonization document's sheet column ("HD 120 S1:2003"),
+        # a word and its ordinal as the supplement segments are.
+        sheet = maybe(:sheet)
+        parts << "sheet" << sheet.to_s if sheet
+
         date = maybe(:date)
         if date&.is_a?(::Pubid::Components::Date) && date.present?
           parts << date.render(context: URN_CONTEXT)
