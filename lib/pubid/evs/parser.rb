@@ -23,7 +23,12 @@ module Pubid
     #
     #   "EVS-ISO 28000:2022+A1:2024" →
     #     {evs_separator, intl: {intl_org, number, year},
-    #      evs_amd: {supp_plus, amd_kind, amd_number, amd_year}}
+    #      supplements: [{supplement: {evs_amd: {
+    #        supp_plus, amd_kind, amd_number, amd_year}}}]}
+    #
+    # The supplement list is a RUN in printed order (pubid#826): a chain
+    # binds as more items of the same array, and the national annex is one
+    # more item wherever it prints ("+A1+NA+A2:2021" is three).
     class Parser
     end
   end

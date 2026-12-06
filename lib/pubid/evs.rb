@@ -20,6 +20,7 @@ module Pubid
     autoload :Identifiers, "#{__dir__}/evs/identifiers"
     autoload :Parser, "#{__dir__}/evs/parser"
     autoload :Renderer, "#{__dir__}/evs/renderer"
+    autoload :Supplement, "#{__dir__}/evs/supplement"
     autoload :UrnGenerator, "#{__dir__}/evs/urn_generator"
     autoload :UrnParser, "#{__dir__}/evs/urn_parser"
     autoload :PubidUrnSchema, "#{__dir__}/evs/pubid_urn_schema"

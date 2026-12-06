@@ -235,41 +235,45 @@ RSpec.describe "the EVS designation set (pubid#822)" do
         .to eq("IEC")
     end
 
-    # No CEN spine consumes these on a direct adoption: they are the
-    # EVS-level supplement attributes, rendered after the adopted text.
+    # No CEN spine consumes these on a direct adoption: they are items of
+    # the EVS-level supplement list, rendered after the adopted text.
     describe "the supplement faces it carries itself" do
       it "reads the consolidated amendment" do
-        identifier = Pubid::Evs::Identifier.parse("EVS-ISO 28000:2022+A1:2024")
+        supplement = Pubid::Evs::Identifier
+                     .parse("EVS-ISO 28000:2022+A1:2024").supplements.first
 
-        expect(identifier.amd_separator).to eq("+")
-        expect(identifier.amd_kind).to eq("A")
-        expect(identifier.amd_number).to eq("1")
-        expect(identifier.amd_year).to eq("2024")
+        expect(supplement.separator).to eq("+")
+        expect(supplement.kind).to eq("A")
+        expect(supplement.number).to eq("1")
+        expect(supplement.year).to eq("2024")
       end
 
       it "reads the amendment alone" do
-        identifier = Pubid::Evs::Identifier.parse("EVS-ISO 28000:2022/A1:2024")
+        supplement = Pubid::Evs::Identifier
+                     .parse("EVS-ISO 28000:2022/A1:2024").supplements.first
 
-        expect(identifier.amd_separator).to eq("/")
-        expect(identifier.amd_kind).to eq("A")
-        expect(identifier.amd_number).to eq("1")
-        expect(identifier.amd_year).to eq("2024")
+        expect(supplement.separator).to eq("/")
+        expect(supplement.kind).to eq("A")
+        expect(supplement.number).to eq("1")
+        expect(supplement.year).to eq("2024")
       end
 
       it "reads the consolidated corrigendum" do
-        identifier = Pubid::Evs::Identifier.parse("EVS-ISO 28000:2022+AC:2024")
+        supplement = Pubid::Evs::Identifier
+                     .parse("EVS-ISO 28000:2022+AC:2024").supplements.first
 
-        expect(identifier.cor_separator).to eq("+")
-        expect(identifier.cor_kind).to eq("AC")
-        expect(identifier.cor_year).to eq("2024")
+        expect(supplement.separator).to eq("+")
+        expect(supplement.kind).to eq("AC")
+        expect(supplement.year).to eq("2024")
       end
 
       it "reads the corrigendum alone" do
-        identifier = Pubid::Evs::Identifier.parse("EVS-ISO 28000:2022/AC:2024")
+        supplement = Pubid::Evs::Identifier
+                     .parse("EVS-ISO 28000:2022/AC:2024").supplements.first
 
-        expect(identifier.cor_separator).to eq("/")
-        expect(identifier.cor_kind).to eq("AC")
-        expect(identifier.cor_year).to eq("2024")
+        expect(supplement.separator).to eq("/")
+        expect(supplement.kind).to eq("AC")
+        expect(supplement.year).to eq("2024")
       end
     end
 

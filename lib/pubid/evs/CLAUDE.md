@@ -128,3 +128,57 @@ document carries it along `base` and it keeps the CEN/CENELEC schema
 (`EVS-EN 18216:2026` is
 `urn:pubid:evs:cencenelec.en:18216:year-2026:na`); `intlorg-` covers an
 adoption of an organization pubid does not model as a nested identifier.
+
+## The three residual forms (pubid#826)
+
+Three printed EVS forms raised on the EVS shop, and each landed where the
+printed form belongs. **All three are grammar work** (pubid-grammar#176),
+and every shape is read off `www.evs.ee` — the sitemap index was walked and
+each cited product page's printed `h1` recorded.
+
+- **The HD series** (`EVS-HD 120 S1:2003`, 128 blocked products): a CENELEC
+  harmonization document carries a **sheet** column and a **dotted part**
+  (`HD 21.11 S1` is HD 21, Part 11, Sheet 1). The shop prints them bare in
+  its Base Documents (`HD 120 S1:1977`, `HD 603 S1:1994/A3:2007`), so both
+  are the **CEN spine's own faces** (`sheet`, `part_separator` on
+  `Pubid::CenCenelec::Identifier`) and the EVS adoption inherits them
+  through `base`. The builder rejects them on every other publisher, as it
+  rejects "EN TR". The sheet appears on 205 of 326 `EVS-HD` products
+  (ordinals S1 144, S2 39, S3 15, S4 7) and on no other family.
+- **`EVS/TS 1:2025`**: the `/` is a third value of the `separator` facet —
+  the form the shop prints today (the only `EVS-TS` product left prints the
+  slash). `guard_separator!` in the builder confines it to the typed plain
+  standard; an adoption prints with its dash, so `EVS/EN …` raises.
+- **The amendment chains** (67 blocked products): the EVS-level supplement
+  list is a **collection** (`Pubid::Evs::Supplement`, BSI's `Supplement`
+  precedent), not one slot per kind. The shop sells chains two to seven deep
+  on the plain and direct-adoption families (`EVS 807:2016+A1+A2:2022`,
+  `EVS-IEC 60050-131:2013+A1+A2+A3:2021`) and **interleaves the national
+  annex** among them (`EVS-EN 1993-1-4:2006+A1+NA+A2:2021`,
+  `+NA+A1:2019`), which the three optional slots could not express. The
+  order is identity: the list renders, serializes and keys its URN in the
+  captured order.
+  **The model migration is deliberate**: the flat `amd_*` / `cor_*` / `na_*`
+  attributes are gone; `supplements` is the one home (MECE). The
+  corpus rows that carried them re-serialize; `to_s` and the official URN of
+  every pre-existing row are unchanged.
+  **An EN adoption's own "+" run still belongs to the CEN spine** (a
+  consolidated bundle inside `base`); the EVS list holds only what the spine
+  leaves behind — that is why `+A1+NA+A2:2021` splits into a CEN bundle
+  (`+A1`) and two EVS supplements (`+NA`, `+A2:2021`).
+
+**The mixed run was silently truncating** (`EVS-EN 13480-2:2017+A1+A2+A3+A7:
+2020/A8:2021`, attested twice): `cen_cenelec/builder.rb` read a run with ANY
+slash item from its FIRST item only, so the designation parsed and lost
+everything after it. `build_supplement_run` now builds the run left to right
+— a `+` item joins the consolidated bundle, a `/` item wraps the document
+before it — which also gives the pure slash chain its nested-wrapper shape
+(`EN 71-1:2011/A1/A2/A3:2021` is A3(A2(A1(base)))). A pure slash chain is
+**not** attested on the shop; only the trailing-slash mixed run is.
+
+**The embedded CEN import source is load-bearing at runtime.** The EVS
+artifact resolves `use cen_cenelec` at LOAD time, and `Imports.merge!` reads
+`<name>.parg` — so `data/parg/cen_cenelec.parg` must stay byte-identical to
+the grammar repo's `grammars/cen_cenelec.parg`. A stale copy there (it was
+the edition-1 text) leaves the artifact's checksum valid while the flavor
+silently loses every rule the import gained. It is synced with this change.

@@ -25,18 +25,16 @@ module Pubid
                 "\"EN\" cannot be \"TR\": a technical report is \"CEN/TR\" or \"CLC/TR\""
         end
 
+        guard_hd_faces!(data)
+
         # Every base document (an adopted norm, an ENV adoption, a plain
         # identifier) goes through the same supplement wrapping. The adopted
         # branches used to return early, so "CEN ISO/TS 21003-7:2008/A1:2010"
         # lost its "/A1:2010".
         base = build_base_document(data)
 
-        # A slash separator makes a standalone amendment/corrigendum; a plus
-        # separator makes a consolidated (bundled) identifier.
-        if has_slash_supplements?(data)
-          build_standalone_supplement(base, data)
-        elsif (supplements_data = extract_supplements(data)).any?
-          wrap_with_consolidated(base, supplements_data)
+        if (run = supplement_run(data)).any?
+          build_supplement_run(base, run)
         else
           base
         end
@@ -82,7 +80,102 @@ module Pubid
       end
 
       def supplements?(data)
-        has_slash_supplements?(data) || extract_supplements(data).any?
+        supplement_run(data).any?
+      end
+
+      # The sheet column and the dotted part are the harmonization document's
+      # own faces: the grammar reads them wherever they stand (it models the
+      # printed surface), so the model states where they belong — the same
+      # guard "EN cannot be TR" is.
+      def guard_hd_faces!(data)
+        return if data[:publisher].to_s == "HD"
+
+        if data[:sheet]
+          raise Pubid::Errors::ParseError,
+                "\"#{data[:publisher]}\" cannot carry a sheet: the sheet column " \
+                "belongs to a harmonization document (\"HD 120 S1:2003\")"
+        end
+
+        return unless dotted_part?(data)
+
+        raise Pubid::Errors::ParseError,
+              "\"#{data[:publisher]}\" cannot carry a dotted part: the dotted " \
+              "part belongs to a harmonization document (\"HD 21.11 S1:2001\")"
+      end
+
+      def dotted_part?(data)
+        Array(data[:parts]).any? { |part| part[:part_separator].to_s == "." }
+      end
+
+      # The supplement run of +data+ in printed order, each item carrying its
+      # own separator: "+" bundles, "/" stands alone.
+      def supplement_run(data)
+        return [] unless data[:supplements]
+
+        Array(data[:supplements]).filter_map do |entry|
+          supp = entry.is_a?(Hash) && entry.key?(:supplement) ? entry[:supplement] : entry
+          next unless supp.is_a?(Hash)
+
+          separator = if supp[:amd_sep_plus]
+                        "+"
+                      elsif supp[:amd_sep_slash]
+                        "/"
+                      end
+          next unless separator
+
+          if supp[:amd_number]
+            { type: :amendment, separator: separator,
+              number: present_string(supp[:amd_number]),
+              year: present_string(supp[:amd_year]) }
+          else
+            { type: :corrigendum, separator: separator,
+              number: present_string(supp[:cor_number]),
+              year: present_string(supp[:year]),
+              month: present_string(supp[:month]) }
+          end
+        end
+      end
+
+      # Build the run left to right, as it prints: a "+" item joins the
+      # consolidated bundle of the document before it, a "/" item wraps that
+      # document as a standalone amendment or corrigendum.
+      #
+      #   EN 285:2015+A1:2021              consolidated(base, A1)
+      #   EN 71-1:2011/A1/A2/A3:2021       A3(A2(A1(base)))
+      #   EN 13480-2:2017+A1+A2+A7:2020/A8:2021
+      #                                    A8(consolidated(base, A1, A2, A7))
+      #
+      # The last shape is printed by CEN and sold by EVS ("+A1+A2+A3+A7:2020/
+      # A8:2021"); reading only the first item, as this builder used to,
+      # silently dropped the rest of the designation.
+      def build_supplement_run(base, run)
+        bundle = nil
+        document = base
+
+        run.each do |item|
+          if item[:separator] == "+"
+            bundle ||= Identifiers::ConsolidatedIdentifier.new(identifiers: [document])
+            bundle.identifiers += [supplement_identifier(item)]
+            document = bundle
+          else
+            document = supplement_identifier(item, base: document)
+            bundle = nil
+          end
+        end
+
+        document
+      end
+
+      # The amendment/corrigendum of one run item, standalone (with its
+      # +base+) or as a member of a consolidated identifier (the bundle holds
+      # the base document once, so a member carries none).
+      def supplement_identifier(item, base: nil)
+        attrs = { number: item[:number], year: item[:year] }
+        attrs[:month] = item[:month] if item[:month]
+        attrs[:base] = base if base
+
+        klass = item[:type] == :amendment ? Identifiers::Amendment : Identifiers::Corrigendum
+        klass.new(**attrs)
       end
 
       # A number or month the grammar captured as an empty string is stored
@@ -165,14 +258,22 @@ module Pubid
           value.to_s
 
         when :parts
-          # Extract first part, preserve full multi-level part string
+          # The dash face captures a multi-level part whole ("5-1-1"); the
+          # dotted face of the harmonization documents repeats the rule
+          # ("HD 384.7.711 S1:2003" is three parts). Join them with the
+          # separators they print with, so the part is the whole column and
+          # no level is dropped; the first one's separator is the facet the
+          # renderer prints before it.
           parts_array = Array(value)
           if parts_array.any?
-            # Get the part string - it may contain multiple dashes like "5-1-1"
-            part_str = parts_array.first[:part].to_s
+            part_str = parts_array.each_with_index.map do |part, index|
+              index.zero? ? part[:part].to_s : "#{part[:part_separator]}#{part[:part]}"
+            end.join
 
-            # Store the full part value for multi-level parts
-            { part: part_str }
+            attrs = { part: part_str }
+            separator = parts_array.first[:part_separator].to_s
+            attrs[:part_separator] = separator unless separator.empty?
+            attrs
           end
 
         when :part
@@ -211,7 +312,7 @@ module Pubid
           nil
 
         when :supplements
-          # Handled separately by extract_supplements
+          # Handled separately by supplement_run
           nil
 
         else
@@ -308,93 +409,6 @@ module Pubid
         )
       end
 
-      # The members after the first carry no `base`: the consolidated
-      # identifier holds the base document once, as its first member. With a
-      # `base` in each member, `to_hash` wrote the base again for every "+".
-      def wrap_with_consolidated(base, supplements_data)
-        supplement_ids = supplements_data.map do |supp|
-          if supp[:type] == :amendment
-            Identifiers::Amendment.new(
-              number: present_string(supp[:number]),
-              year: present_string(supp[:year]),
-            )
-          else
-            Identifiers::Corrigendum.new(
-              number: present_string(supp[:number]),
-              year: present_string(supp[:year]),
-              month: present_string(supp[:month]),
-            )
-          end
-        end
-
-        Identifiers::ConsolidatedIdentifier.new(
-          identifiers: [base] + supplement_ids,
-        )
-      end
-
-      def extract_supplements(data)
-        return [] unless data[:supplements]
-
-        supps_array = data[:supplements]
-        return [] if supps_array.empty?
-
-        # Only extract supplements with PLUS separator (bundled)
-        # Slash-separated supplements are standalone identifiers, not bundled
-        supps_array.select do |s|
-          supp_data = s.is_a?(Hash) && s[:supplement] ? s[:supplement] : s
-          # Only include if it has plus separator
-          supp_data[:amd_sep_plus]
-        end.map do |s|
-          supp_data = s.is_a?(Hash) && s[:supplement] ? s[:supplement] : s
-
-          # Extract year and month if present
-          year_val = (supp_data[:amd_year] || supp_data[:year])&.to_s
-          month_val = supp_data[:month]&.to_s
-
-          {
-            type: supp_data[:amd_number] ? :amendment : :corrigendum,
-            number: (supp_data[:amd_number] || supp_data[:cor_number])&.to_s,
-            year: year_val,
-            month: month_val,
-          }
-        end
-      end
-
-      def has_slash_supplements?(data)
-        return false unless data[:supplements]
-
-        supps_array = data[:supplements]
-        return false if supps_array.empty?
-
-        # Check if any supplement has slash separator
-        supps_array.any? do |s|
-          supp_data = s.is_a?(Hash) && s[:supplement] ? s[:supplement] : s
-          supp_data[:amd_sep_slash]
-        end
-      end
-
-      def build_standalone_supplement(base, data)
-        # Get the first supplement (slash means only one supplement)
-        supp_array = data[:supplements]
-        supp_data = supp_array.first
-        supp_data = supp_data[:supplement] if supp_data.is_a?(Hash) && supp_data[:supplement]
-
-        # Build appropriate supplement identifier
-        if supp_data[:amd_number]
-          Identifiers::Amendment.new(
-            base: base,
-            number: supp_data[:amd_number].to_s,
-            year: present_string(supp_data[:amd_year]),
-          )
-        else
-          Identifiers::Corrigendum.new(
-            base: base,
-            number: present_string(supp_data[:cor_number]),
-            year: present_string(supp_data[:year]),
-            month: present_string(supp_data[:month]),
-          )
-        end
-      end
     end
   end
 end
