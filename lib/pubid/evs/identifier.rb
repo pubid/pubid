@@ -22,28 +22,78 @@ module Pubid
     class Identifier < ::Pubid::Identifier
       # Spelling-only values, the facets of the pubid-scheme URN: `==`,
       # `hash` and `===` skip them (Pubid::EqualityIgnored, issue #656).
-      equality_ignored :separator, :amd_separator, :cor_separator,
-                       :na_separator
+      # A supplement's own separator is ignored inside the supplement.
+      equality_ignored :separator
 
       attribute :base, ::Pubid::Identifier, polymorphic: true
-      # "-" or " " — preserves the printed separator ("EVS-EN" vs "EVS EN")
+      # "-", " " or "/" — preserves the printed separator ("EVS-EN" vs
+      # "EVS EN", and the slash of the typed plain standard "EVS/TS 1:2025")
       attribute :separator, :string, default: -> { "-" }
       attribute :draft_prefix, :boolean, default: -> { false }
       attribute :language, :string
 
-      # National annex: separator ("+"/"/") and optional year
-      attribute :na_separator, :string
-      attribute :na_year, :string
-      # AMD amendment spelling
-      attribute :amd_separator, :string
-      attribute :amd_kind, :string
-      attribute :amd_number, :string
-      attribute :amd_year, :string
-      # COR corrigendum spelling
-      attribute :cor_separator, :string
-      attribute :cor_kind, :string
-      attribute :cor_number, :string
-      attribute :cor_year, :string
+      # The EVS-level supplement list, in printed order (pubid#826): the
+      # national annex ("+NA:2010" / "/NA"), the AMD and COR spellings, and
+      # the CEN-style A/AC faces a direct ISO/IEC adoption carries itself.
+      # An EN adoption's own "+" run is consumed by the CEN spine inside
+      # `base`; what lands here is everything the EVS list adds — a chain of
+      # amendments with the national annex interleaved ("+A1+NA+A2:2021").
+      attribute :supplements, Supplement, collection: true, default: -> { [] }
+
+      # The per-kind readers of the list, for the callers that read one
+      # supplement of a kind (relaton's `HitCollection#consolidated?` reads
+      # `amd_separator` and `cor_separator`). They are READERS over the list
+      # and not storage: the list is the model, a chain carries more than one
+      # amendment, and these name the first of each kind. A caller that cares
+      # about a chain reads `supplements`.
+      def amd_separator
+        first_supplement(&:amendment?)&.separator
+      end
+
+      def amd_kind
+        first_supplement(&:amendment?)&.kind
+      end
+
+      def amd_number
+        first_supplement(&:amendment?)&.number
+      end
+
+      def amd_year
+        first_supplement(&:amendment?)&.year
+      end
+
+      def cor_separator
+        first_supplement(&:corrigendum?)&.separator
+      end
+
+      def cor_kind
+        first_supplement(&:corrigendum?)&.kind
+      end
+
+      def cor_number
+        first_supplement(&:corrigendum?)&.number
+      end
+
+      def cor_year
+        first_supplement(&:corrigendum?)&.year
+      end
+
+      def na_separator
+        first_supplement(&:national_annex?)&.separator
+      end
+
+      def na_year
+        first_supplement(&:national_annex?)&.year
+      end
+
+      # True when a "+" supplement is printed: the full standard plus its
+      # supplements, as against the supplement alone (relaton keys its
+      # consolidated-record slug on this).
+      #
+      # @return [Boolean]
+      def consolidated?
+        supplements.any? { |supplement| supplement.separator == "+" }
+      end
 
       def to_s(**opts)
         render(format: :human, **opts)
@@ -69,6 +119,13 @@ module Pubid
         string = ::Pubid.utf8_input(string)
 
         Pubid::Evs.parse(string)
+      end
+
+      private
+
+      # The first supplement of the list that the block selects.
+      def first_supplement(&selector)
+        supplements.find(&selector)
       end
     end
   end

@@ -21,6 +21,8 @@ module Pubid
       atom "publisher", "pub"
       atom "copublishers", "co", kind: :list
       atom "part", "part"
+      # The harmonization document's sheet column ("HD 120 S1:2003").
+      atom "sheet", "sheet"
       atom "subpart", "subpart"
       atom "year", "year"
       atom "month", "month"
@@ -33,6 +35,10 @@ module Pubid
       # The document graph (issue #806): the consolidated edge toward the
       # first member.
       atom "relations", "edges", kind: :edges
+
+      # The printed part separator ("HD 21.11" against "HD 60364-4-42"): a
+      # spelling facet, so it rides the trailing facet group.
+      facet "part_separator", "partsep"
 
       type "pubid:cencenelec:adopted-european-norm", "aen", core: []
       type "pubid:cencenelec:amendment", "amd"

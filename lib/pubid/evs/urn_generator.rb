@@ -51,25 +51,31 @@ module Pubid
                       body
                     end
 
-        segments << ":na" << ":#{identifier.na_year}" if identifier.na_separator && identifier.na_year
-        segments << ":na" if identifier.na_separator && !identifier.na_year
-        if identifier.amd_separator
-          # the consolidation marker mirrors the cen vocabulary: "+A1" is
-          # "plus:amd:1", the slash and space spellings carry no marker
-          segments << ":plus" if identifier.amd_separator == "+"
-          segments << ":amd"
-          segments << ":#{identifier.amd_number}" if identifier.amd_number
-          segments << ":#{identifier.amd_year}" if identifier.amd_year
-        end
-        if identifier.cor_separator
-          segments << ":plus" if identifier.cor_separator == "+"
-          segments << ":cor"
-          segments << ":#{identifier.cor_number}" if identifier.cor_number
-          segments << ":#{identifier.cor_year}" if identifier.cor_year
+        identifier.supplements.each do |supplement|
+          segments << supplement_segments(supplement)
         end
         segments << ":#{identifier.language}" if identifier.language
 
         "#{EVS_NAMESPACE}#{segments}"
+      end
+
+      private
+
+      # The segments one supplement adds, in the urn's own vocabulary: the
+      # consolidation marker ("+A1" is "plus:amd:1"; the slash and space
+      # spellings carry no marker), the column word, the ordinal and the
+      # date. The list walks in printed order, so a chain reads as it prints.
+      def supplement_segments(supplement)
+        segments = +""
+        if supplement.national_annex?
+          segments << ":na"
+        else
+          segments << ":plus" if supplement.separator == "+"
+          segments << (supplement.corrigendum? ? ":cor" : ":amd")
+          segments << ":#{supplement.number}" if supplement.number
+        end
+        segments << ":#{supplement.year}" if supplement.year
+        segments
       end
     end
   end

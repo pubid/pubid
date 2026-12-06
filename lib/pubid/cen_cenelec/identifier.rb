@@ -21,6 +21,18 @@ module Pubid
       attribute :subpart, :string
       # The ETSI-style version suffix ("EN 302 326-2 V2.2.1")
       attribute :version, :string
+      # The sheet column of a harmonization document ("HD 120 S1:2003",
+      # "HD 21.11 S1:2001"): CENELEC publishes an HD in sheets and the
+      # ordinal is part of the designation. Only the HD publisher carries it
+      # (the builder rejects it elsewhere).
+      attribute :sheet, :string
+      # The printed part separator is a spelling facet: the EN face writes
+      # "EN 12464-1", the CENELEC harmonization documents write both
+      # "HD 60364-4-42" and the sheet series' dotted part ("HD 21.11 S1"
+      # is HD 21, Part 11). Both are canonical printings of one document, so
+      # it renders as captured and `==` skips it.
+      attribute :part_separator, :string, default: -> { "-" }
+      equality_ignored :part_separator
 
       # A published European Norm holds no type, stage or typed stage, so a
       # nil one means "published", not "any stage": `EN 1325` is not

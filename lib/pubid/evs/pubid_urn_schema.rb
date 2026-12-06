@@ -6,26 +6,25 @@ module Pubid
     #
     # Declared from the doc's section: the atom, facet and type tables
     # below are the doc's design, conforming token-for-token.
+    #
+    # The supplement list is a collection (pubid#826), so its columns are
+    # list atoms — one segment per column, the items comma-joined in the
+    # order they print.
     PubidUrnSchema = Pubid::PubidUrn.define("evs") do
       atom "part", "part"
       atom "year", "year"
       atom "language", "lang"
-      atom "amd_kind", "amdkind"
-      atom "amd_number", "amdnumber"
-      atom "amd_year", "amdyear"
-      atom "cor_kind", "corkind"
-      atom "cor_year", "coryear"
       atom "evs_type", "evstype"
       atom "intl_org", "intlorg"
-      atom "na_year", "nayear"
+      atom "supplements.*.kind", "supkind"
+      atom "supplements.*.number", "supnumber"
+      atom "supplements.*.year", "supyear"
       # The "pr" of "prEVS-EN 100:2026": a draft is another document than
       # the published standard, so it is identity, not a facet (issue #656).
       atom "draft_prefix", "draftprefix", kind: :bool
 
       facet "separator", "separator"
-      facet "amd_separator", "amdseparator"
-      facet "cor_separator", "corseparator"
-      facet "na_separator", "naseparator"
+      facet "supplements.*.separator", "supseparator"
 
       type "pubid:evs:estonian-standard", "es"
       type "pubid:evs:identifier", "id"

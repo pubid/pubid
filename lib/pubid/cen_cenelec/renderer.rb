@@ -110,13 +110,16 @@ module Pubid
           parts << "Guide"
         end
 
-        # Number with part (which may be multi-level like "5-1-1") and the
-        # ETSI-style version suffix ("EN 302 326-2 V2.2.1")
+        # Number with part (which may be multi-level like "5-1-1", and prints
+        # with the separator it was written with — "HD 21.11" against
+        # "HD 60364-4-42"), the harmonization document's sheet column, and
+        # the ETSI-style version suffix ("EN 302 326-2 V2.2.1")
         if id.number
           number_str = id.number
           if id.part
-            number_str += "-#{id.part}"
+            number_str += "#{id.part_separator}#{id.part}"
           end
+          number_str += " S#{id.sheet}" if id.sheet
           # the version capture carries its own leading space
           number_str += id.version if id.version
           parts << number_str
