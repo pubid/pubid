@@ -20,6 +20,7 @@ module Pubid
     # among them, which one slot per kind could not express.
     class Supplement < Lutaml::Model::Serializable
       include ::Pubid::EqualityIgnored
+      include ::Pubid::SubsetMatch
 
       equality_ignored :separator
 
