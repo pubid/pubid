@@ -5,9 +5,7 @@ source "https://rubygems.org"
 # Specify your gem's dependencies in pubid.gemspec
 gemspec
 
-# parsanol 1.7 wave: pin the unreleased lutaml-model (its released line still
-# requires parsanol ~> 1.5.0); point back at main after the wave releases.
-gem "lutaml-model", github: "lutaml/lutaml-model", branch: "chore/parsanol-1-7"
+gem "lutaml-model", github: "lutaml/lutaml-model", branch: "main"
 # PG artifact engine (R1 parser swap). The released parsanol carries
 # Parsanol::PARG::Artifact. The dialect consolidates to ONE axis named
 # `edition` (ruby#357): the envelope records `edition` ("v1"/"v2") and
