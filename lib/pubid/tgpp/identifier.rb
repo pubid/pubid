@@ -84,8 +84,9 @@ module Pubid
       end
 
       # Basic string representation. Delegates to the :human renderer. Default
-      # omits the "3GPP " publisher token (matches the relaton index id);
-      # `to_s(with_publisher: true)` emits the printed "3GPP TS …" form.
+      # omits the "3GPP " publisher token, for backward compatibility;
+      # `to_s(with_publisher: true)` emits the printed "3GPP TS …" form, which
+      # is the relaton docidentifier and the lane-key form.
       def to_s(with_publisher: false, **opts)
         @with_publisher = with_publisher
         render(format: :human, **opts)

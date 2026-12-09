@@ -42,8 +42,8 @@ module Pubid
         value.nil? || value.empty?
       end
 
-      # Default is no publisher token (the relaton index id form); the caller
-      # opts in via `to_s(with_publisher: true)`.
+      # Default is no publisher token, for backward compatibility. The relaton
+      # docidentifier and the lane keys use `to_s(with_publisher: true)`.
       def with_publisher?(id)
         id.with_publisher == true
       end
