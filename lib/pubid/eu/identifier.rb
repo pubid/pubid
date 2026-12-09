@@ -78,6 +78,10 @@ module Pubid
         super - %i[date year]
       end
 
+      def exclude(*args)
+        super(*(args - %i[date year]))
+      end
+
       def default_number_first?
         is_a?(Identifiers::Regulation) && year.to_i < FIXED_ORDER_YEAR
       end

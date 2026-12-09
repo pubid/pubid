@@ -209,12 +209,29 @@ module Pubid
       def exclude(*args)
         result = super
         if args.intersect?(%i[year date])
-          %i[year month day].each do |attr|
+          %i[year month day edition_month].each do |attr|
             result.public_send("#{attr}=", nil) if result.respond_to?("#{attr}=")
           end
         end
+        clear_reaffirmation_parenthetical(result) if args.include?(:year)
         result
       end
+
+      def self.reaffirmation_attributes
+        %i[reaffirmed]
+      end
+
+      REAFFIRMATION_PARENTHETICAL = /\AR\d{4}(?:,\s*R\d{4})*\z/
+
+      def clear_reaffirmation_parenthetical(result)
+        return unless result.respond_to?(:parenthetical_content=)
+        return unless REAFFIRMATION_PARENTHETICAL.match?(
+          result.parenthetical_content.to_s,
+        )
+
+        result.parenthetical_content = nil
+      end
+      private :clear_reaffirmation_parenthetical
 
       # Compact the serialized hash (recursively, so nested Corrigendum bases
       # are compacted too) after the normal serialize + canonicalize: collapse

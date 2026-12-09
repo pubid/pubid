@@ -1,0 +1,140 @@
+# frozen_string_literal: true
+
+require "spec_helper"
+
+RSpec.describe "lane keys" do
+  Pubid.eager_load_flavors!
+
+  def undated(id)
+    id.exclude(:year).to_s
+  end
+
+  def all_parts(id)
+    id.to_all_parts.to_s
+  end
+
+  describe "an implicit IEC adoption keeps the year" do
+    {
+      Pubid::CenCenelec => ["EN 60052:2003", "EN IEC 60052:2003",
+                            "EN IEC 60052"],
+      Pubid::CenPfs => ["EN 60052:2003", "EN IEC 60052:2003", "EN IEC 60052"],
+      Pubid::Evs => ["EVS-EN 60052:2003", "EVS-EN IEC 60052:2003",
+                     "EVS-EN IEC 60052"],
+      Pubid::Bsi => ["BS EN 60477:1999", "BS EN IEC 60477:1999",
+                     "BS EN IEC 60477"],
+    }.each do |flavor, (input, dated, undated_key)|
+      it "#{flavor.name}: #{input}" do
+        id = flavor.parse(input)
+        expect(id.to_s).to eq(dated)
+        expect(undated(id)).to eq(undated_key)
+        expect(flavor.parse(id.to_s)).to eq(id)
+      end
+    end
+
+    it "puts the year on the adopted IEC record, as the explicit form does" do
+      implicit = Pubid::CenCenelec.parse("EN 60052:2003")
+      explicit = Pubid::CenCenelec.parse("EN IEC 60052:2003")
+      expect(implicit.to_hash).to eq(explicit.to_hash)
+    end
+
+    it "keeps the base year of a BSI consolidated implicit adoption" do
+      id = Pubid::Bsi.parse("BS EN 60065:2014+A11:2017")
+      expect(id.to_s).to eq("BS EN IEC 60065:2014+A11:2017")
+    end
+
+    it "gives two editions two dated keys" do
+      first = Pubid::Evs.parse("EVS-EN 60052:2003")
+      second = Pubid::Evs.parse("EVS-EN 60052:2010")
+      expect(first.to_s).not_to eq(second.to_s)
+    end
+  end
+
+  describe "an IEEE joint development" do
+    it "renders the edition in the input spelling" do
+      id = Pubid::Ieee.parse("IEC/IEEE P63195.2/E-2-2020-02")
+      expect(id.to_s).to eq("IEC/IEEE P63195.2/E-2-2020-02")
+      expect(Pubid::Ieee.parse(id.to_s)).to eq(id)
+    end
+
+    it "gives two editions two dated keys" do
+      second = Pubid::Ieee.parse("IEC/IEEE P63195.2/E-2-2020-02")
+      third = Pubid::Ieee.parse("IEC/IEEE P63195.2/E-3-2020-02")
+      expect(second.to_s).not_to eq(third.to_s)
+    end
+
+    it "drops the edition month with the year" do
+      id = Pubid::Ieee.parse("IEC/IEEE P63195.2/E-2-2020-02")
+      expect(undated(id)).to eq("IEC/IEEE P63195.2/E-2")
+      expect(all_parts(id)).to eq("IEC/IEEE P63195 (all parts)")
+    end
+
+    it "renders a plain IEEE draft next to an ISO stage" do
+      id = Pubid::Ieee.parse("IEC/IEEE P63198.2775/D-6.1_CDV_March-2022")
+      expect(id.to_s).to eq("IEC/IEEE CDV P63198.2775/D6.1, March 2022")
+      expect(Pubid::Ieee.parse(id.to_s)).to eq(id)
+    end
+
+    it "keeps a text month, which the edition spelling cannot carry" do
+      id = Pubid::Ieee.parse("IEC/IEEE P63195.2/E-2, February 2020")
+      expect(id.to_s).to eq("IEC/IEEE P63195.2, February 2020")
+    end
+
+    it "keeps a parseable face for an edition that is not whole" do
+      id = Pubid::Ieee.parse("ISO/IEC/IEEE FDIS P15289 Edition 2.1 2016")
+      expect { Pubid::Ieee.parse(id.to_s) }.not_to raise_error
+    end
+  end
+
+  describe "a removed value leaves no stray token" do
+    {
+      [Pubid::Bsi, "14/30300822 DC"] => [:undated, "30300822 DC"],
+      [Pubid::Bipm, "CIPM DECN 101-1 (2012)"] =>
+        [:all_parts, "CIPM DECN 101-1 (all parts)"],
+      [Pubid::Bipm, "BIPM CCEM-GD-RSI-1 Appendix 2 Part 4.2"] =>
+        [:all_parts, "CCEM-GD-RSI-1 (all parts)"],
+      [Pubid::Eu, "EU Regulation 1227/2011"] =>
+        [:undated, "EU Regulation 1227/2011"],
+      [Pubid::Cie, "CIE S 011/E:2003 (ISO 15469:2004(E))"] =>
+        [:undated, "CIE S 011/E (ISO 15469:2004(E))"],
+      [Pubid::Oiml, "Amendment (2004) to OIML D 2 (E)"] =>
+        [:undated, "Amendment to OIML D 2 (E)"],
+      [Pubid::Oiml, "OIML-CS OD-01 Edition 4"] =>
+        [:all_parts, "OIML-CS OD-01 (all parts)"],
+      [Pubid::Ieee, "IEC/IEEE 60214-2:2019"] =>
+        [:all_parts, "IEC/IEEE 60214 (all parts)"],
+      [Pubid::Ieee, "IEC/IEEE 60076-57-129:2017"] =>
+        [:all_parts, "IEC/IEEE 60076 (all parts)"],
+    }.each do |(flavor, input), (key, expected)|
+      it "#{flavor.name}: #{input} -> #{key}" do
+        expect(public_send(key, flavor.parse(input))).to eq(expected)
+      end
+    end
+  end
+
+  describe "the undated key drops the reaffirmation year" do
+    {
+      Pubid::Asme => ["ASME B1.1-2003 (R2008)", "ASME B1.1"],
+      Pubid::Ieee => ["IEEE Std 802.3-2008 (R2010)", "IEEE Std 802.3"],
+      Pubid::Csa => ["CSA C22.2 NO. 1-04 (R2009)", "CSA C22.2 NO. 1"],
+      Pubid::Amca => ["AMCA Standard 803-02 (R2008)", "AMCA Standard 803"],
+      Pubid::Ashrae => ["ASHRAE Guideline 20-2010 (RA2016)",
+                        "ASHRAE Guideline 20"],
+    }.each do |flavor, (input, undated_key)|
+      it "#{flavor.name}: #{input}" do
+        id = flavor.parse(input)
+        expect(id.to_s).to eq(input)
+        expect(undated(id)).to eq(undated_key)
+      end
+    end
+
+    it "drops a list of reaffirmation years" do
+      id = Pubid::Ieee.parse("IEEE Std 802.3-2008 (R2010, R2015)")
+      expect(undated(id)).to eq("IEEE Std 802.3")
+    end
+
+    it "keeps the reaffirmation year under exclude(:date)" do
+      id = Pubid::Ieee.parse("IEEE Std 802.3-2008 (R2010)")
+      expect(id.exclude(:date).to_s).to eq("IEEE Std 802.3 (R2010)")
+    end
+  end
+end

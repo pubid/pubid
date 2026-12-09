@@ -1227,6 +1227,16 @@ module Pubid
       []
     end
 
+    # Attribute names on THIS class that hold a reaffirmation year — the
+    # "(R2010)" that qualifies the edition year. `exclude(:year)` clears them
+    # with the year, so the undated key of a reaffirmed edition carries no
+    # year at all. `exclude(:date)` keeps them.
+    #
+    # @return [Array<Symbol>]
+    def self.reaffirmation_attributes
+      []
+    end
+
     # Excluded attributes are nilled; every other value is passed through
     # #exclude_from_nested so the exclusion also propagates into nested
     # identifiers — wrapper types (adopted standards, consolidated amendments,
@@ -1244,7 +1254,10 @@ module Pubid
       # Map :year to :date (year-in-date flavors), but ALSO keep :year so a
       # flavor that models the edition as a plain `year` attribute (e.g. GOST)
       # has it excluded too. The loop below nils whichever name the flavor has.
-      excluded_args << :date if excluded_args.include?(:year)
+      if excluded_args.include?(:year)
+        excluded_args << :date
+        excluded_args |= self.class.reaffirmation_attributes
+      end
 
       own_date_attrs = self.class.supplement_date_attributes
       # A no-op when own_date_attrs is empty (Array#|/#- with [] returns the

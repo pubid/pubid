@@ -42,7 +42,8 @@ module Pubid
       # documents state an edition instead of a year.
       def render_cs(id)
         result = "#{id.publisher}-CS #{id.family}" \
-                 "#{id.space_separator ? ' ' : '-'}#{id.number} Edition #{id.edition}"
+                 "#{id.space_separator ? ' ' : '-'}#{id.number}"
+        result += " Edition #{id.edition}" if id.edition
         result += " (Amendment #{id.amendment})" if id.amendment
         result
       end
@@ -192,7 +193,8 @@ module Pubid
                    end
         base_str = strip_language(base_str)
 
-        result = "#{id.supplement_type} (#{id.year}) to #{base_str}"
+        year_str = id.year ? " (#{id.year})" : ""
+        result = "#{id.supplement_type}#{year_str} to #{base_str}"
         result += " (#{id.language})" if id.language
 
         result

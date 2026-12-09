@@ -126,3 +126,15 @@ document as a standalone amendment/corrigendum. A pure plus run is the
 consolidated bundle it always was and a single slash item is the standalone
 wrapper it always was, so no existing row moved; the shapes that moved are
 the ones that were being truncated.
+
+## The implicit IEC adoption keeps its year (lane keys)
+
+`build_implicit_adoption` parsed `"IEC #{number}"`, so `EN 60052:2003` lost
+its year: two editions had one `to_s`, one hash and one URN. It now parses
+`"IEC #{number}:#{year}"`, so the year goes on the adopted IEC record, as in
+the explicit `EN IEC 62115:2020`. `EN 60052:2003 == EN IEC 60052:2003`.
+`Pubid::CenPfs::AdoptedBase.implicit` has the same fix. BSI (`BS EN 60477:1999`,
+and the base of `BS EN 60065:2014+A11:2017`) and EVS reach this builder and
+follow. The testsuite expected the drop; 14 cases are pending
+(`conformance/pending.yaml`, hand-off `pubid__pubid-testsuite__lane-keys-render-gaps`).
+Locked by `spec/pubid/lane_keys_render_gaps_spec.rb`.

@@ -65,7 +65,7 @@ module Pubid
 
           # Language (slash_colon format with year) - language/colon/year as unit
           if language && language.format == "slash_colon"
-            result += "/#{language.code}:#{year}"
+            result += "/#{language.code}#{":#{year}" if year}"
             return result # Year already added
           end
 

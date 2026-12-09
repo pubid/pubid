@@ -34,11 +34,12 @@ RSpec.describe "IEEE joint ISO-stage spellings — issue #216" do
   {
     # grammar tail: text date after the draft, stage-first
     "ISO/IEC/IEEE CD P26515/D1, March 2017" =>
-      "ISO/IEC/IEEE CD P26515, March 2017",
+      "ISO/IEC/IEEE CD P26515/D1, March 2017",
     "ISO/IEC/IEEE/FDIS P24748-2/D3, June 2018" =>
-      "ISO/IEC/IEEE FDIS P24748.2, June 2018",
+      "ISO/IEC/IEEE FDIS P24748.2/D3, June 2018",
     # grammar tail: bare comma-year after the draft
-    "ISO/IEC/IEEE FDIS P15289_D3, 2017" => "ISO/IEC/IEEE FDIS P15289:2017",
+    "ISO/IEC/IEEE FDIS P15289_D3, 2017" =>
+      "ISO/IEC/IEEE FDIS P15289/D3, 2017",
     # underscore stage after the draft
     "ISO/IEC/IEEE P24748-3/D3_FDIS, April 2020 (E)" =>
       "ISO/IEC/IEEE FDIS P24748.3, April 2020 (E)",
@@ -58,10 +59,10 @@ RSpec.describe "IEEE joint ISO-stage spellings — issue #216" do
     "IEC/IEEE P63113 CDV, May 2020" => "IEC/IEEE CDV P63113, May 2020",
     # chained space-stage + space-draft
     "IEC/IEEE P60980-344 CDV D1, June2019" =>
-      "IEC/IEEE CDV P60980.344, June 2019",
+      "IEC/IEEE CDV P60980.344/D1, June 2019",
     # space-draft after a stage-first number
     "ISO/IEEE DIS P11073-10418 D13, January 2011" =>
-      "ISO/IEEE DIS P11073.10418, January 2011",
+      "ISO/IEEE DIS P11073.10418/D13, January 2011",
     # slash-stage carrying a dash-date, plus a relationship parenthetical
     "ISO/IEC/IEEE P15288/CD2-2013-09 (Revision of ISO/IEC/IEEE 15288:2008)" =>
       "ISO/IEC/IEEE CD2 P15288-2013-09",

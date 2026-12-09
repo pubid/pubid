@@ -45,6 +45,10 @@ module Pubid
       attribute :reaffirmed, :string
       attribute :copublisher, :string
 
+      def self.reaffirmation_attributes
+        %i[reaffirmed]
+      end
+
       # --- MR slug hooks -------------------------------------------------
       #
       # ASHRAE supplied none, and every base hook looks for something ASHRAE

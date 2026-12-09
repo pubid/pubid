@@ -109,3 +109,22 @@ The lesson BSI paid for: a wrapper's hand-written `#number` delegation makes the
 - **The document graph (issue #806)**: the parsed relationship faces become typed edges on the additive `relations` wire key — `Components::Relation` (type + targets + the face's `intermediate_amendments`/`approved_amendments_flag`), derived once at the construction tail (`Identifier#derive_relations!`; IEEE's hand-rolled `initialize` calls it after its assignment loop). Face types: `supersedes`/`revision_of`/`amendment_to` map to the canonical verbs `supersedes`/`revises`/`amends`; every other attested type (reaffirmation_of, redesignation_of, the draft variants) rides verbatim. Two repairs the edges forced: **(1)** the "and its approved amendments" / "including all approved amendments" tail of a face used to degrade into a junk parenthetical target (`IEEE Std (its approved amendments)`) — `Builder#parse_related_identifiers` now cuts the tail into the `approved_amendments_flag` the Relationship already modeled (`to_s` and `to_hash` are unchanged: the narrative was never rendered and only `relationship_type` serialized); **(2)** the derivation filters two kinds of target that cannot sit on the wire — the degraded parenthetical stand-ins of comma-list faces, and targets whose shape lutaml's collection cast resolves onto another class — so the edge states only restorable documents and the face keeps everything on `relationships`, exactly as before. Equality skips `relations` (`equality_ignored`), so a parsed face and a stored row that keeps only the face type stay one document to a search; the URN carries the edges as the `edges-` atom (`:edges` kind — `edges-<type>-(<targets>)[-(<intermediates>)][-approved]`, bracket-nested one level deeper than the other nested atoms).
 
 - **The input marks `™` and `®` are stripped before the parse (relaton/relaton-api-js#188).** The api.relaton.org IEEE rows spell the mark in the number (`IEEE Std 1003.1®-2017`), and the gem raised `ParseError` on 96 of 100 sampled rows. `Parser.normalize_input` already removed `™`; it now removes both with one `gsub(/[™®]/, "")`, at the same place where pubid-ts strips them (`src/flavors/ieee/preprocessor.ts`), so the two keep parity. The mark is not identity: `to_s(trademark: true)` derives it again from the number (`REGISTERED_SERIES`), so `1003.1®` renders `1003.1™`. The `(R)` spelling of `NESC(R)` and `Code(R)` is a different string and is not touched. One consequence is accepted for parity: NESC keeps its mark as identity (`registered: true` from `(R)`), but `2017 NESC® Handbook` parses as the unregistered `NESC` form, not as `NESC(R)`. No corpus row spells `NESC®`, and the input failed to parse before. To map it to `(R)` instead, change pubid-ts in the same release. The AIEE route strips the mark through the `parse_single` retry in `identifiers/base.rb`; a direct `Aiee::Identifier.parse` still rejects both marks. Locked by `spec/pubid/ieee/registered_mark_input_spec.rb`.
+
+## Lane keys: the joint edition, the ISO-face draft and the reaffirmation year
+
+- **`JointDevelopment` renders a whole edition as `/E-<n>[-YYYY[-MM]]`** on both
+  faces, the only edition spelling its grammar reads back. Before,
+  `IEC/IEEE P63195.2/E-2-2020-02` and `/E-3-…` both rendered
+  `IEC/IEEE P63195.2-2020`. `#edition_face?` limits this to an edition `N` or
+  `N.0` with no text `month` and no `ieee_draft`; other shapes keep the old face.
+- **The ISO face prints a plain `ieee_draft` when an `iso_stage` is present**
+  (`IEC/IEEE CDV P63198.2775/D6.1, March 2022`). A year-only date then uses the
+  comma form (`…/D3, 2017`), because `/D3:2017` does not parse. 18 pass fixtures
+  changed their `to_s`; all give `parse(to_s) == id`.
+- **`exclude(:year)` clears the reaffirmation year.** IEEE stores `(R2010)` (and
+  `(R2010, R2015)`) in `parenthetical_content`, not in `reaffirmed`, so
+  `Identifier#exclude` clears that parenthetical when it holds only R-years. It
+  also clears `edition_month` with the year. `Pubid::Identifier.reaffirmation_attributes` (default `[]`) names the attributes that hold a reaffirmation year. `exclude(:year)` clears them with the year; `exclude(:date)` keeps them.
+- **`IecIeeeCopublished#exclude` clears `separators` with `:parts`**, so
+  `IEC/IEEE 60076-57-129:2017` all-parts is `IEC/IEEE 60076 (all parts)`, not
+  `IEC/IEEE 60076-- (all parts)`.

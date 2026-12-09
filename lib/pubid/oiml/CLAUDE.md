@@ -187,3 +187,9 @@ confirmed example (a plain `Recommendation` on the OIML side, no edition):
   raising, which this class does (verified by a spec). Widening
   `Annotator#nested_identifiers` to close this for every such wrapper at
   once is a separate, cross-flavor change.
+
+## Lane keys: no empty year, no bare `Edition`
+
+`render_supplement` printed `Amendment () to …` and `render_cs` printed
+`OIML-CS OD-01 Edition ` when the year or the edition was excluded. Both
+segments now print only with a value.

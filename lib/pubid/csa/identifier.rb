@@ -557,16 +557,29 @@ module Pubid
       # the `respond_to?` guard). Mirrors BIPM.
       def exclude(*args)
         result = super
-        year_keys = args & %i[year date]
-        if !year_keys.empty? && result.respond_to?(:year=)
-          result.year = nil
-          result.year_format = nil
-          result.year_prefix = nil
-          result.original_year_4digit = false
-          result.french = nil
-        end
+        clear_year(result) if args.intersect?(%i[year date])
+        clear_reaffirmation(result) if args.include?(:year)
         result
       end
+
+      def clear_year(result)
+        return unless result.respond_to?(:year=)
+
+        result.year = nil
+        result.year_format = nil
+        result.year_prefix = nil
+        result.original_year_4digit = false
+        result.french = nil
+      end
+      private :clear_year
+
+      def clear_reaffirmation(result)
+        return unless result.respond_to?(:reaffirmation=)
+
+        result.reaffirmation = nil
+        result.original_reaffirmation_4digit = false
+      end
+      private :clear_reaffirmation
 
       # CSA encodes its identity across many shape-specific attributes
       # (`publisher_prefix`, `number`, `no_number`, `series`, `series_prefix`,

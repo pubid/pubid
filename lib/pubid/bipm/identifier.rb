@@ -176,9 +176,16 @@ module Pubid
       def exclude(*args)
         result = super
         result.year = nil if args.include?(:year) || args.include?(:date)
-        result.number = nil if args.intersect?(NUMBER_SOURCE_ATTRIBUTES)
+        result.number = nil if number_derived_from_any?(args)
         result
       end
+
+      def number_derived_from_any?(attributes)
+        (attributes & NUMBER_SOURCE_ATTRIBUTES).any? do |name|
+          respond_to?(name) && !public_send(name).nil?
+        end
+      end
+      private :number_derived_from_any?
 
       # Basic string representation. Delegates to renderer.
       def to_s(**opts)

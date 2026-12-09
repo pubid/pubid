@@ -116,6 +116,7 @@ module Pubid
           if args.intersect?(%i[year date]) && result.respond_to?(:year_sep=)
             result.year_sep = "-"
           end
+          result.separators = [] if args.include?(:parts)
           result
         end
       end

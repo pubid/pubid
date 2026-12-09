@@ -19,6 +19,10 @@ module Pubid
       # Renderer#code_portion away from the `number` the builder populates.
       attribute :year, :string
       attribute :reaffirmation, :string
+
+      def self.reaffirmation_attributes
+        %i[reaffirmation]
+      end
     end
   end
 end
