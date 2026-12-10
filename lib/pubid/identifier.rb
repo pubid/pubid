@@ -747,6 +747,20 @@ module Pubid
         hash.delete(key)
       else
         canonicalize_nested(value, hash[key])
+        # lutaml 0.12's sparse-deserialization state keeps a component that
+        # was mutated after parse in the serialized hash even when every
+        # field is empty (lutaml#1358) — lutaml 0.8 omitted it. The nested
+        # pass above drops such a component's defaulted/empty fields (the
+        # bare "sup" marker's Supplement serializes {has_revision: false}
+        # and collapses to {}), which leaves the key carrying an empty
+        # hash: the canonical hash never carries an empty nested
+        # component — it holds no data, and the component's own render
+        # surface is unaffected (the suffix keeps printing). 56 attested
+        # nist rows pin the omission.
+        if hash[key].is_a?(::Hash) && hash[key].empty? &&
+            value.is_a?(Lutaml::Model::Serialize)
+          hash.delete(key)
+        end
       end
     end
 
