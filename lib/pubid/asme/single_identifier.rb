@@ -33,6 +33,10 @@ module Pubid
       attribute :first_publisher, :string   # CSA or API (when first)
       attribute :first_code, :string        # Code from first publisher
       attribute :second_publisher, :string  # ASME (when second)
+
+      def self.reaffirmation_attributes
+        %i[reaffirmation]
+      end
     end
   end
 end

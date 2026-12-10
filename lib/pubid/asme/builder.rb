@@ -52,7 +52,7 @@ module Pubid
 
         # Set reaffirmation
         if parsed_hash[:reaffirmation]
-          identifier.reaffirmation = "R#{parsed_hash[:reaffirmation]}"
+          identifier.reaffirmation = "R#{reaffirmation_year(parsed_hash)}"
         end
 
         # Set language (including lang_suffix from BPVC)
@@ -92,6 +92,12 @@ module Pubid
       end
 
       private
+
+      def reaffirmation_year(parsed_hash)
+        value = parsed_hash[:reaffirmation]
+        value = value[:year] if value.is_a?(Hash)
+        value.to_s
+      end
 
       def build_code(parsed_hash)
         # Handle BPVC subdivision — the composite designator arrives under

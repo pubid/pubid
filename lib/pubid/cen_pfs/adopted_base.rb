@@ -46,11 +46,18 @@ module Pubid
           return nil unless IMPLICIT_IEC_RANGE.cover?(number.to_i)
 
           Identifiers::AdoptedEuropeanNorm.new(
-            adopted: Pubid::Iec.parse("IEC #{number}"),
+            adopted: Pubid::Iec.parse(
+              implicit_iec_reference(number, builder.unwrap(data[:year])),
+            ),
           )
         end
 
         private
+
+        def implicit_iec_reference(number, year)
+          year = year.to_s.strip
+          year.empty? ? "IEC #{number}" : "IEC #{number}:#{year}"
+        end
 
         # The ENV adoption switch: the prestandard wraps the adopted
         # document, its publisher staying ENV.

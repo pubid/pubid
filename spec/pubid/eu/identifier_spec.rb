@@ -136,7 +136,7 @@ RSpec.describe Pubid::Eu do
     end
 
     it "prints a year-less act without a slash" do
-      id = described_class.parse("EU Regulation 1227/2011").exclude(:year)
+      id = Pubid::Eu::Identifiers::Regulation.new(number: "1227")
       expect(id.to_s).to eq("EU Regulation 1227")
     end
 
@@ -228,8 +228,9 @@ RSpec.describe Pubid::Eu do
       expect(all === described_class.parse("EU Regulation 1227/2012")).to be(false)
     end
 
-    it "excludes the year" do
-      expect(reference.exclude(:year).year).to be_nil
+    it "keeps the year under exclude, because the year is identity" do
+      expect(reference.exclude(:year).year).to eq("2011")
+      expect(reference.exclude(:date)).to eq(reference)
     end
   end
 

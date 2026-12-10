@@ -123,3 +123,12 @@ bundle exec parsanol parg test data/parg/eu.json
 Use raw `"/"` and `" "` literals, not `slash`/`space` rule references: a rule
 reference makes a tree node, and the alternatives then warn about duplicate
 `slash` subtrees (the same note sits in the UN grammar).
+
+## `exclude` keeps the year
+
+The year is identity (`1227/2011` and `1227/2012` are two acts, and a year-less
+act does not parse), so `Identifier#exclude` removes `:year` and `:date` from its
+arguments, as `all_parts_edition_keys` already did. The undated lane key of
+`EU Regulation 1227/2011` is `EU Regulation 1227/2011`, and
+`matches?(…, ignore: [:year])` is an exact match (decided with the user,
+2026-12-09).

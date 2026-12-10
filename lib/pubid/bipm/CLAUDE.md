@@ -27,3 +27,9 @@ deviations of the official `urn:bipm:…` shape (this file's URN section)
 are untouched, and the codec needed no deviation knob. Years are Integer
 atoms; a committee document with no number emits no core segment and the
 atoms carry it (`urn:pubid:bipm:cd:year-1889:group-CGPM:typecode-DECL`).
+
+- **`exclude` clears the derived `number` only when it is derived** (lane keys):
+  `edition` is in `all_parts_edition_keys`, so `to_all_parts` cleared the number
+  of every committee document and guide (`CIPM DECN 101-1 (2012)` → `CIPM DECN
+  (all parts)`). `#number_derived_from_any?` now clears it only when the receiver
+  has a value in one of the excluded `NUMBER_SOURCE_ATTRIBUTES`.

@@ -80,3 +80,10 @@ keep their hash/URN/render byte for byte. The legacy
 `urn:cie:cie…` form is unchanged (it already omits wrappers); the
 pubid-scheme URN is `urn:pubid:cie:std:249:year-2022:cor:1` and round-trips.
 Locked by `spec/pubid/cie/identifiers/corrigendum_spec.rb`.
+
+## Lane keys: no colon without a year
+
+The `slash_colon` language form printed `/E:` with no year after
+`exclude(:year)` (`CIE S 011/E: (ISO 15469:2004(E))`). `Identical#to_s` and
+`Standard#render_plain` now print the colon only with a year. The year inside
+`iso_reference` is a plain string and stays.

@@ -23,3 +23,10 @@ These notes were part of the root `CLAUDE.md`. Read them before you change `lib/
 **Measured against a `main` baseline of the 731 fixture ids:** only the 150 BPVC ids and the 13 BPE/OM/PASE ids moved. No id stopped parsing. The `pubid-testsuite` corpus records the old outputs as debt (`tests/asme/_status.yaml` is `clean: false`), so it needs a re-export (hand-off `pubid__pubid-testsuite__asme-amca-reexport`).
 
 **Not fixed, pre-existing:** `ASME PTC 1-2015` renders `ASME PTC1-2015` (the space before a PTC number is lost).
+
+## Lane keys: the reaffirmation year
+
+The builder stringified the parse-tree Hash, so `ASME B1.1-2003 (R2008)`
+rendered `(R{year: "2008"@17})` in `to_s`, `to_hash` and the URN. It now reads
+the year. `SingleIdentifier` declares `reaffirmation` as a reaffirmation
+attribute. `Pubid::Identifier.reaffirmation_attributes` (default `[]`) names the attributes that hold a reaffirmation year. `exclude(:year)` clears them with the year; `exclude(:date)` keeps them. AMCA, ASHRAE and API declare theirs the same way.

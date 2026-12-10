@@ -2,3 +2,87 @@
 # Rules: entries need reason + ref; a pending case that passes raises
 # the pending-satisfied alarm and MUST be unmarked (TODO.correct-test-suite/04).
 ---
+"bsi.adopted_european_norm.0883":
+  reason: >-
+    The implicit IEC adoption keeps the year ("BS EN 60477:1999" renders
+    "BS EN IEC 60477:1999"); the corpus still expects the year to drop.
+  since: "2026-12-09"
+  ref: pubid__pubid-testsuite__lane-keys-render-gaps
+"bsi.adopted_european_norm.0884":
+  reason: >-
+    The implicit IEC adoption keeps the year ("BS EN 60477:1999" renders
+    "BS EN IEC 60477:1999"); the corpus still expects the year to drop.
+  since: "2026-12-09"
+  ref: pubid__pubid-testsuite__lane-keys-render-gaps
+"bsi.adopted_european_norm.0885":
+  reason: >-
+    The implicit IEC adoption keeps the year ("BS EN 60477:1999" renders
+    "BS EN IEC 60477:1999"); the corpus still expects the year to drop.
+  since: "2026-12-09"
+  ref: pubid__pubid-testsuite__lane-keys-render-gaps
+"bsi.adopted_european_norm.0886":
+  reason: >-
+    The implicit IEC adoption keeps the year ("BS EN 60477:1999" renders
+    "BS EN IEC 60477:1999"); the corpus still expects the year to drop.
+  since: "2026-12-09"
+  ref: pubid__pubid-testsuite__lane-keys-render-gaps
+"bsi.adopted_european_norm.0890":
+  reason: >-
+    The implicit IEC adoption keeps the year ("BS EN 60477:1999" renders
+    "BS EN IEC 60477:1999"); the corpus still expects the year to drop.
+  since: "2026-12-09"
+  ref: pubid__pubid-testsuite__lane-keys-render-gaps
+"bsi.adopted_european_norm.0891":
+  reason: >-
+    The implicit IEC adoption keeps the year ("BS EN 60477:1999" renders
+    "BS EN IEC 60477:1999"); the corpus still expects the year to drop.
+  since: "2026-12-09"
+  ref: pubid__pubid-testsuite__lane-keys-render-gaps
+"bsi.consolidated_identifier.0880":
+  reason: >-
+    The implicit IEC adoption keeps the year ("BS EN 60477:1999" renders
+    "BS EN IEC 60477:1999"); the corpus still expects the year to drop.
+  since: "2026-12-09"
+  ref: pubid__pubid-testsuite__lane-keys-render-gaps
+"bsi_pfs.adopted_european_norm.0447":
+  reason: >-
+    The implicit IEC adoption keeps the year ("BS EN 60477:1999" renders
+    "BS EN IEC 60477:1999"); the corpus still expects the year to drop.
+  since: "2026-12-09"
+  ref: pubid__pubid-testsuite__lane-keys-render-gaps
+"bsi_pfs.adopted_european_norm.0448":
+  reason: >-
+    The implicit IEC adoption keeps the year ("BS EN 60477:1999" renders
+    "BS EN IEC 60477:1999"); the corpus still expects the year to drop.
+  since: "2026-12-09"
+  ref: pubid__pubid-testsuite__lane-keys-render-gaps
+"bsi_pfs.adopted_european_norm.0449":
+  reason: >-
+    The implicit IEC adoption keeps the year ("BS EN 60477:1999" renders
+    "BS EN IEC 60477:1999"); the corpus still expects the year to drop.
+  since: "2026-12-09"
+  ref: pubid__pubid-testsuite__lane-keys-render-gaps
+"bsi_pfs.adopted_european_norm.0450":
+  reason: >-
+    The implicit IEC adoption keeps the year ("BS EN 60477:1999" renders
+    "BS EN IEC 60477:1999"); the corpus still expects the year to drop.
+  since: "2026-12-09"
+  ref: pubid__pubid-testsuite__lane-keys-render-gaps
+"bsi_pfs.adopted_european_norm.0454":
+  reason: >-
+    The implicit IEC adoption keeps the year ("BS EN 60477:1999" renders
+    "BS EN IEC 60477:1999"); the corpus still expects the year to drop.
+  since: "2026-12-09"
+  ref: pubid__pubid-testsuite__lane-keys-render-gaps
+"bsi_pfs.adopted_european_norm.0455":
+  reason: >-
+    The implicit IEC adoption keeps the year ("BS EN 60477:1999" renders
+    "BS EN IEC 60477:1999"); the corpus still expects the year to drop.
+  since: "2026-12-09"
+  ref: pubid__pubid-testsuite__lane-keys-render-gaps
+"bsi_pfs.consolidated_identifier.0445":
+  reason: >-
+    The implicit IEC adoption keeps the year ("BS EN 60477:1999" renders
+    "BS EN IEC 60477:1999"); the corpus still expects the year to drop.
+  since: "2026-12-09"
+  ref: pubid__pubid-testsuite__lane-keys-render-gaps

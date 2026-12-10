@@ -375,17 +375,21 @@ module Pubid
       # number does not fall in the IEC range. Limited to IEC range only —
       # see the call site comment for why the ISO range is excluded.
       def build_implicit_adoption(data)
-        number = data[:number].to_s
-        num_str = number.to_s.strip
+        num_str = data[:number].to_s.strip
         return nil unless num_str.match?(/\A\d{1,6}\z/)
-
-        num = num_str.to_i
-        return nil unless (60_000..79_999).cover?(num)
+        return nil unless (60_000..79_999).cover?(num_str.to_i)
 
         # The publisher is the "EN" default.
         Identifiers::AdoptedEuropeanNorm.new(
-          adopted: Pubid::Iec.parse("IEC #{num_str}"),
+          adopted: Pubid::Iec.parse(
+            implicit_iec_reference(num_str, data[:year]),
+          ),
         )
+      end
+
+      def implicit_iec_reference(number, year)
+        year = year.to_s.strip
+        year.empty? ? "IEC #{number}" : "IEC #{number}:#{year}"
       end
 
       def build_env_adopted_identifier(data)

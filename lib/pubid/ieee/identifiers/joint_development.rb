@@ -170,11 +170,12 @@ module Pubid
           code_str = code.canonical_to_s
           code_str = code_str.tr("-", ".") if code_str.start_with?("P")
           code_str += mark unless code_str.empty?
+          code_str += "/#{ieee_draft}" if plain_ieee_draft?
           parts << code_str if code_str && !code_str.empty?
 
           # Join with space and add the date (a decomposed D= date rides
           # here as the year).
-          result = parts.join(" ") + iso_date_suffix(year || draft_year)
+          result = parts.join(" ") + dated_suffix(year || draft_year)
           # The face is lossless: parse(to_s) == self (pubid#477; the
           # 2026-10-19 ruling). The bare language/edition marker ("(E)",
           # "(E/F)") and the trailing cross-reference narrative alike ride
@@ -186,6 +187,31 @@ module Pubid
           result += " - Redline" if redline
 
           result
+        end
+
+        def plain_ieee_draft?
+          iso_stage && !ieee_draft.to_s.empty? &&
+            !ieee_draft.to_s.start_with?("D=")
+        end
+
+        def dated_suffix(date_year)
+          return edition_suffix(date_year) if edition_face?
+          return ", #{date_year}" if date_year && !month && plain_ieee_draft?
+
+          iso_date_suffix(date_year)
+        end
+
+        def edition_face?
+          edition.to_s.match?(/\A\d+(?:\.0)?\z/) && month.nil? &&
+            ieee_draft.to_s.empty?
+        end
+
+        def edition_suffix(date_year)
+          suffix = "/E-#{edition.to_s.delete_suffix('.0')}"
+          return suffix unless date_year
+
+          suffix += "-#{date_year}"
+          edition_month ? "#{suffix}-#{edition_month}" : suffix
         end
 
         # The ISO-face date, in the spelling that parses back to the same
@@ -261,8 +287,10 @@ module Pubid
           # published a different date ("P90003, February 2018 (E)" printed
           # as "P90003-2018").
           result = parts.join(" ")
-          if year && !@designator_carries_year &&
-             !ieee_draft.to_s.end_with?("-#{year}")
+          if edition_face?
+            result += edition_suffix(year)
+          elsif year && !@designator_carries_year &&
+              !ieee_draft.to_s.end_with?("-#{year}")
             result += if month.to_s.match?(/\A\d+\z/)
                         "-#{year}-#{month.to_s.rjust(2, '0')}"
                       elsif month

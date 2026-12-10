@@ -21,6 +21,10 @@ module Pubid
         attribute :expert_commentary, :boolean
         attribute :expert_commentary_topic, :string
 
+        def self.reaffirmation_attributes
+          %i[reaffirmation_year]
+        end
+
         # Override self.type to return nil so this polymorphic wrapper is not
         # registered as a base type. Inherits `:bs` from BritishStandard which
         # would otherwise shadow it in Bsi.locate_type(:bs) auto-discovery.

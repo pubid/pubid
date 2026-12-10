@@ -55,3 +55,11 @@ clears it with the rest of the year cluster. An adoption's
 document goes along `base` and keeps its own flavor's schema (`CSA
 ISO/IEC 8824-1:22` is
 `urn:pubid:csa:iso.is:8824:co-IEC:part-1:year-2022:ca2`).
+
+## Lane keys: the reaffirmation year
+
+`exclude(:year)` clears `reaffirmation` and resets
+`original_reaffirmation_4digit`, so `CSA C22.2 NO. 1-04 (R2009)` has the undated
+key `CSA C22.2 NO. 1`. `Pubid::Identifier.reaffirmation_attributes` (default `[]`) names the attributes that hold a reaffirmation year. `exclude(:year)` clears them with the year; `exclude(:date)` keeps them. CSA does this in its own `#exclude`, because the
+4-digit flag must go back to `false`, not to nil. Not fixed: a consolidated id
+keeps a stray colon (`CAN/CSA-C22.2-60601-1: + A2`).

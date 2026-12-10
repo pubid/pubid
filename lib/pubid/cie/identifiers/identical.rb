@@ -33,7 +33,7 @@ module Pubid
           if language && (language.format == "slash_colon" || (language.format == "slash" && year && style != "slash"))
             # Render /E:YYYY or /EYYYY (language with year, no separate date separator)
             result += if language.format == "slash_colon"
-                        "/#{language.code}:#{year}" # /E:2001
+                        "/#{language.code}#{":#{year}" if year}" # /E:2001
                       else
                         "/#{language.code}#{year}" # /E2007 (no colon)
                       end

@@ -400,13 +400,9 @@ module Pubid
       end
 
       def render_committee_document(id)
-        year_str = if id.date
-                     id.date.render(context: @context).to_s[-2, 2]
-                   else
-                     "00"
-                   end
+        return "#{id.number} DC" unless id.date
 
-        "#{year_str}/#{id.number} DC"
+        "#{id.date.render(context: @context).to_s[-2, 2]}/#{id.number} DC"
       end
 
       def render_consolidated_identifier(id, opts)

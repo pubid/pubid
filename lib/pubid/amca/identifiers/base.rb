@@ -51,6 +51,10 @@ module Pubid
       attribute :suffix, :string
       attribute :reaffirmed, :string
 
+      def self.reaffirmation_attributes
+        %i[reaffirmed]
+      end
+
       # Explicit key_value mapping: only these keys serialize (the inherited
       # Pubid::Identifier attributes — including :type, which subclasses expose
       # as a class-metadata Hash via `self.type` — are intentionally dropped).

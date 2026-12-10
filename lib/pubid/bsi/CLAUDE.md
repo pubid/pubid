@@ -110,3 +110,10 @@ atom (`typeabbr-`, `stagehs-`, `tsabbr-` …; `typed_stage.abbr` is a list)
 re-crawl.
 
 - **The consolidated bundle states `consolidates` (issue #806)**: `ConsolidatedIdentifier` includes `Components::Relation::ConsolidatedEdge` — one edge toward `identifiers.first` on the additive `relations` wire key; the URN schema carries the `edges-` atom.
+
+## Lane keys: the committee document and the reaffirmation year
+
+- `render_committee_document` printed `00/30300822 DC` without a date; it now
+  prints `30300822 DC`. That string does not parse; it is a key only.
+- `AdoptedEuropeanNorm` and `AdoptedInternationalStandard` declare
+  `reaffirmation_year` as a reaffirmation attribute. `Pubid::Identifier.reaffirmation_attributes` (default `[]`) names the attributes that hold a reaffirmation year. `exclude(:year)` clears them with the year; `exclude(:date)` keeps them.
