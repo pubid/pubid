@@ -251,6 +251,21 @@ module Pubid
             year_value = extract_value(lang_data[:legacy_date][:year])
             date_sep = "dash"
           end
+        elsif parsed_hash[:bare_lang]
+          # Bare trailing language with no date: CIE S 011/E, the
+          # year-excluded render of a dated /E: print
+          lang_data = parsed_hash[:bare_lang]
+          if lang_data[:language_slash]
+            lang_code = extract_value(lang_data[:language_slash][:lang_code])
+            if lang_code
+              attributes[:language] = Components::Language.new(code: lang_code, format: "slash")
+            end
+          elsif lang_data[:language_paren]
+            lang_code = extract_value(lang_data[:language_paren][:lang_code])
+            if lang_code
+              attributes[:language] = Components::Language.new(code: lang_code, format: "paren")
+            end
+          end
         elsif parsed_hash[:current_date]
           year_value = extract_value(parsed_hash[:current_date][:year])
           date_sep = "colon"
