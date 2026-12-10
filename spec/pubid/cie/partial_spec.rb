@@ -96,10 +96,14 @@ RSpec.describe "CIE partial reference parsing" do
       end
     end
 
+    dated_forms = %w[CIE\ S\ 011/E:2003 CIE\ S\ 014-4/E:2007 CIE\ x026:2005
+                     CIE\ x039:2014].map { |s| s.tr("\\", "") }
     it "re-parses the year exclusion of every dated /E: and x: print" do
-      %w[CIE S 011/E:2003 CIE S 014-4/E:2007 CIE x026:2005 CIE x039:2014].each do |dated|
+      dated_forms.each do |dated|
         excluded = Pubid::Cie.parse(dated).exclude(:year)
-        expect(Pubid::Cie.parse(excluded.to_s).to_s).to eq(excluded.to_s)
+        expect(Pubid::Cie.parse(excluded.to_s).to_s)
+          .to eq(excluded.to_s), "the year-excluded render of #{dated.inspect} " \
+                                 "is #{excluded.to_s.inspect}"
       end
     end
 
