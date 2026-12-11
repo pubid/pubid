@@ -11,7 +11,8 @@ RSpec.describe "NIST compound intermediates and the month-year edition round tri
     # first_number is a builder intermediate: number carries the composed value
     "NBS CIRC 15-April1909" => "NBS CIRC 15-April1909",
     "NBS CIRC 11e2-1915" => "NBS CIRC 11e2.1915",
-    "NBS CIRC 25e" => "NBS CIRC 25e",
+    # the edition marker canonicalizes to uppercase
+    "NBS CIRC 25e" => "NBS CIRC 25E",
     # first/second_number arrive via a composite hash return (SP report number)
     "NIST SP 800-53" => "NIST SP 800-53",
     "NBS BH 3nA" => "NBS BH 3nA",
