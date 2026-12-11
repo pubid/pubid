@@ -32,9 +32,15 @@ RSpec.describe "NIST compound intermediates and the month-year edition round tri
         expect(back.to_s).to eq(rendered)
       end
 
-      it "keeps the parse-only intermediates out of the built object" do
-        expect(id.first_number).to be_nil
-        expect(id.second_number).to be_nil
+      it "carries the intermediates on the parse and not on the row, equality-ignored" do
+        row = Pubid::Nist::Identifier.from_hash(id.to_hash)
+
+        expect(id.first_number).not_to be_nil
+        expect(row.first_number).to be_nil
+        expect(id == row).to be(true)
+        expect(row == id).to be(true)
+        expect(id === row).to be(true)
+        expect(row === id).to be(true)
       end
     end
   end

@@ -93,21 +93,20 @@ Read this before you change `lib/pubid/nist/` or `spec/pubid/nist/`. The root
   sweep of `full/` and the spec literals, so sweep those too when a schema
   changes. Found in passing, not fixed:
   `NIST.IR.8259Apt` parses as `NIST IR 8259(por)` and loses the `A`.
-- **The compound intermediates and the month+year edition converge (the
-  Law 1b closure, 2026-12-11).** `first_number`/`second_number` are
-  declared attributes on `Identifiers::Base` ("Additional attributes for
-  complex patterns"), and the builder tracked them in locals for the
-  compound-number construction AND the generic setter loop stored the
-  cast values on the object — unserialized, so `parse != from_hash` for
-  every compound face (`NBS CIRC 11e2-1915`, `NIST SP 800-53`, …). The
-  caster's historical month+year edition also carried an explicit
-  `id: ""` where the from_hash rebuild has nil. Both fixed at the
-  source: the setter loop skips `:first_number`/`:second_number` (the
-  locals already carry them into `number`), and the edition builds
-  without an id. Measured over all 40,205 full-corpus inputs: `to_s` and
-  `to_hash` byte-identical to the pre-fix baseline (0 diffs), and the
-  affected faces are `==` after the hash round trip. This closed the
-  last NIST entry (`NBS CIRC 15-April1909`) in relaton's
+- **The month+year edition's empty id was the last Law 1b divergence
+  (closed 2026-12-11).** `first_number`/`second_number` are the parse's
+  BUILD ARTIFACTS — the setter loop stores them and the subset match
+  ignores them (`subset_match_spec.rb`'s "ignores the NIST build
+  artifacts"), because they are already in `EQUALITY_IGNORED_ATTRS`, so
+  `==` never compared them. The one real `==` divergence was the
+  caster's historical month+year edition carrying an explicit `id: ""`
+  where the from_hash rebuild has nil (NBS CIRC 15-April1909; a first
+  attempt also stopped storing the artifacts, which broke the subset
+  spec's premise and was reverted). Fixed at the source: the edition
+  builds without an id. Measured over all 40,205 full-corpus inputs:
+  `to_s` and `to_hash` byte-identical to the pre-fix baseline (0 diffs),
+  and the compound faces are `==` after the hash round trip. This closed
+  the last NIST entry (`NBS CIRC 15-April1909`) in relaton's
   `nist-structure.txt`; the corpus nightly is fully green. Locked by
   `spec/pubid/nist/compound_intermediate_round_trip_spec.rb`.
 - **The from_hash shape residual (part letter suffix and SP subseries)**:

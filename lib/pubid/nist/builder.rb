@@ -246,9 +246,6 @@ module Pubid
               end
               # Skip assignment for second_number hashes - they'll be processed during compound number construction
               next if sub_key == :second_number && sub_value.is_a?(Hash) && sub_value[:number_only]
-              # The compound-number intermediates are parse-only (see the
-              # bare-key branch below); never store them.
-              next if sub_key == :first_number || sub_key == :second_number
 
               # Intercept supplement signals into the accumulator instead of
               # assigning them (supplement is now a component built at the end).
@@ -262,13 +259,6 @@ module Pubid
               end
             end
           else
-            # The compound-number intermediates are tracked in the locals
-            # above; they are not identity (unserialized, and `number`
-            # carries the composed value), so storing them made parse !=
-            # from_hash — the unserialized-identity class of #687 that the
-            # corpus Law 1b compares (NBS CIRC 15-April1909).
-            next if key == :first_number || key == :second_number
-
             attrs = identifier.class.attributes
             setter = "#{key}="
             if attrs.key?(key.to_sym)
