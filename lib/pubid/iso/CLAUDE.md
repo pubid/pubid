@@ -155,10 +155,16 @@
   `equality_ignored :original_abbr`. Since `to_s` reads the value, two `==`
   ids may render differently, which the #656 rule allows. Locked by
   `spec/pubid/iso/typed_stage_round_trip_spec.rb`.
-  **Still open, and not covered by that spec**: 14 pass ids stay unequal for
-  another reason — `DirectivesSupplement#supplement_publisher` is an
-  `Iso::Components::Publisher` after `parse` and a `Pubid::Components::Publisher`
-  after `from_hash` (11 supplements, 3 bundles).
+  **Closed 2026-12-11 (the corpus Law 1b exposure)**: the 14 pass ids that
+  stayed unequal for a second reason — `DirectivesSupplement#supplement_publisher`
+  was an `Iso::Components::Publisher` after `parse` and a
+  `Pubid::Components::Publisher` after `from_hash` (11 supplements, 3 bundles).
+  `supplement_publisher_from_kv` now builds the flavor subclass in the parse
+  path's shape (`Builder#cast`'s `:supplement_publisher` branch), so the two
+  paths are `==`. relaton's corpus harness found it: Law 1b compares `==`
+  (the declared identity) since #803, and the strict-hash compare it replaced
+  had been normalizing the component-class difference away. The four DIR SUP
+  forms joined the `typed_stage_round_trip_spec.rb` table.
 
 - **Historic TYPE-first ballot faces decode to the canonical on-base slash
   form (owner ruling 2026-11-12, Option B — IHO-style decode-to-modern;

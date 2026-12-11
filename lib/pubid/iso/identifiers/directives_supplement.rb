@@ -26,7 +26,11 @@ module Pubid
         end
 
         def supplement_publisher_from_kv(model, value)
-          model.supplement_publisher = ::Pubid::Components::Publisher.new(body: value.to_s)
+          # The flavor subclass, with the same shape the parse path builds
+          # (`Builder#cast`'s :supplement_publisher branch): the two component
+          # classes are not `==`, and equality is what a search matches on.
+          model.supplement_publisher =
+            Pubid::Iso::Components::Publisher.new(publisher: value.to_s, copublisher: [])
         end
 
         # copublishers here is the base's (delegated), redundant with the nested
