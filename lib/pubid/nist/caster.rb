@@ -1076,10 +1076,12 @@ module Pubid
               # month names like "April1909" instead of "190904".
               modern = Series.for(parsed_hash).modern_edition_date?
               if !modern && month_str.match?(/^[A-Z][a-z]+/) && edition_id.to_s.match?(/^\d{4}$/)
-                # Historical NBS month+year format: preserve month name, use "-" type for special rendering
+                # Historical NBS month+year format: preserve month name, use "-" type
+                # for special rendering. No explicit id: an "" id made the parse
+                # path's edition differ from the from_hash rebuild (nil) — the
+                # unserialized-identity class the corpus Law 1b compares.
                 edition_obj = Components::Edition.new(
                   type: "-",
-                  id: "",
                   additional_text: "#{month_str}#{edition_id}",
                 )
                 return {
