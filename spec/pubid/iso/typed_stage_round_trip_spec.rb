@@ -19,6 +19,10 @@ RSpec.describe "ISO typed-stage spelling survives a hash round trip" do
     "ISO/IEC Directives Part 1",
     "ISO/GUIDE 1:1972",
     "ISO/NWIP 19144-4",
+    "ISO/IEC DIR IEC SUP:2010",
+    "ISO/IEC DIR JTC 1 SUP:2012",
+    "ISO/IEC DIR 1 ISO SUP:2015",
+    "ISO/IEC DIR 1 + IEC SUP:2023",
   ].each do |input|
     it "restores an == identifier for #{input.inspect}" do
       id = Pubid::Iso.parse(input)
