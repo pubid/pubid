@@ -86,3 +86,122 @@
     "BS EN IEC 60477:1999"); the corpus still expects the year to drop.
   since: "2026-12-09"
   ref: pubid__pubid-testsuite__lane-keys-render-gaps
+"ieee.joint_development.0890":
+  reason: >-
+    The ISO face prints a plain IEEE draft when an ISO stage is present
+    ("IEC/IEEE CDV P62704-2/D4, July 2016" renders "IEC/IEEE CDV
+    P62704.2/D4, July 2016"); the corpus still expects the draft to drop.
+  since: "2026-12-12"
+  ref: pubid__pubid-testsuite__ieee-joint-plain-draft-aliases
+"ieee.joint_development.0891":
+  reason: >-
+    The ISO face prints a plain IEEE draft when an ISO stage is present
+    ("IEC/IEEE CDV P62704-2/D4, July 2016" renders "IEC/IEEE CDV
+    P62704.2/D4, July 2016"); the corpus still expects the draft to drop.
+  since: "2026-12-12"
+  ref: pubid__pubid-testsuite__ieee-joint-plain-draft-aliases
+"ieee.joint_development.9060":
+  reason: >-
+    The ISO face prints a plain IEEE draft when an ISO stage is present
+    ("IEC/IEEE CDV P62704-2/D4, July 2016" renders "IEC/IEEE CDV
+    P62704.2/D4, July 2016"); the corpus still expects the draft to drop.
+  since: "2026-12-12"
+  ref: pubid__pubid-testsuite__ieee-joint-plain-draft-aliases
+"ieee.joint_development.9202":
+  reason: >-
+    The ISO face prints a plain IEEE draft when an ISO stage is present
+    ("IEC/IEEE CDV P62704-2/D4, July 2016" renders "IEC/IEEE CDV
+    P62704.2/D4, July 2016"); the corpus still expects the draft to drop.
+  since: "2026-12-12"
+  ref: pubid__pubid-testsuite__ieee-joint-plain-draft-aliases
+"ieee.joint_development.9203":
+  reason: >-
+    The ISO face prints a plain IEEE draft when an ISO stage is present
+    ("IEC/IEEE CDV P62704-2/D4, July 2016" renders "IEC/IEEE CDV
+    P62704.2/D4, July 2016"); the corpus still expects the draft to drop.
+  since: "2026-12-12"
+  ref: pubid__pubid-testsuite__ieee-joint-plain-draft-aliases
+"ieee.joint_development.9217":
+  reason: >-
+    The ISO face prints a plain IEEE draft when an ISO stage is present
+    ("IEC/IEEE CDV P62704-2/D4, July 2016" renders "IEC/IEEE CDV
+    P62704.2/D4, July 2016"); the corpus still expects the draft to drop.
+  since: "2026-12-12"
+  ref: pubid__pubid-testsuite__ieee-joint-plain-draft-aliases
+"ieee.joint_development.9220":
+  reason: >-
+    The ISO face prints a plain IEEE draft when an ISO stage is present
+    ("IEC/IEEE CDV P62704-2/D4, July 2016" renders "IEC/IEEE CDV
+    P62704.2/D4, July 2016"); the corpus still expects the draft to drop.
+  since: "2026-12-12"
+  ref: pubid__pubid-testsuite__ieee-joint-plain-draft-aliases
+"ieee.joint_development.9224":
+  reason: >-
+    The ISO face prints a plain IEEE draft when an ISO stage is present
+    ("IEC/IEEE CDV P62704-2/D4, July 2016" renders "IEC/IEEE CDV
+    P62704.2/D4, July 2016"); the corpus still expects the draft to drop.
+  since: "2026-12-12"
+  ref: pubid__pubid-testsuite__ieee-joint-plain-draft-aliases
+"ieee.joint_development.9238":
+  reason: >-
+    The ISO face prints a plain IEEE draft when an ISO stage is present
+    ("IEC/IEEE CDV P62704-2/D4, July 2016" renders "IEC/IEEE CDV
+    P62704.2/D4, July 2016"); the corpus still expects the draft to drop.
+  since: "2026-12-12"
+  ref: pubid__pubid-testsuite__ieee-joint-plain-draft-aliases
+"ieee.joint_development.9241":
+  reason: >-
+    The ISO face prints a plain IEEE draft when an ISO stage is present
+    ("IEC/IEEE CDV P62704-2/D4, July 2016" renders "IEC/IEEE CDV
+    P62704.2/D4, July 2016"); the corpus still expects the draft to drop.
+  since: "2026-12-12"
+  ref: pubid__pubid-testsuite__ieee-joint-plain-draft-aliases
+"ieee.joint_development.9244":
+  reason: >-
+    The ISO face prints a plain IEEE draft when an ISO stage is present
+    ("IEC/IEEE CDV P62704-2/D4, July 2016" renders "IEC/IEEE CDV
+    P62704.2/D4, July 2016"); the corpus still expects the draft to drop.
+  since: "2026-12-12"
+  ref: pubid__pubid-testsuite__ieee-joint-plain-draft-aliases
+"ieee.joint_development.9248":
+  reason: >-
+    The ISO face prints a plain IEEE draft when an ISO stage is present
+    ("IEC/IEEE CDV P62704-2/D4, July 2016" renders "IEC/IEEE CDV
+    P62704.2/D4, July 2016"); the corpus still expects the draft to drop.
+  since: "2026-12-12"
+  ref: pubid__pubid-testsuite__ieee-joint-plain-draft-aliases
+"ieee.joint_development.9249":
+  reason: >-
+    The ISO face prints a plain IEEE draft when an ISO stage is present
+    ("IEC/IEEE CDV P62704-2/D4, July 2016" renders "IEC/IEEE CDV
+    P62704.2/D4, July 2016"); the corpus still expects the draft to drop.
+  since: "2026-12-12"
+  ref: pubid__pubid-testsuite__ieee-joint-plain-draft-aliases
+"ieee.joint_development.9253":
+  reason: >-
+    The ISO face prints a plain IEEE draft when an ISO stage is present
+    ("IEC/IEEE CDV P62704-2/D4, July 2016" renders "IEC/IEEE CDV
+    P62704.2/D4, July 2016"); the corpus still expects the draft to drop.
+  since: "2026-12-12"
+  ref: pubid__pubid-testsuite__ieee-joint-plain-draft-aliases
+"ieee.joint_development.9346":
+  reason: >-
+    The ISO face prints a plain IEEE draft when an ISO stage is present
+    ("IEC/IEEE CDV P62704-2/D4, July 2016" renders "IEC/IEEE CDV
+    P62704.2/D4, July 2016"); the corpus still expects the draft to drop.
+  since: "2026-12-12"
+  ref: pubid__pubid-testsuite__ieee-joint-plain-draft-aliases
+"ieee.joint_development.9347":
+  reason: >-
+    The ISO face prints a plain IEEE draft when an ISO stage is present
+    ("IEC/IEEE CDV P62704-2/D4, July 2016" renders "IEC/IEEE CDV
+    P62704.2/D4, July 2016"); the corpus still expects the draft to drop.
+  since: "2026-12-12"
+  ref: pubid__pubid-testsuite__ieee-joint-plain-draft-aliases
+"ieee.joint_development.9348":
+  reason: >-
+    The ISO face prints a plain IEEE draft when an ISO stage is present
+    ("IEC/IEEE CDV P62704-2/D4, July 2016" renders "IEC/IEEE CDV
+    P62704.2/D4, July 2016"); the corpus still expects the draft to drop.
+  since: "2026-12-12"
+  ref: pubid__pubid-testsuite__ieee-joint-plain-draft-aliases

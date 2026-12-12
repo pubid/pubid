@@ -120,7 +120,20 @@ The lesson BSI paid for: a wrapper's hand-written `#number` delegation makes the
 - **The ISO face prints a plain `ieee_draft` when an `iso_stage` is present**
   (`IEC/IEEE CDV P63198.2775/D6.1, March 2022`). A year-only date then uses the
   comma form (`…/D3, 2017`), because `/D3:2017` does not parse. 18 pass fixtures
-  changed their `to_s`; all give `parse(to_s) == id`.
+  changed their `to_s`; all give `parse(to_s) == id`. The draft is identity:
+  two drafts of one stage do not collide. The commit that made this change did
+  not regenerate `pass/joint_development.txt`, and no spec read its rendered
+  column, so the fixture kept the draft-less face. Now
+  `spec/pubid/ieee/pass_fixture_render_spec.rb` asserts the recorded render of
+  every IEEE pass row. The 17 testsuite cases with a plain-draft alias are
+  pending (`ref: pubid__pubid-testsuite__ieee-joint-plain-draft-aliases`) until
+  the testsuite re-freezes them.
+- **One pass row records a data loss, not a normalization.** The `full/` row
+  `IEC/IEEE CDV80005-3, 2016!IEC/IEEE CDV 80005-3, 2016` has no leading `!`,
+  so the classifier reads the whole line as one input. Its pass row is
+  `!…!IEC/IEEE CDV80005-3`, and the spec reads the render after the LAST `!`.
+  `IecIeeeCopublished` stores the stage in the number (`number: "CDV80005"`)
+  and drops everything after the comma, the `, 2016` year included.
 - **`exclude(:year)` clears the reaffirmation year.** IEEE stores `(R2010)` (and
   `(R2010, R2015)`) in `parenthetical_content`, not in `reaffirmed`, so
   `Identifier#exclude` clears that parenthetical when it holds only R-years. It
