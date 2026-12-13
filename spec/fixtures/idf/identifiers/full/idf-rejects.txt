@@ -1,0 +1,12 @@
+# Inputs the idf grammar rejects (pubid#827). They live in full/ so every
+# classification run re-derives them as fail/ rows: a change that starts
+# parsing one of them moves it to pass/ and trips the fixtures spec.
+IDF
+IDF 123:
+IDF/XYZ 123:2010
+123:2010
+IDF 123:20
+IDF 146:2003/AMD:2023
+IDF 146:2003/
+IDF/E/F 146:2003
+IEC 146:2003

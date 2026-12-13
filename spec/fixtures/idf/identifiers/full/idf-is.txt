@@ -44,3 +44,12 @@ IDF Fpr 170:2024
 IDF WDR 50:2020
 IDF WDA 60:2021
 IDF WDAR 40:2019
+# Stage iteration (pubid#827)
+IDF 123.2:2010
+IDF CD2 123:2010
+IDF/CD 123.2
+IDF 148-1.2:2008
+# Subpart and the language tail (pubid#827)
+IDF 124-2-3:2005
+IDF 146:2003(en,fr)
+IDF 146:2003(E/F)

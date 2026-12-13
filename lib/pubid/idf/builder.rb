@@ -104,6 +104,10 @@ module Pubid
             type: typed_stage.to_type,
             typed_stage: typed_stage,
           }
+        when :stage_iteration
+          # The iteration digit of "CD2 123" / "123.2" (the typed bindings
+          # capture it on its own); the renderers place it after the number.
+          Pubid::Components::Iteration.new(number: value.to_s)
         when :date
           value = value.to_s
           if value.match?(/^\d{4}(-\d{2})?$/)
