@@ -36,15 +36,16 @@ Corpus: 12331 of 12331 pass ids parse.
 | `pubid:iec:publicly-available-specification` | `pas` | number | 12 | `IEC PAS 60050-732:2007`
 | `pubid:iec:sheet-identifier` | `si` | — | 7 | `IEC 60695-2-1/0:1994`
 | `pubid:iec:single-identifier` | `si2` | number | 0 | —
-| `pubid:iec:societal-technology-trend-report` | `sttr` | number | 0 | —
+| `pubid:iec:societal-technology-trend-report` | `sttr` | number | 0 | `IEC Trend Report Smart Standards:2023` (pubid#830)
 | `pubid:iec:systems-reference-document` | `srd` | number | 21 | `IEC SRD 62559-4:2020`
 | `pubid:iec:technical-group` | `tg` | number | 0 | —
 | `pubid:iec:technical-report` | `tr` | number | 1418 | `CISPR TR 16-2-5:2008`
 | `pubid:iec:technical-specification` | `ts` | number | 836 | `IEC TS 60034-16-3:1996`
-| `pubid:iec:technology-report` | `tr2` | number | 0 | —
+| `pubid:iec:technology-and-market-outlook-paper` | `tmop` | number | 0 | `IEC Technology and Market Outlook Paper MSWtE:2023` (pubid#830)
+| `pubid:iec:technology-report` | `tr2` | number | 0 | `IEC Technology Report LVDC:2017` (pubid#830)
 | `pubid:iec:test-report-form` | `trf` | number | 2180 | `IECEE TRF 10079-1A:2020`
 | `pubid:iec:vap-identifier` | `vi` | — | 1999 | `CISPR 11:1975+AMD1:1976 CSV`
-| `pubid:iec:white-paper` | `wp` | number | 0 | —
+| `pubid:iec:white-paper` | `wp` | number | 0 | `IEC White Paper AI:2018` (pubid#830)
 | `pubid:iec:working-document` | `wd` | number | 2350 | `1/2457/FDIS`
 |===
 
@@ -95,3 +96,18 @@ docidentifiers carry one) and un-renderable (the edition would print onto
 the base designation, which the grammar cannot re-parse), so it is
 rejected at parse; the printed edition rides the CSV face
 (`IEC 60068:2005+AMD1:2012 CSV ED1`), which parses and round-trips.
+
+*Title-bearing forms (issue #830)* — the White Paper, the Trend Report,
+the Technology Report and the Technology and Market Outlook Paper number
+their documents by title (`IEC White Paper IoT:WSN:2014`), and the title
+rides the positional core as the `number`, so no atom was added:
+`urn:pubid:iec:wp:IoT~3AWSN:year-2014`,
+`urn:pubid:iec:tmop:MSWtE:year-2023`. The official `urn:iec:std:` form
+follows the published `relaton-data-iec` values instead of the generic
+lower-case rule: the title is printed verbatim in the number slot — its
+case, its spaces and an inner colon kept — and the type slot carries the
+publication type's own token, the White Paper alone spelled out:
+`urn:iec:std:iec:IoT:WSN:2014-11:White Paper::`,
+`urn:iec:std:iec:DC power distribution:2022-10:sttr::`,
+`urn:iec:std:iec:MSWtE:2023-04:tmop::`. `parse_urn` does not read that
+shape back yet (`lib/pubid/iec/CLAUDE.md`, the #830 residue).
