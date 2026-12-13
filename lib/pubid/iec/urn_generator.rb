@@ -12,6 +12,11 @@ module Pubid
     # emitted as empty fields. The all-parts series URN is the one exception:
     # a bare series omits the language slot (8 fields).
     #
+    # A title-bearing publication (pubid#830) prints its title in the number
+    # slot and its type's own token in the type slot, both in the printed
+    # case: +urn:iec:std:iec:AI:2018-10:White Paper::+,
+    # +urn:iec:std:iec:MSWtE:2023-04:tmop::+ (TITLE_BEARING_TYPE_TOKENS).
+    #
     # This used to be a port of relaton-iec's +code_to_urn+, which regex-scraped
     # +identifier.to_s+. Three defects followed from reading the printed form:
     # the stage was folded into the authority slot (+urn:iec:std:iec-np:...+),
@@ -29,6 +34,29 @@ module Pubid
       # there, as they always have. `tec` and `wp` never appear in the corpus
       # but the legacy grammar accepted them, so they stay recognised.
       TYPE_SLOT_CODES = %w[tr ts pas srd guide tec wp].freeze
+
+      # The title-bearing publications (pubid#830) — keyed by class name,
+      # like ADJUNCT_TOKENS — and the token each one prints in the type
+      # slot. They number their documents by TITLE, and their published
+      # `urn:iec:std:` values (relaton-data-iec) carry that title verbatim
+      # in the number slot: its case and its spaces kept, an inner colon
+      # included ("urn:iec:std:iec:IoT:WSN:2014-11:White Paper::",
+      # "urn:iec:std:iec:DC power distribution:2022-10:sttr::"). The
+      # White Paper alone spells its token out; the other three carry
+      # their type codes. A title-bearing document resolves here before
+      # the generic type_code lookup in type_token.
+      TITLE_BEARING_TYPE_TOKENS = {
+        "WhitePaper" => "White Paper",
+        "SocietalTechnologyTrendReport" => "sttr",
+        "TechnologyReport" => "tec",
+        "TechnologyAndMarketOutlookPaper" => "tmop",
+      }.freeze
+
+      # The slots of the positional URN (see generate) that keep the
+      # printed case for a title-bearing publication: the number slot,
+      # which holds the title, and the type slot, which holds the White
+      # Paper's spelled-out token.
+      CASED_SLOTS = [4, 6].freeze
 
       # Deliverable markers occupying the deliverable slot. "ser" reaches this
       # list as a spelled-out VAP code ("IEC 60034:2026 SER"), which is not the
@@ -55,7 +83,7 @@ module Pubid
         doc = document
         return nil if doc.nil?
 
-        num = number_segment(doc)
+        num = number_slot(doc)
         return nil if num.nil? || num.empty?
 
         slots = ["urn", "iec", "std", authority(doc), num,
@@ -64,10 +92,43 @@ module Pubid
         language = language_slot
         slots << language unless bare_series?(slots, adjuncts, language)
 
-        (slots + adjuncts).join(":").downcase
+        join_urn(slots + adjuncts, title_bearing_token(doc))
       end
 
       private
+
+      # Every published URN is lower-case throughout, with one exception:
+      # a title-bearing publication's (pubid#830) number slot — its title
+      # — and type slot — the White Paper's spelled-out token — keep the
+      # printed case ("urn:iec:std:iec:MSWtE:2023-04:tmop::"). The slots
+      # are positional, so the two are addressed by index; every other
+      # slot of such a URN lower-cases like any other (the authority
+      # "iec", an edition "ed-1").
+      def join_urn(fields, title_token)
+        return fields.join(":").downcase unless title_token
+
+        fields.each_with_index.map do |field, index|
+          CASED_SLOTS.include?(index) ? field : field.downcase
+        end.join(":")
+      end
+
+      # The number slot of the URN: the designation with its spaces
+      # hyphenated — a URN carries no spaces, and a few document numbers
+      # are multi-word ("DIR 1 IEC SUP") — or a title-bearing
+      # publication's TITLE printed verbatim, its spaces and inner colons
+      # included, as the published rows carry it (pubid#830).
+      def number_slot(doc)
+        segment = number_segment(doc)
+        return segment if segment.nil? || title_bearing_token(doc)
+
+        segment.gsub(/\s+/, "-")
+      end
+
+      # The type-slot token of a title-bearing publication, or nil for
+      # every other document.
+      def title_bearing_token(doc)
+        TITLE_BEARING_TYPE_TOKENS[doc.class.name.split("::").last]
+      end
 
       # The document the URN names: the origin standard, with every amendment,
       # corrigendum, consolidation, VAP and fragment layer peeled off. Those
@@ -102,9 +163,7 @@ module Pubid
           .compact.map(&:to_s).reject(&:empty?).join("-")
         return nil if segment.empty?
 
-        # A few document numbers are multi-word ("DIR 1 IEC SUP"). A URN
-        # carries no spaces, so they become hyphens.
-        segment.gsub(/\s+/, "-")
+        segment
       end
 
       # `Components::Date#render` under a URN context deliberately drops the
@@ -131,6 +190,10 @@ module Pubid
       end
 
       def type_token(doc)
+        # A title-bearing publication prints its own token (pubid#830).
+        token = title_bearing_token(doc)
+        return token if token
+
         ts = maybe_of(doc, :typed_stage)
         code = ts&.type_code.to_s.downcase
         TYPE_SLOT_CODES.include?(code) ? code : ""

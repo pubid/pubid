@@ -114,6 +114,8 @@ module Pubid
         "pubid:iec:conformity-assessment" => "Pubid::Iec::Identifiers::ConformityAssessment",
         "pubid:iec:societal-technology-trend-report" => "Pubid::Iec::Identifiers::SocietalTechnologyTrendReport",
         "pubid:iec:systems-reference-document" => "Pubid::Iec::Identifiers::SystemsReferenceDocument",
+        "pubid:iec:technology-and-market-outlook-paper" =>
+          "Pubid::Iec::Identifiers::TechnologyAndMarketOutlookPaper",
         "pubid:iec:technology-report" => "Pubid::Iec::Identifiers::TechnologyReport",
         "pubid:iec:technical-group" => "Pubid::Iec::Identifiers::TechnicalGroup",
         "pubid:iec:test-report-form" => "Pubid::Iec::Identifiers::TestReportForm",

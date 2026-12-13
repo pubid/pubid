@@ -590,6 +590,28 @@ module Pubid
           # Plain number for sub-org identifiers (CA, IECQ CS, IECQ OD)
           { number: value.to_s }
 
+        when :title
+          # A title-bearing publication (pubid#830) numbers its document by
+          # its TITLE: the title IS the designation's number slot, the way
+          # "IEC 60050:2011" is numbered by 60050 — "IEC White Paper
+          # AI:2018", "IEC Trend Report Smart Standards:2023". The class
+          # dispatch is unchanged: the grammar captures the publication
+          # type in :type_with_stage ("White Paper", "Trend Report",
+          # "Technology Report", "Technology and Market Outlook Paper"),
+          # so locate_identifier_klass resolves it like any typed stage.
+          #
+          # The whole title rides `number` as ONE string, never through
+          # :number_with_part — its dash split would shred "RE-EES" into
+          # number RE + part EES and "Bio-digital convergence" into a
+          # number and a part. The colon inside "IoT:WSN" survives the
+          # grammar (a colon is consumed only when it is NOT followed by
+          # the year), so it survives here too. The grammar's
+          # title-bearing rule captures no number_with_part — the two
+          # slots are exclusive by construction — which is the same guard
+          # the TS mirror applies (pubid-ts#285: title → number when
+          # number_with_part is undefined).
+          { number: value.to_s }
+
         when :number_with_part
           # "60038" (no part)
           # or "60038-1" ('1' is part)

@@ -79,6 +79,10 @@ module Pubid
       type "pubid:iec:technical-report", "tr"
       type "pubid:iec:technical-specification", "ts"
       type "pubid:iec:technology-report", "tr2"
+      # pubid#830: the title-bearing Technology and Market Outlook Paper.
+      # The token is the type code the official `urn:iec:std:` type slot
+      # and the TS mirror both carry ("tmop").
+      type "pubid:iec:technology-and-market-outlook-paper", "tmop"
       type "pubid:iec:test-report-form", "trf"
       type "pubid:iec:vap-identifier", "vi"
       type "pubid:iec:white-paper", "wp"

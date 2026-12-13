@@ -203,6 +203,9 @@ RSpec.describe "IEC stage-code SSOT conformance (pubid#733 guard)" do
     "White Paper" => "whole type name, not a stage; no correspondence-table row",
     "Technology Report" => "whole type name, not a stage; no correspondence-table row",
     "Trend Report" => "whole type name, not a stage; no correspondence-table row",
+    # pubid#830: the fourth title-bearing publication type, the same
+    # whole-type-name shape as its three siblings above.
+    "Technology and Market Outlook Paper" => "whole type name, not a stage; no correspondence-table row",
     # Corrigendum ladder (pubid-iec 1.x): the table has no corrigendum
     # stage rows; COR appears only as a deliverable designator.
     "WDCor" => "corrigendum working-draft ladder spelling (pubid-iec 1.x); the table has no corrigendum stage rows",

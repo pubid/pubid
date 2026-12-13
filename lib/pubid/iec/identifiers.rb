@@ -22,6 +22,8 @@ module Pubid
       autoload :TechnicalReport, "#{__dir__}/identifiers/technical_report"
       autoload :TechnicalSpecification, "#{__dir__}/identifiers/technical_specification"
       autoload :TechnicalGroup, "#{__dir__}/identifiers/technical_group"
+      autoload :TechnologyAndMarketOutlookPaper,
+                "#{__dir__}/identifiers/technology_and_market_outlook_paper"
       autoload :TechnologyReport, "#{__dir__}/identifiers/technology_report"
       autoload :TestReportForm, "#{__dir__}/identifiers/test_report_form"
       autoload :VapIdentifier, "#{__dir__}/identifiers/vap_identifier"
