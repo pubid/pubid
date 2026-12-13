@@ -21,7 +21,7 @@ module Pubid
             type_code: :tmop,
             abbr: ["Technology and Market Outlook Paper"],
             name: "Technology and Market Outlook Paper",
-            harmonized_stages: %w[60.00],
+            harmonized_stages: %w[60.00 60.60],
           ),
         ].freeze
 

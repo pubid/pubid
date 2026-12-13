@@ -222,7 +222,7 @@ RSpec.describe "IEC title-bearing publications (pubid#830)" do
       expect(typed_stage.code.to_s).to eq("tmop")
       expect(typed_stage.abbr).to eq(["Technology and Market Outlook Paper"])
       expect(typed_stage.name).to eq("Technology and Market Outlook Paper")
-      expect(typed_stage.harmonized_stages).to eq(%w[60.00])
+      expect(typed_stage.harmonized_stages).to eq(%w[60.00 60.60])
     end
 
     it "declares its type under the tmop key" do
