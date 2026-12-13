@@ -23,11 +23,22 @@ module Pubid
         ].join(id.number_separator || " ")
 
         result << language_portion(id) if id.languages&.any?
+        result << affirmation_portion(id)
 
         result
       end
 
       private
+
+      # The reaffirmation/supersession mark (" (R2010)", " (S2014)") renders
+      # after the languages, as the deposit prints it (pubid-grammar#183).
+      def affirmation_portion(id)
+        if id.affirmation_kind && id.affirmation_year
+          " (#{id.affirmation_kind}#{id.affirmation_year})"
+        else
+          ""
+        end
+      end
 
       def publisher_portion(id, context)
         if id.copublishers&.any?

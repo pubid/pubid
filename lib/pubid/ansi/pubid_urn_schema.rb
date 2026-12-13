@@ -23,6 +23,8 @@ module Pubid
       atom "part", "part"
       atom "subpart", "subpart"
       atom "revision", "rev"
+      atom "affirmation_kind", "affirm"
+      atom "affirmation_year", "affirmyear"
       atom "year", "year"
       atom "date.year", "dateyear"
       atom "date.month", "datemonth"

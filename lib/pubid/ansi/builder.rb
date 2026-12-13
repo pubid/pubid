@@ -61,7 +61,7 @@ module Pubid
           end
         when :number_with_part
           split_number_with_part(value.to_s)
-        when :number_separator, :revision
+        when :number_separator, :revision, :affirmation_kind, :affirmation_year
           value.to_s
         when :date
           Components::Date.new(year: value.to_s)

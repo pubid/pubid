@@ -1,0 +1,23 @@
+[[urn-niso]]
+= NISO URN schemes
+
+This file is the single home of the NISO (`niso`) flavor's URN
+documentation — the per-flavor split of the former `docs/URN-SCHEMES.adoc`.
+The index that links every flavor's file is `docs/URN-SCHEMES.adoc`.
+
+Namespace: `urn:pubid:niso:` (the `_type` flavor segment).
+
+Official URN: none registered; `to_urn` emits `urn:niso:{rp|tr}:{number}:{year}`
+(or `urn:niso:{rp|tr}:{year}:{number}` for the 2005–2006 year-first series).
+
+[cols="3,1,1,4",options="header"]
+|===
+| `_type` | token | core | example
+| `pubid:niso:identifier` | `id` | number | —
+| `pubid:niso:rp` | `rp` | number | `NISO RP-30-2020`, `NISO RP-2005-02`
+| `pubid:niso:tr` | `tr` | number | `NISO TR-06-2017`
+|===
+
+Atoms: `year` (`date.year`). Facets: `yearfirst` (`year_first`, boolean, for
+the 2005–2006 series print order). Joint `ANSI/NISO` designations
+(`ANSI/NISO Z39.88-2004 (R2010)`) remain in the `ansi` flavor.

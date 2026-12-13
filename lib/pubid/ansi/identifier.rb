@@ -29,6 +29,12 @@ module Pubid
       # document, so it is identity; `#revision_of?` reads it.
       attribute :revision, :string
 
+      # The trailing reaffirmation/supersession mark (" (R2010)" / " (S2014)",
+      # pubid-grammar#183): the kind letter and its year. The mark names a
+      # different edition of the record, so it is identity.
+      attribute :affirmation_kind, :string
+      attribute :affirmation_year, :string
+
       def self.parse(string)
         unless string.is_a?(String)
           raise Pubid::Errors::InvalidInputError,

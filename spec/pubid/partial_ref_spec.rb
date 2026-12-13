@@ -61,6 +61,8 @@ RSpec.describe "partial reference parsing (cross-flavor)" do
     "adobe" => { ref: "Adobe TN 5014", omits: [] },
     "iana" => { ref: "IANA calipso", omits: [] },
     "xsf" => { ref: "XEP 0001", omits: [] },
+    # NISO: the edition year is the separable trailing component.
+    "niso" => { ref: "NISO RP-30", omits: [:year] },
     "ietf" => { ref: "STD 3", omits: [] },
     "ccsds" => { ref: "CCSDS 121.0-B-1", omits: [] },
     # ECMA carries the edition and volume as separable trailing suffixes
