@@ -18,6 +18,8 @@ module Pubid
       atom "type.name", "typename"
       atom "type.type_code", "typetypecode"
       atom "part", "part"
+      atom "subpart", "subpart"
+      atom "languages.*.code", "lang"
       atom "year", "year"
       atom "stage.abbr", "stageabbr"
       atom "stage.name", "stagename"
@@ -32,6 +34,8 @@ module Pubid
       atom "typed_stage.type_code", "typedstagetypecode"
       atom "typed_stage.harmonized_stages", "typedstageharmonizedstages",
            kind: :list
+      atom "stage_iteration", "iter"
+      atom "identifiers", "ids", kind: :ids
 
       type "pubid:idf:all-parts", "all"
       type "pubid:idf:amendment", "amd"

@@ -1,16 +1,18 @@
 Flavor: IDF
-Classified: 2026-04-01 22:07:59
+Classified: 2026-12-13 23:35:12
 ======================================================================
 
 OVERALL STATISTICS
 ----------------------------------------------------------------------
-Total: 70
-Pass: 70 (100.0%)
-Fail: 0 (0.0%)
+Total: 95
+Pass: 86 (90.53%)
+Fail: 9 (9.47%)
 
 BY CLASS
 ----------------------------------------------------------------------
-amendment                                Pass: 4/4 (100.0%)
-corrigendum                              Pass: 2/2 (100.0%)
-international_standard                   Pass: 38/38 (100.0%)
-reviewed_method                          Pass: 26/26 (100.0%)
+all_parts                                Pass: 1/1 (100.0%)
+amendment                                Pass: 9/9 (100.0%)
+corrigendum                              Pass: 3/3 (100.0%)
+international_standard                   Pass: 46/50 (92.0%)
+reviewed_method                          Pass: 27/27 (100.0%)
+unknown                                  Pass: 0/5 (0.0%)

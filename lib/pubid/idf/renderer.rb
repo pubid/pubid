@@ -69,6 +69,9 @@ module Pubid
         lang_single = opts[:lang_single] || false
         with_edition = opts[:with_edition] || false
 
+        # The supplement layer: the base, then "/TYPE number[.iteration]
+        # [:year]" and the language tail — the grammar accepts the iteration
+        # and the languages on a supplement, so both must render.
         [
           id.base.to_s(lang: lang, lang_single: lang_single,
                                    with_edition: with_edition),
@@ -76,7 +79,9 @@ module Pubid
           id.typed_stage.abbreviation,
           " ",
           id.number,
+          (id.stage_iteration ? ".#{id.stage_iteration.render(context:)}" : ""),
           (id.date ? ":#{id.date.render(context:)}" : ""),
+          language_portion(id, lang_single: lang_single),
         ].join
       end
     end

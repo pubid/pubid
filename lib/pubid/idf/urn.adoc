@@ -9,25 +9,27 @@ file is `docs/URN-SCHEMES.adoc`.
 
 Namespace: `urn:pubid:idf:` (the `_type` flavor segment).
 
-Official URN: none. The organization has no namespace in the IANA registry, and the current `urn:idf:…` form of `to_urn` is pubid-invented (legacy, no round-trip promise).
+Official URN: none. The organization has no namespace in the IANA registry, and the `urn:idf:…` form of `to_urn` is pubid-invented. `UrnParser` inverts it.
 
-Current `to_urn` (≤400 sampled pass ids): 67 ids, 11 round-trip, 47 reshape, 9 do not re-parse, 0 raise, 0 empty, 0 colliding URNs.
+The `to_urn` form is positional: `urn:idf:{number}[-part][-subpart][:year][:iter-N][:type][:languages]`. The part and the subpart are their own `-` segments; a typed stage is its type token lowercased, with no spaces (`rm`, `pwi`, `awirm`); the stage iteration is `iter-N`; a typeless standard leaves the type slot empty (the legacy trailing empty field). A supplement is its base document's URN plus the layer `{amd|cor}:{ordinal}[:iter-N][:year][:languages]` (pubid#827 — built from the supplement's own ordinal and year, it lost the base, and supplements of different documents shared one URN). The all-parts wrapper keeps the document URN: IDF marks no series in the URN, unlike the ISO and IEC `ser`.
 
-Corpus: 67 of 67 pass ids parse.
+Measured over the 86 pass ids (2026-12-14): 85 round-trip through `Pubid.parse(to_urn)`, 1 reshape (the all-parts wrapper), 0 do not re-parse, 0 raise, 0 empty; the 77 distinct documents hold 77 distinct URNs.
+
+Corpus: 86 of 86 pass ids parse; 9 fail rows pin what the grammar rejects.
 
 [cols="3,1,1,1,4",options="header"]
 |===
 | `_type` | token | core | ids | example
-| `pubid:idf:all-parts` | `all` | number | 0 | —
-| `pubid:idf:amendment` | `amd` | number | 2 | `IDF 146:2003 / AMD 1:2023`
-| `pubid:idf:corrigendum` | `cor` | number | 1 | `IDF 148-1:2008 / COR 1:2009`
+| `pubid:idf:all-parts` | `all` | number | 1 | `IDF 146 (all parts)`
+| `pubid:idf:amendment` | `amd` | number | 9 | `IDF 146:2003/AMD 1:2023`
+| `pubid:idf:corrigendum` | `cor` | number | 3 | `IDF 148-1:2008/COR 1:2009`
 | `pubid:idf:identifier` | `id` | number | 0 | —
-| `pubid:idf:international-standard` | `is` | number | 41 | `IDF 1:2010`
-| `pubid:idf:reviewed-method` | `rm` | number | 26 | `IDF RM 254:2022`
+| `pubid:idf:international-standard` | `is` | number | 46 | `IDF 1:2010`
+| `pubid:idf:reviewed-method` | `rm` | number | 27 | `IDF RM 254:2022`
 |===
 
-Atoms, canonical order: `pubbody-` (`publisher.body`), `typeabbr-` (`type.abbr`), `typename-` (`type.name`), `typetypecode-` (`type.type_code`), `part-` (`part`), `year-` (`year`), `stageabbr-` (`stage.abbr`), `stageharmonizedstages-` (`stage.harmonized_stages`), `stagename-` (`stage.name`), `stagestagecode-` (`stage.stage_code`), `typedstageabbr-` (`typed_stage.abbr`), `typedstage-` (`typed_stage.code`), `typedstageharmonizedstages-` (`typed_stage.harmonized_stages`), `typedstagelongabbr-` (`typed_stage.long_abbr`), `typedstagename-` (`typed_stage.name`), `typedstageshortabbr-` (`typed_stage.short_abbr`), `typedstagestagecode-` (`typed_stage.stage_code`), `typedstagetypecode-` (`typed_stage.type_code`).
+Atoms, canonical order: `pubbody-` (`publisher.body`), `typeabbr-` (`type.abbr`), `typename-` (`type.name`), `typetypecode-` (`type.type_code`), `part-` (`part`), `subpart-` (`subpart`), `lang-` (`languages.*.code`), `year-` (`year`), `stageabbr-` (`stage.abbr`), `stageharmonizedstages-` (`stage.harmonized_stages`), `stagename-` (`stage.name`), `stagestagecode-` (`stage.stage_code`), `typedstageabbr-` (`typed_stage.abbr`), `typedstage-` (`typed_stage.code`), `typedstageharmonizedstages-` (`typed_stage.harmonized_stages`), `typedstagelongabbr-` (`typed_stage.long_abbr`), `typedstagename-` (`typed_stage.name`), `typedstageshortabbr-` (`typed_stage.short_abbr`), `typedstagestagecode-` (`typed_stage.stage_code`), `typedstagetypecode-` (`typed_stage.type_code`), `iter-` (`stage_iteration`), `ids-` (`identifiers`).
 
-Landed (issue #670), with `typed_stage.abbr` a list (the stage's abbreviation array) — the same correction as BSI. The URNs run long, because `type`, `stage` and `typed_stage` serialize every registry field (the NIST ruling). All 65 corpus rows emit.
+Landed (issue #670), with `typed_stage.abbr` a list (the stage's abbreviation array) — the same correction as BSI. The URNs run long, because `type`, `stage` and `typed_stage` serialize every registry field (the NIST ruling). The `subpart`, `lang`, `iter` and `ids` atoms landed with pubid#827: before them a subpart, a language, a stage iteration or the all-parts wrapper raised instead of emitting. All 86 pass ids emit.
 
 Finding: `to_hash` serializes the internals of a component (`type`, `stage`, `typed_stage`). Reduce it to the identifying value first (the ISO `Components::Code` precedent), or the URN carries registry data.
