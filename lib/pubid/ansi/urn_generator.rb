@@ -20,6 +20,11 @@ module Pubid
         parts << urn_year if urn_year
         # "568.2-C" and "568.2-D" are two documents: keep them apart.
         parts << "rev-#{identifier.revision}" if identifier.revision
+        # The "(R2010)" reaffirmation names another edition: keep it apart too
+        # (pubid-grammar#183).
+        if identifier.affirmation_kind && identifier.affirmation_year
+          parts << "affirm-#{identifier.affirmation_kind}#{identifier.affirmation_year}"
+        end
         parts << urn_edition if urn_edition
         parts << urn_typed_stage if urn_typed_stage
 

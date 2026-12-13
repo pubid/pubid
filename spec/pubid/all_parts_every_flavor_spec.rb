@@ -44,6 +44,7 @@ RSpec.describe "all parts in every flavor" do
 "Pubid::Jcgm::Identifier" => "JCGM 11st Meeting",
 "Pubid::Jis::Identifier" => "JIS C 0617-2",
 "Pubid::Nist::Identifier" => "NIST SP 800-53r5",
+"Pubid::Niso::Identifier" => "NISO RP-30-2020",
 "Pubid::Oasis::Identifier" => "OASIS amqp-core",
 "Pubid::Ogc::Identifier" => "OGC 06-121r3",
 "Pubid::Oiml::Identifier" => "OIML R 106",
