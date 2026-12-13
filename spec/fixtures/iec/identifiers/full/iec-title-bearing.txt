@@ -1,0 +1,49 @@
+# IEC title-bearing publications (pubid#830) — the 40 attested
+# relaton-data-iec rows (White Paper, Trend Report, Technology Report,
+# Technology and Market Outlook Paper), plus the malformed IEC//IEEE
+# double-slash docids the same dataset carries (rejected).
+IEC Technology and Market Outlook Paper Artificial intelligence generated content:2025
+IEC Technology and Market Outlook Paper MSWtE:2023
+IEC Technology and Market Outlook Paper Multi-energy coupling system:2023
+IEC Technology and Market Outlook Paper Smart hydropower:2025
+IEC Technology Report Bio-digital convergence:2024
+IEC Technology Report City information modelling:2021
+IEC Technology Report Cyber security:2019
+IEC Technology Report Future sustainable transport:2022
+IEC Technology Report LVDC:2017
+IEC Technology Report Nanotechnology:2013
+IEC Technology Report Ontology standards in smart cities:2023
+IEC Technology Report Standards collaboration:2024
+IEC Trend Report DC power distribution:2022
+IEC Trend Report Digital healthcare:2021
+IEC Trend Report Emerging PV:2025
+IEC Trend Report Industrial metaverse:2025
+IEC Trend Report Relay protection for PEDGs:2025
+IEC Trend Report Smart sensing:2024
+IEC Trend Report Smart Standards:2023
+IEC Trend Report Virtual sensors:2022
+IEC White Paper AI:2018
+IEC White Paper Asset Management:2015
+IEC White Paper Edge intelligence:2017
+IEC White Paper EES:2011
+IEC White Paper Energy Challenge:2010
+IEC White Paper Future Factory:2015
+IEC White Paper GEI:2016
+IEC White Paper IoT Platform:2016
+IEC White Paper IoT:WSN:2014
+IEC White Paper Microgrids:2014
+IEC White Paper MVDC grids:2025
+IEC White Paper Power semiconductors:2023
+IEC White Paper QIT:2021
+IEC White Paper RE-EES:2012
+IEC White Paper Safety in the future:2020
+IEC White Paper Semantic interoperability:2019
+IEC White Paper Smart Cities:2014
+IEC White Paper Stable grid:2018
+IEC White Paper Virtualizing power systems:2024
+IEC White Paper Zero carbon power system:2022
+IEC//IEEE// 63195-2 ED2
+IEC//IEEE// 63195-3 ED1
+IEC//IEEE// 63195-4 ED1
+IEC//IEEE// 63480 ED1
+IEC//IEEE/// PAS 62209-5 ED1
