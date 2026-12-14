@@ -16,22 +16,27 @@ the URN, with **0 `to_hash` collisions**. The 966 that do not parse are:
   products — engine power/torque data certified under SAE J1349, one per
   vehicle and level (`CPGM2_15LFXCOCA`: "J1349 Certified Power Engine Data
   for GM as used in 2015 LFX Colorado/Canyon - Level 2"). The letters after
-  `CP` name the manufacturer (`GM`, `FD` Ford, `FC` FCA, …). They are data
-  products, not standards, and stay out of `TYPES` by decision (pubid#686).
-  `SAE CPGM2016` in pubid#686 is not a deposit: it is the synthetic DOI of
-  relaton's "reports a record pubid cannot parse" spec
+  `CP` name the manufacturer (`GM`, `FD` Ford, `FC` FCA, …). **Since
+  pubid-grammar#187 (the index-gap wave) the underscored codes parse** —
+  the tracker's 658-row CP bucket (relaton-data-sae#5) is the whole point
+  of the widening. The manufacturer families are open-ended (`CP` plus any
+  two letters), so they hold no `TYPES` row: the builder stores the
+  captured spelling and the glued separator. A code without its underscored
+  programme code is still no identifier: `SAE CPGM2016` — the synthetic
+  DOI of relaton's "reports a record pubid cannot parse" spec
   (`spec/sae/relaton/sae/data_fetcher_spec.rb`), which, with
-  `bibliography_spec.rb` and `docs/sae.md`, relies on it failing to parse.
-  `spec/pubid/sae/crossref_coverage_spec.rb` pins the rejection.
-- **175 one-offs**, none more than 32 of a kind: `SUP1` supplements
-  (`AS4468SUP1A`, `ARP4737SUP1`), language tails (`AS9101F_PTBR`,
-  `IA9137_DEDE`), `J2534-2/10_5_00`, `_4Q2012`, type-less `SAE6857`,
+  `bibliography_spec.rb` and `docs/sae.md`, relies on it failing to parse —
+  still rejects, pinned by `spec/pubid/sae/crossref_coverage_spec.rb`.
+- **175 one-offs**, none more than 32 of a kind: language tails
+  (`IA9137_DEDE`), `J2534-2/10_5_00`, `_4Q2012`, type-less `SAE6857`,
   `_MMYYYY` dates (`CS1939_042012`, `J2012DA_012013` — the builder's
   month check refuses the J ones, which would otherwise read as year 120,
   month 13), `ISO/SAE21434`, `IEEE/EIA12207`, and ~30 families of 1–8
-  documents whose printed form is unknown (`HEB`, `EQB`, `TAHB`, `AMSLP`,
-  `AMSHHG`, …). Add a family by adding it to `Components::Type::TYPES` and
-  re-baking the grammar (below).
+  documents whose printed form is unknown (`HEB`, `EQB`, `TAHB`, …). The
+  `SUP1` supplements, the `AMSLP`/`AMSHHG` families and the other
+  supplemental shapes moved out of this bucket in pubid-grammar#187 — see
+  the model section below. Add a family by adding it to
+  `Components::Type::TYPES` and re-baking the grammar (below).
 
 ## Model
 
@@ -61,9 +66,42 @@ means, because the meaning depends on the family:
 - **`part` and `amendment` are `subset_strict`**: `SAE J2337` does not match
   `SAE J2337/2`, and `SAE AS5259/7A` does not match `SAE AS5259/7A_A1`.
 
+Since pubid-grammar#187 (the index-gap wave, relaton-data-sae#5) the
+grammar also reads the supplemental, appendix and programme-code
+designations. They have no dedicated model slot, so the builder folds them
+into the designation the printed code carries — every variant document
+keeps its own bucket and the render is a fixed point:
+
+- **A supplement keyed on its parent** (`AS1339SUP1A`): `SUP<n>` folds into
+  `number` (own bucket, the way the `J1939DA` tail does), the supplement's
+  letter is the `revision`, so `SAE AS1946SUP1 ===` every revision of the
+  supplement and the parent `SAE AS1946` matches none of them.
+- **An appendix of the parent** (`AS9000-APPNDX1A`): folds into `number`
+  like a supplement.
+- **An AMS material part** (`AMS03_28PT1A`): `_<material>PT<part>` folds
+  into `number` (`03_28PT1`), the letter is the `revision`. Bucketed per
+  material part.
+- **A section of a slash part** (`ARP4102/5SECT1`): the section folds into
+  `part` (`5SECT1`) — the grammar's part rule reads `SECT` back, so the
+  render round-trips.
+- **A certified-power programme code** (`CPGM1_07LH6_LC9`): the underscored
+  code folds into `number`, one bucket per certified product.
+- **A non-date underscore mark** (`_ASCII`, `_PTBR`, `_CKLST`, `_DA`,
+  `_APXA`, `_PL_009`): printed AFTER the revision letter, where the
+  designation's own print order (number /part revision `_A` amendment)
+  cannot reach, so the whole printed designation folds into `number`
+  (`6500A_CKLST`) and no revision/part/amendment slot is set.
+- **A lettered legacy family** (`AE4L-78`, `AMSHHG101A`, `ANSIB92.2M`,
+  `ARIC758-2`, `B-92.1/96`): outside `TYPES` (their number shape differs —
+  `legacy_number` carries a decimal), it keeps its captured spelling;
+  `Type::LEGACY_TYPES` holds the separator (`B`/`AE4L` print their series
+  hyphen, the rest glue), and `type_table_spec.rb` pins the grammar's
+  `legacy_type` alternatives against it.
+
 Rendering follows SAE: no space after the type (`SAE J3016`, the old
 `SAE J 3016` still parses), a hyphen after a family that kept a military or
-industry series hyphen (`Type::TYPES` holds the separator), `_YYYYMM` when
+industry series hyphen (`Type::TYPES` holds the separator, `LEGACY_TYPES`
+the legacy ones), `_YYYYMM` when
 the month is known and `:YYYY` otherwise. The amendment tail `_A1` has no
 known printed form and keeps the DOI's.
 
