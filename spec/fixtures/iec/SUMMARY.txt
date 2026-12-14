@@ -1,31 +1,32 @@
 Flavor: IEC
-Classified: 2026-12-14 03:40:23
+Classified: 2026-12-14 10:40:36
 ======================================================================
 
 OVERALL STATISTICS
 ----------------------------------------------------------------------
-Total: 14564
-Pass: 14427 (99.06%)
-Fail: 137 (0.94%)
+Total: 15009
+Pass: 14867 (99.05%)
+Fail: 142 (0.95%)
 
 BY CLASS
 ----------------------------------------------------------------------
 amendment                                Pass: 935/935 (100.0%)
+consolidated_identifier                  Pass: 0/1 (0.0%)
 corrigendum                              Pass: 237/238 (99.58%)
 fragment_identifier                      Pass: 1500/1500 (100.0%)
 guide                                    Pass: 58/58 (100.0%)
-international_standard                   Pass: 2807/2942 (95.41%)
+international_standard                   Pass: 2807/2946 (95.28%)
 interpretation_sheet                     Pass: 142/142 (100.0%)
 pas                                      Pass: 0/1 (0.0%)
 publicly_available_specification         Pass: 12/12 (100.0%)
 sheet_identifier                         Pass: 6/6 (100.0%)
-societal_technology_trend_report         Pass: 8/8 (100.0%)
+societal_technology_trend_report         Pass: 11/11 (100.0%)
 systems_reference_document               Pass: 21/21 (100.0%)
 technical_report                         Pass: 1346/1346 (100.0%)
 technical_specification                  Pass: 803/803 (100.0%)
 technology_and_market_outlook_paper      Pass: 4/4 (100.0%)
-technology_report                        Pass: 8/8 (100.0%)
+technology_report                        Pass: 9/9 (100.0%)
 test_report_form                         Pass: 2180/2180 (100.0%)
 vap_identifier                           Pass: 1990/1990 (100.0%)
 white_paper                              Pass: 20/20 (100.0%)
-working_document                         Pass: 2350/2350 (100.0%)
+working_document                         Pass: 2786/2786 (100.0%)
