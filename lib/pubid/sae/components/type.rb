@@ -43,6 +43,20 @@ module Pubid
         # Hyphen-free spelling => printed form.
         CANONICAL = TYPES.keys.to_h { |abbr| [abbr.delete("-"), abbr] }.freeze
 
+        # The lettered legacy families the grammar's legacy_type rule reads
+        # (AE4L, AMSHHG and AMSLP print the number glued or after a hyphen;
+        # ARIC, ANSIB and B — the ANSI B92 splines SAE took over — keep the
+        # ANSI spelling). They are outside TYPES because their number shape
+        # differs (legacy_number carries a decimal), so the doc_type drift
+        # check does not govern them; spec/pubid/sae/type_table_spec.rb
+        # pins the legacy_type alternatives against this table instead. The
+        # separator is the one the family prints ("SAE B-92.1",
+        # "SAE AE4L-78" against the glued AMSHHG101).
+        LEGACY_TYPES = {
+          "AE4L" => "-", "B" => "-", "ARIC" => "", "ANSIB" => "",
+          "AMSHHG" => "", "AMSLP" => ""
+        }.freeze
+
         # The families whose revision is a dash number (+USCAR2-6+ is
         # USCAR-2 Revision 6), not a letter.
         DASH_REVISION = %w[USCAR].freeze
@@ -61,7 +75,7 @@ module Pubid
 
         # The separator printed between this family and its number.
         def separator
-          TYPES.fetch(abbr.to_s, "")
+          TYPES.fetch(abbr.to_s) { LEGACY_TYPES.fetch(abbr.to_s, "") }
         end
 
         def to_s
