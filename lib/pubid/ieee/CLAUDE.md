@@ -141,3 +141,15 @@ The lesson BSI paid for: a wrapper's hand-written `#number` delegation makes the
 - **`IecIeeeCopublished#exclude` clears `separators` with `:parts`**, so
   `IEC/IEEE 60076-57-129:2017` all-parts is `IEC/IEEE 60076 (all parts)`, not
   `IEC/IEEE 60076-- (all parts)`.
+- **`CsaDualPublished#exclude` carries the CSA half (relaton-api-js#188).**
+  `csa_identifier` is a plain accessor, so the base `#exclude` rebuild dropped
+  it: `IEEE Std 844.1-2017/CSA C22.2 No. 293.1-17` had the undated key
+  `IEEE Std 844.1/CSA ` and the all-parts key `IEEE Std 844/CSA  (all parts)`.
+  The override sets `csa_identifier.exclude(*args)` on the result, so the keys
+  are `IEEE Std 844.1/CSA C22.2 NO. 293.1` and
+  `IEEE Std 844/CSA C22.2 NO. 293.1 (all parts)`. The all-parts key keeps the
+  CSA number of the part (a user ruling), so each part has its own all-parts
+  lane. `NO.` is the CSA canonical spelling and stays in the dated key.
+  `to_hash` still drops the CSA half (the URN note above); this fix does not
+  change `to_hash`. The undated key does not parse back: the grammar needs a
+  year on the IEEE half (hand-off `pubid__pubid-grammar__lane-key-reparse-gaps`).

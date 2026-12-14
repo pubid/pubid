@@ -117,3 +117,7 @@ re-crawl.
   prints `30300822 DC`. That string does not parse; it is a key only.
 - `AdoptedEuropeanNorm` and `AdoptedInternationalStandard` declare
   `reaffirmation_year` as a reaffirmation attribute. `Pubid::Identifier.reaffirmation_attributes` (default `[]`) names the attributes that hold a reaffirmation year. `exclude(:year)` clears them with the year; `exclude(:date)` keeps them.
+- `render_addendum_document` printed two spaces before the addendum number
+  (`Addendum No.  1:1976`), in all three lane keys (relaton-api-js#188). It now
+  prints one. The 22 addenda of `pass/addendum_document.txt` are byte-exact
+  rows after the classification run.
