@@ -260,7 +260,10 @@ module Pubid
                   Identifiers::Amendment
                 when "Add"
                   Identifiers::Addendum
-                when "Cor"
+                when "Cor", "Corrigendum"
+                  # "Corrigendum" is the spelled-out token ITU's own pages
+                  # print (relaton-data-itu#7); the grammars/itu.parg widening
+                  # binds it under the same supplement_type wire key.
                   Identifiers::Corrigendum
                 when "Err"
                   Identifiers::Errata
