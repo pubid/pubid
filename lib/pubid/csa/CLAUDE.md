@@ -61,5 +61,30 @@ ISO/IEC 8824-1:22` is
 `exclude(:year)` clears `reaffirmation` and resets
 `original_reaffirmation_4digit`, so `CSA C22.2 NO. 1-04 (R2009)` has the undated
 key `CSA C22.2 NO. 1`. `Pubid::Identifier.reaffirmation_attributes` (default `[]`) names the attributes that hold a reaffirmation year. `exclude(:year)` clears them with the year; `exclude(:date)` keeps them. CSA does this in its own `#exclude`, because the
-4-digit flag must go back to `false`, not to nil. Not fixed: a consolidated id
-keeps a stray colon (`CAN/CSA-C22.2-60601-1: + A2`).
+4-digit flag must go back to `false`, not to nil.
+
+## Lane keys: the consolidated bundle (relaton-api-js#188)
+
+`CAN/CSA-C22.2 NO. 60601-1:14 + A2:22 (R2022) (CONSOLIDATED)` had the undated
+key `CAN/CSA-C22.2-60601-1: + A2`. Two causes, two fixes in `Bundled`:
+
+- `to_s` printed `":<year>"` for a `Cec` base with no year. It now prints the
+  colon only with a year.
+- The base `#exclude` recursion cleared the year of every `bundled_with`
+  amendment. An amendment owns its year (the `supplement_date_attributes` rule
+  of the root `CLAUDE.md`), so `Bundled#exclude` keeps it under a bare `:year`
+  or `:date` and clears it on `:supplement_year`. Other keys (`:parts`) still
+  reach the amendments.
+
+`:supplement_year` alone clears the amendment years and keeps the base year.
+A structural key (`:amendment`) returns the base, as before.
+
+**Matching moves with it.** Two bundles that differ only in an amendment year
+(`… + A1:15 + A2:21` and `… + A1:16 + A2:21`) no longer match under
+`matches?(ignore: [:year])`, and `dated_version_of?` is false. Before, the
+recursion cleared both amendment years. `edition_of?`, `sibling_of?` and
+`related_to?` still hold. This is the BSI/CEN supplement behaviour.
+
+The undated key is now `CAN/CSA-C22.2-60601-1 + A2:22`. It does not parse back:
+the grammar reads `:22` as the base year (`CAN/CSA-C22.2-60601-1:22 + A2`).
+That is a grammar gap (hand-off `pubid__pubid-grammar__lane-key-reparse-gaps`).

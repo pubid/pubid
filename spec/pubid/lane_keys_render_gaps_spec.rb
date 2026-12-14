@@ -111,6 +111,72 @@ RSpec.describe "lane keys" do
     end
   end
 
+  describe "the open render gaps of relaton-api-js#188" do
+    {
+      [Pubid::Bsi, "BS 1902-2.3:Addendum No. 1:1976"] => [
+        "BS 1902-2.3:Addendum No. 1:1976",
+        "BS 1902-2.3:Addendum No. 1:1976",
+        "BS 1902:Addendum No. 1:1976 (all parts)",
+      ],
+      [Pubid::Ieee, "IEEE Std 844.1-2017/CSA C22.2 No. 293.1-17"] => [
+        "IEEE Std 844.1-2017/CSA C22.2 NO. 293.1-17",
+        "IEEE Std 844.1/CSA C22.2 NO. 293.1",
+        "IEEE Std 844/CSA C22.2 NO. 293.1 (all parts)",
+      ],
+      [Pubid::Csa,
+       "CAN/CSA-C22.2 NO. 60601-1:14 + A2:22 (R2022) (CONSOLIDATED)"] => [
+         "CAN/CSA-C22.2-60601-1:14 + A2:22 (R2022)",
+         "CAN/CSA-C22.2-60601-1 + A2:22",
+         "CAN/CSA-C22.2-60601-1 + A2:22 (all parts)",
+       ],
+    }.each do |(flavor, input), (dated, undated_key, all_parts_key)|
+      it "#{flavor.name}: #{input}" do
+        id = flavor.parse(input)
+        expect(id.to_s).to eq(dated)
+        expect(undated(id)).to eq(undated_key)
+        expect(all_parts(id)).to eq(all_parts_key)
+      end
+    end
+
+    it "renders no BSI addendum with a double space" do
+      path = File.expand_path(
+        "../fixtures/bsi/identifiers/full/addendum.txt", __dir__
+      )
+      inputs = File.readlines(path, chomp: true).grep_v(/\A#|\A\z/)
+      expect(inputs).not_to be_empty
+      renders = inputs.map { |input| Pubid::Bsi.parse(input).to_s }
+      expect(renders.grep(/  /)).to be_empty
+    end
+
+    it "keeps the CSA half of an IEEE/CSA id under exclude(:date)" do
+      id = Pubid::Ieee.parse("IEEE Std 844.1-2017/CSA C22.2 No. 293.1-17")
+      expect(id.exclude(:date).to_s)
+        .to eq("IEEE Std 844.1/CSA C22.2 NO. 293.1")
+    end
+
+    it "does not change the receiver of an IEEE/CSA exclude" do
+      id = Pubid::Ieee.parse("IEEE Std 844.1-2017/CSA C22.2 No. 293.1-17")
+      id.exclude(:year)
+      expect(id.to_s).to eq("IEEE Std 844.1-2017/CSA C22.2 NO. 293.1-17")
+    end
+
+    it "clears the bundled amendment year only on :supplement_year" do
+      id = Pubid::Csa.parse("CAN/CSA-C22.2 NO. 60601-1:14 + A2:22 (R2022)")
+      expect(id.exclude(:date).to_s)
+        .to eq("CAN/CSA-C22.2-60601-1 + A2:22 (R2022)")
+      expect(id.exclude(:year, :supplement_year).to_s)
+        .to eq("CAN/CSA-C22.2-60601-1 + A2")
+      expect(id.exclude(:supplement_year).to_s)
+        .to eq("CAN/CSA-C22.2-60601-1:14 + A2 (R2022)")
+    end
+
+    it "drops the CSA bundle to its base under a structural key" do
+      id = Pubid::Csa.parse("CAN/CSA-C22.2 NO. 60601-1:14 + A2:22 (R2022)")
+      expect(id.exclude(:amendment, :year).to_s)
+        .to eq("CAN/CSA-C22.2 NO. 60601-1")
+    end
+  end
+
   describe "the undated key drops the reaffirmation year" do
     {
       Pubid::Asme => ["ASME B1.1-2003 (R2008)", "ASME B1.1"],

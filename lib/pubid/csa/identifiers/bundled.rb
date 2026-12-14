@@ -30,6 +30,19 @@ module Pubid
           base || self
         end
 
+        def exclude(*args)
+          result = super
+          return result unless result.is_a?(Bundled)
+
+          member_args = bundled_exclusions(args)
+          return result if member_args == args
+
+          result.bundled_with = bundled_with&.map do |bundled|
+            member_args.empty? ? bundled : bundled.exclude(*member_args)
+          end
+          result
+        end
+
         def to_s(**opts)
           # For Cec identifiers, use normalized form (number instead of cec_part + NO.)
           # This is used for "normalized form" rendering in bundled identifiers
@@ -47,8 +60,8 @@ module Pubid
                              end
                            end
             base_str = (needs_space ? "#{prefix} " : prefix) +
-              base.number.to_s + # Normalized code (e.g. "C22.2-1")
-              ":#{year_display}"
+              base.number.to_s # Normalized code (e.g. "C22.2-1")
+            base_str += ":#{year_display}" if year_display
             parts = [base_str]
           else
             # Standard rendering for other identifier types
@@ -134,6 +147,16 @@ module Pubid
           end
 
           annotate_plain_render(result, **opts)
+        end
+
+        private
+
+        def bundled_exclusions(args)
+          if args.include?(:supplement_year)
+            (args - [:supplement_year]) | [:year]
+          else
+            args - %i[year date]
+          end
         end
       end
     end
