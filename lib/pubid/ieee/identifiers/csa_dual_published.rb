@@ -32,6 +32,12 @@ module Pubid
           ieee_identifier&.code_obj
         end
 
+        def exclude(*args)
+          result = super
+          result.csa_identifier = csa_identifier&.exclude(*args)
+          result
+        end
+
         # Delegate common attributes to ieee_identifier
         def publisher
           ieee_identifier.publisher
