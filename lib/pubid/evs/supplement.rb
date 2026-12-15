@@ -3,12 +3,13 @@
 module Pubid
   module Evs
     # One item of the EVS-level supplement list: the national annex, the AMD
-    # amendment, the COR corrigendum, and the CEN-style A/AC faces a direct
-    # ISO/IEC adoption carries itself.
+    # amendment, the COR corrigendum, the IS face, and the CEN-style A/AC
+    # faces a direct ISO/IEC adoption carries itself.
     #
     #   "+A1:2024"    {separator: "+", kind: "A", number: "1", year: "2024"}
     #   " AMD1:2014"  {separator: " ", kind: "AMD", number: "1", year: "2014"}
     #   "+NA:2010"    {separator: "+", kind: "NA", year: "2010"}
+    #   "/IS1:2009"   {separator: "/", kind: "IS", number: "1", year: "2009"}
     #
     # The separator is semantic ("+X" a full standard plus the supplement,
     # "/X" the supplement only, " X" the space spelling) and prints as
@@ -30,6 +31,10 @@ module Pubid
       # The corrigendum words: "AC" (the CEN-style face) and "COR".
       CORRIGENDUM_KINDS = %w[AC COR].freeze
       NATIONAL_ANNEX_KIND = "NA".freeze
+      # The IS face ("/IS1:2009"): the shop presents it as a corrigendum to
+      # the base standard, but the printed word is its own, so the kind is
+      # the word and renders as captured.
+      IS_KIND = "IS".freeze
 
       attribute :separator, :string
       attribute :kind, :string

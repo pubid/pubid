@@ -36,6 +36,12 @@ module Pubid
       SUPP2_KEYS = %i[supp2_type_with_stage supp2_number_with_part
                       supp2_stage_iteration supp2_date supp2_undated_marker
                       supp2_edition].freeze
+      # The third layer binds only the fragment's token, designation and
+      # edition (grammars/iec.parg binds supp3_type_with_stage,
+      # supp3_number_with_part and supp3_edition; the depth stays closed
+      # for every other supplement type, so no date/iteration slot exists).
+      SUPP3_KEYS = %i[supp3_type_with_stage supp3_number_with_part
+                      supp3_edition].freeze
       FRAG_ABBRS = (Identifiers::FragmentIdentifier::TYPED_STAGES
         .flat_map(&:abbr) + ["FRAGC"]).freeze
       # third_part's /FRAGN notation wraps the OUTERMOST layer, so every
@@ -105,6 +111,17 @@ module Pubid
           base.number = parsed_hash[:legacy_base_number].to_s if parsed_hash[:legacy_base_number]
           base.part = parsed_hash[:legacy_base_part].to_s if parsed_hash[:legacy_base_part]
           return apply_fragment_notation(wrap_with_supplement(base, supp),
+                                         parsed_hash)
+        end
+
+        # Third supplement layer (/AMD2/COR1/FRAGF ED5): the letter-coded
+        # fragment of an amendment + corrigendum stack. Peels like supp2,
+        # one wrapper further out — build the two-layer form, then wrap the
+        # fragment around it.
+        if parsed_hash[:supp3_type_with_stage]
+          supp3 = supplement_fields(parsed_hash, SUPP3_KEYS)
+          inner = build(parsed_hash.reject { |key, _| SUPP3_KEYS.include?(key) })
+          return apply_fragment_notation(wrap_supplement_layer(inner, supp3),
                                          parsed_hash)
         end
 
@@ -399,11 +416,12 @@ module Pubid
         )
       end
 
-      # Peels one supplement layer's supp_* / supp2_* fields off the
-      # flat bound hash.
+      # Peels one supplement layer's supp_* / supp2_* / supp3_* fields off
+      # the flat bound hash.
       def supplement_fields(parsed_hash, keys)
         parsed_hash.slice(*keys).transform_keys { |key|
-          key.to_s.delete_prefix("supp").delete_prefix("2_").gsub(/\A_/, "").to_sym
+          key.to_s.delete_prefix("supp").delete_prefix("3_")
+             .delete_prefix("2_").gsub(/\A_/, "").to_sym
         }
       end
 

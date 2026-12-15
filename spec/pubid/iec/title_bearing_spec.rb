@@ -87,17 +87,18 @@ RSpec.describe "IEC title-bearing publications (pubid#830)" do
       Parsanol::PARG::Artifact.load(Pubid::Parg::Artifact.path_for(:iec)).envelope
     end
 
-    it "is the pubid-grammar bake of the #188 grammar at parsanol 1.5.1.0" do
+    it "is the pubid-grammar bake of the #187 grammar at parsanol 1.5.1.0" do
       expect(envelope["compiler_version"]).to eq("1.5.1.0")
-      # pubid-grammar ad64d52 (feat/iec-flywheel-gaps), whose iec.parg
-      # carries #184 (title-bearing) and #188 (the flywheel gap faces) —
-      # re-baked in this repository on the CI toolchain (ruby 3.4.8) and
-      # verified byte-identical to the grammar repo's artifacts/iec.json. A
-      # rebake on another toolchain changes the checksum; re-vendor instead.
+      # pubid-grammar feat/index-gap-wave, the #187 bake that widens the
+      # grammar the #184 title-bearing rules ride on, carries the flywheel's
+      # committee publisher tokens (#188's faces) and the wave families — re-vendored with the
+      # index-gap wave and verified byte-identical to the grammar repo's
+      # artifacts/iec.json. A rebake on another toolchain changes the
+      # checksum; re-vendor instead.
       expect(envelope["source_hash"])
-        .to eq("aee94b6a4a1a8fb0711d35cdd5942360dee2c2208553ee0fc9c9d3d3785e7a37")
+        .to eq("a73e0ab7762a02d6cc67d9e681a421fbc0dd52a95ff45b0e42077ea48bd659a5")
       expect(envelope["checksum"])
-        .to eq("sha256:b1df44ad669c8d9f3efb79aad0b9a4b01257ec571d53716238386d8e713aaa4e")
+        .to eq("sha256:ed12e6b4dae2ad504cf99d0de26976dc8b6148e90f8e00ae1b061a010d0650bd")
     end
 
     it "vendors the typed-stage table row grammar #184 added" do

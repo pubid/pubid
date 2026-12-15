@@ -64,6 +64,20 @@ module Pubid
           return build_section(data[:section_identifier])
         end
 
+        # The word-form faces of the withdrawn catalogue (pubid-grammar#187)
+        # bind whole-tree wrappers whose raw subtrees carry Parslet slices —
+        # reaching the generic assign loop with them would push a slice into
+        # the publisher attribute, so both dispatch before it.
+        # Check for Group identifier
+        if data[:group_identifier]
+          return build_group_identifier(data[:group_identifier])
+        end
+
+        # Check for word-form Part identifier
+        if data[:part_identifier]
+          return build_part_identifier(data[:part_identifier])
+        end
+
         # Check for Detailed Specification identifier
         if data[:detailed_specification]
           return build_detailed_specification(data[:detailed_specification])
@@ -326,6 +340,58 @@ module Pubid
         Identifiers::Section.new(attrs)
       end
 
+      # "BS 4727-1:Group 09:1991" — the word-form group level the withdrawn
+      # catalogue prints between the part and the year (46 records, all
+      # BS 4727). The word is a printed face; the group id is the third-level
+      # division itself, and the model's home for that level is `subpart` —
+      # the same slot the dotted third level of "BS 3951-2-2.3:1983" reads
+      # into — so the canonical render is the dash face "BS 4727-1-09:1991".
+      def build_group_identifier(data)
+        group_suffix = data[:group_suffix].is_a?(Hash) ? data[:group_suffix] : {}
+        attrs = {
+          number: data[:number].to_s,
+          subpart: group_suffix[:group_id].to_s,
+          publisher: Components::Publisher.new(body: data[:publisher].to_s),
+        }
+        part_val = first_part_of(data[:parts])
+        attrs[:part] = part_val if part_val
+        attrs[:date] = Components::Date.new(year: data[:year].to_i) if data[:year]
+
+        Identifiers::BritishStandard.new(attrs)
+      end
+
+      def build_part_identifier(data)
+        part_suffix = data[:part_suffix].is_a?(Hash) ? data[:part_suffix] : {}
+        section_suffix = data[:section_suffix]
+        attrs = {
+          number: data[:number].to_s,
+          publisher: Components::Publisher.new(body: data[:publisher].to_s),
+        }
+
+        # The word form is always printed with its colon (the grammar reads
+        # ":Part 1"); the id keeps the leading zeros and letter ordinals the
+        # catalogue prints ("Part 02.01", "Part A8").
+        attrs[:part] = part_suffix[:part_id].to_s
+
+        # "BS 142:Part 1:Section 1.4:1983" — the word-form part under the
+        # section word is a Section like the section_identifier branch is,
+        # carrying its part on the slot Section inherits.
+        if section_suffix.is_a?(Hash) && section_suffix[:section_id]
+          attrs[:section_id] = section_suffix[:section_id].to_s
+          attrs[:section_format] = section_suffix[:colon_sep] ? "colon" : "space"
+          attrs[:date] = Components::Date.new(year: data[:year].to_i) if data[:year]
+          return Identifiers::Section.new(attrs)
+        end
+
+        # ":Part 1" is the word spelling BSI printed in place of the "-1"
+        # part suffix (the catalogue carries both faces), so the plain face
+        # maps onto `part` and renders canonically as the dash form
+        # "BS 5415-1:1976" — the two spellings are one document.
+        attrs[:date] = Components::Date.new(year: data[:year].to_i) if data[:year]
+
+        Identifiers::BritishStandard.new(attrs)
+      end
+
       def build_detailed_specification(data)
         # Extract values from the parsed data
         # Format: "BS {number} N{code}:year" or "BS {number} C{range}:year"
@@ -530,11 +596,21 @@ module Pubid
           year_elem = list_array.find { |e| e[:year] }
           year_val = year_elem[:year].to_i if year_elem
 
-          Identifiers::BundledIdentifier.new(
+          bundled = Identifiers::BundledIdentifier.new(
             identifiers: items,
             separators: separators,
             common_year: year_val ? Components::Date.new(year: year_val) : nil,
           )
+
+          # The supplement rides the year on the list form too
+          # ("BS SP 139 and SP 140:1969+A2:2012", pubid-grammar#187), so the
+          # bundle wraps in a consolidated identifier like a plain one would.
+          supplements_data = extract_supplements(data)
+          if supplements_data.any?
+            wrap_with_consolidated(bundled, supplements_data)
+          else
+            bundled
+          end
         end
       end
 
@@ -656,6 +732,13 @@ module Pubid
         end
 
         id
+      end
+
+      # The one part of a `parts` array the word-form handlers read:
+      # [{part: "1"}] -> "1".
+      def first_part_of(parts_data)
+        first = Array(parts_data).first
+        first[:part].to_s if first.is_a?(Hash) && first[:part]
       end
 
       def wrap_with_expert_commentary(base_id)
@@ -1077,8 +1160,17 @@ module Pubid
           Components::Code.new(value: value.to_s)
 
         when :iteration
-          # For bracket notation like 1000[9]
-          value.to_s
+          # For bracket notation like 1000[9]. The baked grammar binds the
+          # bracket's inner capture nested — iteration: {iteration: "633/635"}
+          # — the same shape the aerospace handler unwraps itself; reading the
+          # wrapper with #to_s put "{iteration: …}" into the identifier.
+          # A scalar value is what the supplement/addendum handlers pass on
+          # after unwrapping their iteration arrays.
+          if value.is_a?(Hash) && value[:iteration]
+            value[:iteration].to_s
+          else
+            value.to_s
+          end
 
         when :index_identifier
           # Don't cast, handled by build_index

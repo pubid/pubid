@@ -2,7 +2,6 @@
 # Rules: entries need reason + ref; a pending case that passes raises
 # the pending-satisfied alarm and MUST be unmarked (TODO.correct-test-suite/04).
 ---
-"bsi.addendum_document.*":
-  reason: the corpus freezes the old double-space render (Addendum No.  1); pubid now renders one space
-  since: "2026-12-14"
-  ref: pubid__pubid-testsuite__bsi-addendum-single-space
+# bsi.addendum_document.* was unmarked: the fixtures moved to the
+# single-space render ("Addendum No. 1") and the reference renders it,
+# so the old double-space freeze no longer holds (index-gap wave round).
