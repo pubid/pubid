@@ -121,6 +121,7 @@ Each spelling below parses; the corpus row count is given.
 | 5 | **Underscore dialects** — `_` as the separator (`…_FDIS`, `…_D3`), pre-normalized to `/` before parsing | `IEC/IEEE P63113 CDV, May 2020` | (aliases) |
 | 6 | **Compound (both systems)** — `IEEE [P]NUMBER/D<ordinal>=<STAGE>[.iter]` | `IEEE P24748-5/D5=DIS.3` | (defined, none yet) |
 | 7 | **Ordinal-less stage draft** — `JOINT PNUMBER/D=<STAGE>[:year]` | `IEC/IEEE P63113/D=CDV:2020` | (defined, none yet) |
+| 8 | **External stage on an IEEE draft** — `JOINT PNUMBER/D<ordinal>,D=<STAGE>[-year]`; ISO face `JOINT <STAGE> PNUMBER/D<ordinal>[:year]` | `IEC/IEEE P61111/D4,D=CDV-2026`, `IEC/IEEE CDV P61111/D4:2026` | 2 |
 
 Rules:
 
@@ -139,6 +140,13 @@ Rules:
   ordinal `5` PLUS `iso_stage: DIS` with stage iteration `3`. The glued
   spellings `D5=DDIS3` and `D5=DDIS-3` are accepted aliases of
   `D5=DDIS.3`.
+- **External stage (pubid#846):** both faces carry both systems' stages.
+  The ISO face prints the stage word before the P number and the colon
+  year after the draft (`IEC/IEEE CDV P61111/D4:2026`); the IEEE face
+  appends the stage designator after the draft ordinal
+  (`IEC/IEEE P61111/D4,D=CDV-2026`, `…/D4,D=CDV, July 2016` for a text
+  month). Both spellings parse to the same identity (`iso_stage` +
+  `ieee_draft` + `year`).
 - **The monthcode guard:** `JOINT NUMBER/STAGE-(19|20)dd` is a dash-date
   and repositions onto the number; `STAGE-<other 4 digits>` is a
   monthcode and stays on the draft (`/DCD2-1410`).
@@ -177,6 +185,7 @@ Rules:
 | Joint with draft date | `ISO/IEC/IEEE 42010/D8, June 2010` | `ISO/IEC/IEEE 42010/D8, June 2010` (date stays in the draft) |
 | Dash-year-month + draft | `ISO/IEC/IEEE 16326-2017-12/D5` | `ISO/IEC/IEEE 16326-2017-12/D5` (date glued to the code) |
 | IEC/IEEE comma-date drop | `IEC/IEEE P61886-1/D2, May 2020` | `IEC/IEEE 61886-1/D2` (exactly-IEC/IEEE drops comma dates; wider sets print them) |
+| Joint draft, both stages (#846) | `IEC/IEEE CDV P61111/D4:2026` | ISO face `IEC/IEEE CDV P61111/D4:2026`; IEEE face (`to_s(format: :ieee)`) `IEC/IEEE P61111/D4,D=CDV-2026` (`…/D4,D=CDV, July 2016` with a text month). Each face parses back to the same identity |
 
 ## 5. URN rules (pinned) and one defined defect
 
