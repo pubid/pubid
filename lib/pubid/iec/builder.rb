@@ -151,11 +151,19 @@ module Pubid
         if parsed_hash[:sheet_number]
           sheet_number = parsed_hash.delete(:sheet_number)
           sheet_year = parsed_hash.delete(:sheet_year)
+          # The sheet face's own edition ("IEC TS 60695-2-4/2:1994 ED1";
+          # pubid-grammar#188): the edition rides the sheet wrapper, not
+          # the base document — the grammar captures it after the sheet
+          # notation (sheet_identifier's third_part_edition), and the
+          # base's own edition slot is a different document's. No other
+          # sheet shape captures a top-level edition: the sheet+supplement
+          # rule carries its edition as supp_edition, so this peel moves
+          # nothing else.
+          sheet_edition = parsed_hash.delete(:edition)
           rest = parsed_hash.reject { |key, _| FRAG_NOTATION_KEYS.include?(key) }
-          return apply_fragment_notation(
-            wrap_with_sheet(build(rest), sheet_number, sheet_year),
-            parsed_hash,
-          )
+          sheet = wrap_with_sheet(build(rest), sheet_number, sheet_year)
+          sheet.edition = cast(:edition, sheet_edition) if sheet_edition
+          return apply_fragment_notation(sheet, parsed_hash)
         end
 
         # Standalone supplement (IEC/AMD 1:2017 — no base designation):

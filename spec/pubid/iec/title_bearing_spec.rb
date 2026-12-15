@@ -87,11 +87,11 @@ RSpec.describe "IEC title-bearing publications (pubid#830)" do
       Parsanol::PARG::Artifact.load(Pubid::Parg::Artifact.path_for(:iec)).envelope
     end
 
-    it "is the pubid-grammar bake of the #184 grammar at parsanol 1.5.1.0" do
+    it "is the pubid-grammar bake of the #187 grammar at parsanol 1.5.1.0" do
       expect(envelope["compiler_version"]).to eq("1.5.1.0")
       # pubid-grammar feat/index-gap-wave, the #187 bake that widens the
-      # grammar the #184 title-bearing rules ride on and carries the
-      # flywheel's committee publisher tokens — re-vendored with the
+      # grammar the #184 title-bearing rules ride on, carries the flywheel's
+      # committee publisher tokens (#188's faces) and the wave families — re-vendored with the
       # index-gap wave and verified byte-identical to the grammar repo's
       # artifacts/iec.json. A rebake on another toolchain changes the
       # checksum; re-vendor instead.

@@ -194,6 +194,11 @@ module Pubid
         parts << id.base.to_s(**opts)
         parts << "/#{id.sheet_number}"
         parts << ":#{id.year}" if id.year
+        # The sheet face's own edition ("IEC TS 60695-2-4/2:1994 ED1";
+        # pubid-grammar#188) prints after the sheet year, where the sheet's
+        # citation writes it — the base's edition slot (rendered inside
+        # base.to_s above) is a different document's.
+        parts << " #{id.edition.render(context:)}" if id.edition&.number
         parts.join
       end
 
