@@ -35,6 +35,10 @@ module Pubid
       # The document graph (issue #806): the consolidated edge toward the
       # first member.
       atom "relations", "edges", kind: :edges
+      # The edition token ("HD IEC 60364-8-81 ED1"): renders and serializes
+      # since the wave-2 edition fix, so the URN places it too. Appended
+      # last so no existing URN moves.
+      atom "edition", "ed"
 
       # The printed part separator ("HD 21.11" against "HD 60364-4-42"): a
       # spelling facet, so it rides the trailing facet group.
