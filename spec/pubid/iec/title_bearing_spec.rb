@@ -90,14 +90,15 @@ RSpec.describe "IEC title-bearing publications (pubid#830)" do
     it "is the pubid-grammar bake of the #184 grammar at parsanol 1.5.1.0" do
       expect(envelope["compiler_version"]).to eq("1.5.1.0")
       # pubid-grammar feat/index-gap-wave, the #187 bake that widens the
-      # grammar the #184 title-bearing rules ride on — re-vendored with the
+      # grammar the #184 title-bearing rules ride on and carries the
+      # flywheel's committee publisher tokens — re-vendored with the
       # index-gap wave and verified byte-identical to the grammar repo's
       # artifacts/iec.json. A rebake on another toolchain changes the
       # checksum; re-vendor instead.
       expect(envelope["source_hash"])
-        .to eq("e37c099ff2e485be8b15458d3aeecffe86a313818907768a2d6667e08e7871d3")
+        .to eq("a73e0ab7762a02d6cc67d9e681a421fbc0dd52a95ff45b0e42077ea48bd659a5")
       expect(envelope["checksum"])
-        .to eq("sha256:a666f364df8229fb638e2523748afb833c958cfa429b349c0b390e3463a5f90e")
+        .to eq("sha256:ed12e6b4dae2ad504cf99d0de26976dc8b6148e90f8e00ae1b061a010d0650bd")
     end
 
     it "vendors the typed-stage table row grammar #184 added" do
