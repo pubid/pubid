@@ -46,13 +46,23 @@ module Pubid
             build_isp(data[:isp], **shared(data))
           else
             plain = data[:plain]
-            Identifiers::EstonianStandard.new(
-              number: extract(plain[:number]),
-              part: extract(plain[:part]),
-              year: extract(plain[:year]),
-              evs_type: extract(plain[:evs_type]),
-              **shared(data),
-            )
+            if extract(plain[:evs_word])
+              # "EVS 18001 Rakendusjuhised" — the Estonian word-designated
+              # companion publication (Guidelines for Implementation).
+              Identifiers::Guidelines.new(
+                number: extract(plain[:number]),
+                evs_word: extract(plain[:evs_word]),
+                **shared(data),
+              )
+            else
+              Identifiers::EstonianStandard.new(
+                number: extract(plain[:number]),
+                part: extract(plain[:part]),
+                year: extract(plain[:year]),
+                evs_type: extract(plain[:evs_type]),
+                **shared(data),
+              )
+            end
           end
 
         attach_supplements(identifier, data)

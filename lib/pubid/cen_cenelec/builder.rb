@@ -74,9 +74,26 @@ module Pubid
 
         # Determine identifier class using the module's lookup helpers
         base_data = data.except(:supplements)
-        identifier = locate_identifier_klass(base_data).new
+        klass = range_or_sheet_klass(base_data) || locate_identifier_klass(base_data)
+        identifier = klass.new
         assign_attributes(identifier, base_data)
         identifier
+      end
+
+      # The wave-2 faces own their identifier classes (owner ruling: new
+      # identifiers get classes, not attribute-stuffing on the base): the
+      # sheet range ("EN 60684-3-100 kuni 105:2002"), the IEC sheet on an
+      # EN adoption ("EN 60695-2-1/0:2001") and the slash-run bundle
+      # ("EN 116205/116206/116204:2005"). A range or sheet designation
+      # selects its class wherever the grammar read it.
+      def range_or_sheet_klass(data)
+        if data[:range_end]
+          Identifiers::SheetRange
+        elsif data[:sheet_number]
+          Identifiers::SheetIdentifier
+        elsif Array(data[:bundle_numbers]).any?
+          Identifiers::BundledIdentifier
+        end
       end
 
       def supplements?(data)
@@ -305,7 +322,10 @@ module Pubid
           }
 
         when :edition
-          value.to_s
+          # The single-identifier branch inherits the shared
+          # Components::Edition-typed edition ("EN 196-3:2005 ED2",
+          # "EN 300 092-5 ed.1.2.4:2005"); a bare string raised on to_hash.
+          Pubid::Components::Edition.new(number: value.to_s)
 
         when :adopted_string
           # Don't cast here, handled in build_adopted_identifier
@@ -314,6 +334,13 @@ module Pubid
         when :supplements
           # Handled separately by supplement_run
           nil
+
+        when :bundle_numbers
+          # The bound run arrives as [{bundle_number: "116206"}, …]; the
+          # class holds the numbers themselves.
+          Array(value).map do |v|
+            v.is_a?(Hash) ? v[:bundle_number].to_s : v.to_s
+          end
 
         else
           value
@@ -354,6 +381,21 @@ module Pubid
         # it used to be dropped here, so the identifier rendered as "EN ISO".
         if data[:type_with_stage]
           attrs.merge!(cast(:type_with_stage, data[:type_with_stage]))
+        end
+        # The ETSI version tail of an adoption ("EN ISO 10993-4 V2:2017"):
+        # the adopted string stops before the V witness (grammar, wave 2),
+        # so version and its date land on the adoption wrapper. The date
+        # binds only beside a version: without one the top-level `year`
+        # belongs to the supplement ("…:2016/AC:2016"), never the base.
+        if data[:version]
+          attrs[:version] = data[:version].to_s
+          if data[:year]
+            attrs[:date] = Components::Date.new(year: data[:year].to_s)
+          end
+        end
+        if data[:edition]
+          attrs[:edition] =
+            Pubid::Components::Edition.new(number: data[:edition].to_s)
         end
         if data[:publisher]
           attrs[:publisher] =

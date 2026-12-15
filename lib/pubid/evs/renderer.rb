@@ -43,6 +43,9 @@ module Pubid
           org << " ed.#{@id.edition.value}" if @id.edition
           org << ":#{@id.year}" if @id.year
           org
+        when Pubid::Evs::Identifiers::Guidelines
+          # "EVS 18001 Rakendusjuhised" — number + the printed word.
+          "#{@id.number} #{@id.evs_word}"
         else
           plain = +""
           plain << "#{@id.evs_type} " if @id.evs_type

@@ -23,14 +23,34 @@ grammar PubidCenCenelec version "0.3.0" edition 2 {
   stage_prefix = ("FprEN" / "prEN") as type_with_stage
   type = ("Guide" / "GUIDE" / "TR" / "TS") as type
   number = ((1*%x30-39) (*(" " (1*%x30-39)))) as number
-  version = (" " "V" (1*%x30-39) "." (1*%x30-39) "." (1*%x30-39)) as version
+  # The slash run of a bundled publication ("EN 116205/116206/116204:2005"):
+  # each bundled number binds its own collection element.
+  bundle_number = "/" ((1*%x30-39) as bundle_number)
+  bundle_numbers = (*bundle_number) as bundle_numbers
+  # The ETSI version witness of an EN adoption prints as a leading " V" plus the ordinal:
+  # the shop's own rows carry 1-part ("V1", "V2"), 2-part ("V1.4"), 3-part
+  # ("V1.2.2"), a leading dot ("V.4.1", "V.3.2.1") and a short trailing
+  # release ("V1.1.2:2"). An ordinal segment is at most three digits on
+  # purpose: a four-digit run after the ordinal is the YEAR printed with a
+  # dot ("V3.0.0.2004", "V1.9.1.2009"), which version_year below claims.
+  version = (" " "V" [" "] ["."] (1*3(%x30-39) !(%x30-39)) *("." (1*3(%x30-39) !(%x30-39))) [":" (1*2(%x30-39) !(%x30-39))]) as version
   # The part carries its printed separator, a spelling facet: the EN face
   # writes "EN 12464-1" and the CENELEC harmonization documents write both
   # "HD 60364-4-42" and the sheet series' dotted part ("HD 21.11 S1:2001"
   # is HD 21, Part 11). Both spellings are canonical printings, so neither
   # normalizes onto the other.
+  # "EN 60684-3-100 kuni 105:2002" — an EN covering a RANGE of sheets
+  # ("kuni" is Estonian "to"; the English spelling "to" is attested too).
+  part_range = {
+    (space ("kuni" / "to") as range_sep space ((1*%x30-39) as range_end))
+  }
+  # "EN 60695-2-1/0:2001" — the EN adoption of an IEC SHEET: the slash
+  # sheet ordinal after the part chain (the IEC flavor's sheet_number).
+  slash_sheet = "/" ((1*%x30-39) as sheet_number)
   part = {
-    ((("-" / ".") as part_separator) (1*(%x30-39 / "-")) as part)
+    # The part body is digits and dashes; a lettered section segment
+    # ("EN 20105-A02") rides the same column.
+    ((("-" / ".") as part_separator) (1*(%x30-39 / "-" / %x41-5A)) as part)
   }
   parts = (*part) as parts
   # The sheet column of a harmonization document ("HD 120 S1:2003",
@@ -47,11 +67,15 @@ grammar PubidCenCenelec version "0.3.0" edition 2 {
     ) as month
   }
   year = ":" (4*4%x30-39) as year
+  # The year behind a version ordinal prints with its own separators: the
+  # colon ("V1.4:2004"), the spaced colon ("V1.2.2 :2005"), a dot
+  # ("V3.0.0.2004") or a bare space ("V1.1.3 2005").
+  version_year = (([" "] ":") / "." / " ") ((4*4%x30-39) !(%x30-39)) as year
   year_with_month = ":" (4*4%x30-39) as year "-" month_digits
   date = year_with_month / year
   amendment = {
     (("+" as amd_sep_plus / "/" as amd_sep_slash) "A" (1*%x30-39) as amd_number
-     [(":" (4*4%x30-39) as amd_year)])
+     [(( ":" / "." ) (4*4%x30-39) as amd_year)])
   }
   corrigendum = {
     (("+" as amd_sep_plus / "/" as amd_sep_slash) "AC"
@@ -60,11 +84,17 @@ grammar PubidCenCenelec version "0.3.0" edition 2 {
   }
   supplement = (amendment / corrigendum) as supplement
   supplements = (*supplement) as supplements
-  edition = " " "ED" (1*%x30-39) as edition
+  # "ED1" is the CEN edition token; the ETSI-adoption spelling is lower
+  # case and dotted ("EN 300 092-5 ed.1.2.4:2005").
+  edition = " " ("ED" / "ed.") ((1*%x30-39) *("." (1*%x30-39))) as edition
+  # The adopted string stops before a version-tail witness (" V2:2017"):
+  # the V-ordinal and its date are the adoption's own version face, not
+  # part of the adopted publication's designation ("EN ISO 10993-4
+  # V2:2017" is EN adopting ISO 10993-4 at V2 in 2017).
   adopted_string = {
     (
       ("ISO" / "IEC" / "CISPR")
-      *((!(supplement) !(edition) (%x01-09 / %x0B-10FFFF)))
+      *((!(supplement) !(edition) !(space "V" 1*(%x30-39)) (%x01-09 / %x0B-10FFFF)))
     ) as adopted_string
   }
   fragment_identifier = {
@@ -84,8 +114,9 @@ grammar PubidCenCenelec version "0.3.0" edition 2 {
     / (
       (stage_prefix / publisher)
       [(space adopted_string)]
+      [version [(version_year / year)]]
       [(space type / slash type)]
-      [(space number parts [sheet] [version] [year])]
+      [(space number [bundle_numbers] parts [part_range] [slash_sheet] [sheet] [version] [edition] [(version_year / year)] / year)]
       supplements
       [edition]
     )
@@ -101,6 +132,12 @@ grammar PubidCenCenelec version "0.3.0" edition 2 {
     accept "CEN/CLC/ETSI/TR 101551:2026"
     accept "EN 302 326-2:2026"
     accept "EN 302 326-2 V2.2.1"
+    accept "EN 300220-1 V 1.2.1:2000"
+    accept "EN 60684-3-100 kuni 105:2002"
+    accept "EN 60684-3-340 to 342:2004"
+    accept "EN 60695-2-1/0:2001"
+    accept "EN 116205/116206/116204:2005"
+    accept "EN ISO 15877-2:2009/A1.2010"
     accept "EN 302 326 V2.2.1:2026"
     accept "EN 302:2026"
     accept "HD 120 S1:2003"
@@ -124,6 +161,10 @@ grammar PubidCenCenelec version "0.3.0" edition 2 {
     type -> type (string)
     number -> number (string)
     version -> version (string)
+    range_end -> range_end (string)
+    bundle_number -> bundle_numbers[].bundle_number (string)
+    range_sep -> range_sep (string)
+    sheet_number -> sheet_number (string)
     part -> parts[].part (string)
     part_separator -> parts[].part_separator (string)
     sheet -> sheet (string)
