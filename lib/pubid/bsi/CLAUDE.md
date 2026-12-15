@@ -114,7 +114,8 @@ re-crawl.
 ## Lane keys: the committee document and the reaffirmation year
 
 - `render_committee_document` printed `00/30300822 DC` without a date; it now
-  prints `30300822 DC`. That string does not parse; it is a key only.
+  prints `30300822 DC`. Since pubid-grammar#189 that string parses back
+  (`document_number` only, no `year`) and equals `id.exclude(:year)`.
 - `AdoptedEuropeanNorm` and `AdoptedInternationalStandard` declare
   `reaffirmation_year` as a reaffirmation attribute. `Pubid::Identifier.reaffirmation_attributes` (default `[]`) names the attributes that hold a reaffirmation year. `exclude(:year)` clears them with the year; `exclude(:date)` keeps them.
 - `render_addendum_document` printed two spaces before the addendum number

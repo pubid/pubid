@@ -85,6 +85,17 @@ A structural key (`:amendment`) returns the base, as before.
 recursion cleared both amendment years. `edition_of?`, `sibling_of?` and
 `related_to?` still hold. This is the BSI/CEN supplement behaviour.
 
-The undated key is now `CAN/CSA-C22.2-60601-1 + A2:22`. It does not parse back:
-the grammar reads `:22` as the base year (`CAN/CSA-C22.2-60601-1:22 + A2`).
-That is a grammar gap (hand-off `pubid__pubid-grammar__lane-key-reparse-gaps`).
+The undated key is now `CAN/CSA-C22.2-60601-1 + A2:22`, and it parses back
+(pubid-grammar#189 binds `:22` to `A2`). One more cause blocked `==`:
+`Bundled#to_s` prints a `Cec` base as its joined code (`C22.2-60601-1`), and
+the grammar reads that spelling as a plain `Standard`. So no printed bundle
+with a `NO.` base — dated or undated — parsed back to an equal identifier.
+The pubid-testsuite corpus decides the direction: its canonical hash of
+`csa.bundled.0149`–`0153` has a `Standard` base with `number: C22.2-60601-1-6`,
+and the `NO.` spelling is an alias. `Builder#standard_from_bundle_cec` therefore
+turns a `Cec` bundle base into that `Standard`. A standalone
+`CSA C22.2 NO. 1:10` is still a `Cec`. `exclude(:amendment)` on such a bundle
+now returns `CAN/CSA-C22.2-60601-1`, not `CAN/CSA-C22.2 NO. 60601-1`.
+The `Cec` branch of `Bundled#to_s` stays for a `Cec` base built by hand or by
+`from_hash`; it now prints the year prefix (`:F14`, `:M89`), which it dropped.
+`french` is an identity atom.

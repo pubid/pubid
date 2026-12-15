@@ -33,7 +33,7 @@ module Pubid
           result = parts.join(" ")
 
           # Language with slash (before year), e.g. "/E"
-          if b.language && b.language.format == "slash_colon"
+          if b.language && %w[slash slash_colon].include?(b.language.format)
             result += "/#{b.language.code}"
           end
 

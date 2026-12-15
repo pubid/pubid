@@ -87,3 +87,15 @@ The `slash_colon` language form printed `/E:` with no year after
 `exclude(:year)` (`CIE S 011/E: (ISO 15469:2004(E))`). `Identical#to_s` and
 `Standard#render_plain` now print the colon only with a year. The year inside
 `iso_reference` is a plain string and stays.
+
+The key `CIE S 011/E (ISO 15469:2004(E))` parses since pubid-grammar#189, and
+reads the language as `slash`. `SingleIdentifier#exclude` therefore turns a
+`slash_colon` language into `slash` when it drops the year, because
+`slash_colon` means "a year follows" and the format is an identity atom.
+Without it, `parse(key) != id.exclude(:year)`. `Supplement#to_s` prints the
+base language for `slash` as well as `slash_colon`, or the supplement key
+`CIE DIS 025-SP1/E` would lose its `/E`.
+
+Known gap: `CIE S 008/E:2001 (ISO 8995-1:2002(E))` keeps `style: legacy` under
+`exclude(:year)`, and its key parses back with no style, so `==` fails. The
+`exclude` comment records that `style` is deliberately not wildcarded.

@@ -192,4 +192,5 @@ confirmed example (a plain `Recommendation` on the OIML side, no edition):
 
 `render_supplement` printed `Amendment () to …` and `render_cs` printed
 `OIML-CS OD-01 Edition ` when the year or the edition was excluded. Both
-segments now print only with a value.
+segments now print only with a value. `Amendment to OIML D 2 (E)` parses back
+since pubid-grammar#189 and equals `id.exclude(:year)`.

@@ -3,6 +3,8 @@
 module Pubid
   module Csa
     class Builder
+      CEC_ONLY_ATTRIBUTES = %i[number no_number cec_part _type].freeze
+
       def build(parsed_hash)
         # Handle Canadian adopted identifiers (CAN/CSA- or CAN3- prefix)
         # Check this BEFORE series_type because CAN/CSA-X SERIES:YY should be
@@ -418,7 +420,9 @@ module Pubid
 
         # Build base identifier
         parts = parsed_hash[:csa_code_part]
-        bundled.base = build_single(strip_part_prefix(parts.first))
+        bundled.base = standard_from_bundle_cec(
+          build_single(strip_part_prefix(parts.first)),
+        )
 
         bundled.bundled_with = parts[1..].map do |portion|
           build_single(strip_part_prefix(portion))
@@ -444,6 +448,24 @@ module Pubid
         bundled
       end
 
+
+      def standard_from_bundle_cec(single)
+        return single unless single.instance_of?(Identifiers::Cec)
+
+        standard = copy_single_attributes(single, Identifiers::Standard.new)
+        standard.number = Components::Code.new(value: single.number)
+        standard
+      end
+
+      def copy_single_attributes(source, target)
+        names = target.class.attributes.keys - CEC_ONLY_ATTRIBUTES
+        names.each do |name|
+          next unless source.class.attributes.key?(name)
+
+          target.public_send(:"#{name}=", source.public_send(name))
+        end
+        target
+      end
 
       # Strips the part_-prefix the combined/bundled array group carries,
       # leaving the plain field names build_single reads.
