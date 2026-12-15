@@ -178,12 +178,20 @@ RSpec.describe "IEC letter-coded fragment designations" do
 
   describe "the corrigendum-fragment face is not a letter code" do
     # ".../COR1/FRAGC1 ED1" is a tracked-debt spelling (the pubid#731
-    # hand-off): the grammar's "C" + digits predicate keeps it out of the
-    # letter-code rules, so it still rejects instead of building a FRAG
-    # fragment designated "C1".
-    it "still rejects the debt spelling" do
-      expect { Pubid::Iec.parse("IEC 60050-802/COR1/FRAGC1 ED1") }
-        .to raise_error(Pubid::Errors::ParseError)
+    # hand-off). The grammar's "C" + digits predicate still keeps it out of
+    # the LETTER-CODE rules — it is not a FRAG fragment designated "C1" —
+    # but the widened grammar (pubid-grammar#187) now reads the face itself
+    # through its FRAGC typed-stage token, as it always read the
+    # edition-less twin.
+    it "parses the debt spelling as a corrigendum fragment" do
+      id = Pubid::Iec.parse("IEC 60050-802/COR1/FRAGC1 ED1")
+      expect(id).to be_a(Pubid::Iec::Identifiers::FragmentIdentifier)
+      # the letter-code route did not claim "C1": the designation is the
+      # numbered "1" behind the FRAGC notation, and the base is the COR1.
+      expect(id.fragment_number).to eq("1")
+      expect(id.base).to be_a(Pubid::Iec::Identifiers::Corrigendum)
+      expect(id.base.number).to eq("1")
+      expect(id.to_s).to eq("IEC 60050-802/COR1/FRAGC1 ED1")
     end
 
     it "still parses the corrigendum-fragment face without an edition" do

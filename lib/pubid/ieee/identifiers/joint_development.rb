@@ -196,9 +196,16 @@ module Pubid
 
         def dated_suffix(date_year)
           return edition_suffix(date_year) if edition_face?
-          return ", #{date_year}" if date_year && !month && plain_ieee_draft?
 
           iso_date_suffix(date_year)
+        end
+
+        # The stage designator's stage word: an iteration glued onto the
+        # printed word ("CD2") renders in the doctrine's ".iter" slot
+        # ("D=CD.2" — docs/IEEE-DRAFT-STAGES.md §1.3).
+        def stage_designator(stage)
+          iter = stage.to_s.match(/\A([A-Z]+?)(\d+)\z/)
+          iter ? "D=#{iter[1]}.#{iter[2]}" : "D=#{stage}"
         end
 
         def edition_face?
@@ -266,12 +273,16 @@ module Pubid
             @designator_carries_year = true
           elsif ieee_draft
             code_str += "/#{ieee_draft}"
+            # An ISO stage the IEEE draft carries prints as the stage
+            # designator after the draft ordinal (#846) — both faces then
+            # carry both systems' stages and round-trip:
+            # "IEC/IEEE P61111/D4,D=CDV-2026".
+            code_str += ",#{stage_designator(iso_stage)}" if iso_stage
           elsif iso_stage
             # The ordinal-less stage draft: an iteration glued onto the
             # printed word ("CD2") renders in the doctrine's ".iter" slot
             # ("D=CD.2" — docs/IEEE-DRAFT-STAGES.md §1.3).
-            stage = iso_stage.match(/\A([A-Z]+?)(\d+)\z/)
-            code_str += stage ? "/D=#{stage[1]}.#{stage[2]}" : "/D=#{iso_stage}"
+            code_str += "/#{stage_designator(iso_stage)}"
           elsif typed_stage&.ieee_draft_equivalent &&
                 !code_str.start_with?(typed_stage.ieee_draft_equivalent)
             code_str += "/#{typed_stage.ieee_draft_equivalent}"

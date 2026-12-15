@@ -862,6 +862,12 @@ module Pubid
 
         result = parts.join(" ")
 
+        # The word-form part the part_identifier branch reads
+        # ("BS 142:Part 1:Section 1.4:1983"): within a Section a `part` can
+        # only come from that branch, whose grammar always prints the word
+        # with its colon.
+        result += ":Part #{id.part}" if id.part
+
         if id.section_format == "colon"
           result += ":Section #{id.section_id}"
         else

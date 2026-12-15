@@ -107,9 +107,14 @@ module Pubid
       def assign_ids(groups, type, results)
         groups.values.sort_by { |g| canonical_input(g) }.each_with_index
           .map do |group, index|
-          record = group[:record]
-          record["id"] = format("%s.%s.%04d", @flavor, type, index + 1)
           canonical = canonical_input(group)
+          # The canonical face owns the record: whatever fixture input
+          # happened to be parsed last must not decide the stored hash —
+          # the corpus check re-derives everything from the human face,
+          # so a record built from a lossier sibling spelling (one whose
+          # render normalizes onto this face) can never pass its own case.
+          record = group[:record].merge(build_record(canonical)[:case] || {})
+          record["id"] = format("%s.%s.%04d", @flavor, type, index + 1)
           record["style"] = Conformance.style_for(canonical)
           inputs = group[:inputs]
           duplicates = [inputs.count(canonical) - 1, 0].max
@@ -118,7 +123,10 @@ module Pubid
           results[:aliases] += aliases.size
           unless aliases.empty?
             record["non_normalized_aliases"] = aliases.map do |a|
-              { "input" => a, "style" => Conformance.style_for(a) }
+              # The wire contract (pubid-testsuite schema/test.schema.yaml)
+              # names the alias column `spelling`; the reader and every
+              # ledger written before the drift use that key.
+              { "spelling" => a, "style" => Conformance.style_for(a) }
             end
           end
           results[:roundtrip_failures] += 1 if record["roundtrip"] == false

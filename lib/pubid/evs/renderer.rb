@@ -38,12 +38,19 @@ module Pubid
         when Pubid::Evs::Identifiers::InternationalAdoption
           org = "#{@id.intl_org} #{@id.number}"
           org << "-#{@id.part}" if @id.part
+          # The ETSI ordinal of the ETS face ("EVS-ETS 300 049-1 ed.1:1994")
+          # prints before the year; the word is the face's own.
+          org << " ed.#{@id.edition.value}" if @id.edition
           org << ":#{@id.year}" if @id.year
           org
+        when Pubid::Evs::Identifiers::Guidelines
+          # "EVS 18001 Rakendusjuhised" — number + the printed word.
+          "#{@id.number} #{@id.evs_word}"
         else
           plain = +""
           plain << "#{@id.evs_type} " if @id.evs_type
           plain << @id.number.to_s
+          plain << "-#{@id.part}" if @id.part
           plain << ":#{@id.year}" if @id.year
           plain
         end

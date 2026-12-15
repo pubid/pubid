@@ -194,6 +194,11 @@ module Pubid
         parts << id.base.to_s(**opts)
         parts << "/#{id.sheet_number}"
         parts << ":#{id.year}" if id.year
+        # The sheet face's own edition ("IEC TS 60695-2-4/2:1994 ED1";
+        # pubid-grammar#188) prints after the sheet year, where the sheet's
+        # citation writes it — the base's edition slot (rendered inside
+        # base.to_s above) is a different document's.
+        parts << " #{id.edition.render(context:)}" if id.edition&.number
         parts.join
       end
 
@@ -201,7 +206,7 @@ module Pubid
         parts = []
         parts << id.base.to_s(**opts)
 
-        parts << if id.base.is_a?(Identifiers::Corrigendum)
+        parts << if fragment_notation(id) == "FRAGC"
                    "/FRAGC#{id.fragment_number}"
                  else
                    "/FRAG#{id.fragment_number}"
@@ -210,6 +215,23 @@ module Pubid
         parts << " #{id.edition.render(context:)}" if id.edition&.number
 
         parts.join
+      end
+
+      # The corrigendum-fragment face prints "FRAGC" only for the NUMBERED
+      # fragment of a corrigendum: the grammar's ("C" 1*digit) predicate
+      # keeps "C"+digits out of the letter codes, so a digit-led designation
+      # on a corrigendum base is the FRAGC notation. A letter-coded
+      # designation is the FRAG face its token declares, whatever the base's
+      # class — the third layer of an amendment + corrigendum stack
+      # ("IEC 60335-2-27/AMD2/COR1/FRAGF ED5") is a FRAG fragment, and the
+      # old base-class test printed the unparseable "FRAGCF" for it.
+      def fragment_notation(id)
+        if id.base.is_a?(Identifiers::Corrigendum) &&
+            id.fragment_number.match?(/\A\d/)
+          "FRAGC"
+        else
+          "FRAG"
+        end
       end
 
       def render_technical_group(id, _context)

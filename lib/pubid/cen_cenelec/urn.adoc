@@ -37,7 +37,7 @@ Corpus: 192 of 192 pass ids parse.
 | `pubid:cencenelec:technical-specification` | `ts` | number | 4 | `CEN/CLC/TS 17880:2022`
 |===
 
-Atoms, canonical order: `pub-` (`publisher`), `co-` (`copublishers`, list), `part-` (`part`), `sheet-` (`sheet`), `year-` (`year`), `month-` (`month`), `v-` (`version`), `stage-` (`stage`), `adopted-` (kind `:id`), `ids-` (`identifiers`), `edges-` (`relations`, issue #806 — a consolidated bundle states `edges-consolidates-((<first member>))`).
+Atoms, canonical order: `pub-` (`publisher`), `co-` (`copublishers`, list), `part-` (`part`), `sheet-` (`sheet`), `year-` (`year`), `month-` (`month`), `v-` (`version`), `stage-` (`stage`), `adopted-` (kind `:id`), `ids-` (`identifiers`), `edges-` (`relations`, issue #806 — a consolidated bundle states `edges-consolidates-((<first member>))`), `ed-` (`edition`, appended last by the wave-2 EVS/CEN round).
 
 Nested identifiers: `adopted-(…)` (`adopted`, id), `ids-(…)` (`identifiers`, ids).
 

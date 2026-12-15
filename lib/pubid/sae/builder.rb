@@ -9,7 +9,10 @@ module Pubid
     # The meaning of each segment is decided here, because it depends on the
     # family:
     #
-    # * +type+ is stored in its printed form (+AMSQQA+ -> +AMS-QQ-A+).
+    # * +type+ is stored in its printed form (+AMSQQA+ -> +AMS-QQ-A+); a
+    #   lettered legacy family (AE4L, AMSHHG, ...) and a certified-power
+    #   manufacturer family (CPGM, CPFD, ...) are outside the type table and
+    #   keep their captured spelling.
     # * A one-letter +tail+ or +part_tail+ is the revision (+AMS4121J+,
     #   +AS22520/45A+), except the +M+ of a J or JA report, which marks the
     #   metric document (+J174M+) and stays in the number.
@@ -17,7 +20,43 @@ module Pubid
     #   +J2735SET+) and stays in the number, so it keeps its own index bucket.
     # * A +dash+ is a USCAR revision (+USCAR2-6+); in every other family it
     #   is part of the number (+J1939-71+, +EIA649-2+).
+    #
+    # 0.3.0 adds the families the index was dropping (relaton-data-sae#5,
+    # pubid-grammar#187). Their captures have no dedicated model slot; like
+    # the lettered tail above, they fold into the designation the printed
+    # code carries, so every variant document keeps its own bucket and the
+    # render is a fixed point:
+    #
+    # * A supplement (+AS1339SUP1A+) or appendix (+AS9000-APPNDX1A+) is a
+    #   document keyed on its parent: +SUP<n>+ / +-APPNDX<n>+ fold into
+    #   +number+, its revision letter is the +revision+.
+    # * An AMS material part (+AMS03_28PT1A+) folds
+    #   +_<material>PT<part>+ into +number+; its revision letter is the
+    #   +revision+.
+    # * A section of a slash part (+ARP4102/5SECT1+) prints as part of the
+    #   part: +part+ becomes +5SECT1+, which the part rule reads back.
+    # * A certified-power programme code (+CPGM1_07LH6_LC9+) folds the
+    #   underscored +project_code+ into +number+: one bucket per certified
+    #   product.
+    # * A mark (+AS6500A_CKLST+, +ARP4754A_PL_009+) names a variant document
+    #   printed AFTER the revision letter, where the designation's print
+    #   order (number /part revision _A amendment) cannot reach: the whole
+    #   printed designation folds into +number+.
     class Builder < Pubid::Builder::Base
+      # One entry per capture the grammar may bind before a mark, in
+      # printed order, each with the face it prints.
+      MARKED_SEGMENTS = [
+        [:material_number,
+         ->(d) { "_#{d[:material_number]}PT#{d[:material_part]}" }],
+        [:appendix, ->(d) { "-APPNDX#{d[:appendix]}" }],
+        [:dash, ->(d) { "-#{d[:dash]}" }],
+        [:supplement, ->(d) { "SUP#{d[:supplement]}" }],
+        [:tail, ->(d) { d[:tail].to_s }],
+        [:part, ->(d) { "/#{d[:part]}" }],
+        [:amendment, ->(d) { "_A#{d[:amendment]}" }],
+        [:mark, ->(d) { "_#{d[:mark]}" }],
+      ].freeze
+
       def self.build(parsed_data)
         new.build(parsed_data)
       end
@@ -35,15 +74,34 @@ module Pubid
       end
 
       def attributes_for(data)
-        abbr = Components::Type.canonical(data[:type])
-        attrs = { type: Components::Type.new(abbr: abbr),
-                  number: data[:number].to_s }
-        apply_dash(attrs, abbr, data[:dash])
-        apply_tail(attrs, abbr, data[:tail], part: data[:part])
-        apply_part(attrs, data[:part], data[:part_tail])
+        type = type_for(data[:type])
+        attrs = { type: type, number: data[:number].to_s }
+        attrs[:number] = marked_designation(data) if data[:mark]
+        apply_code(attrs, type, data) unless data[:mark]
         attrs[:amendment] = data[:amendment].to_s if data[:amendment]
         attrs[:date] = date_for(data) if data[:year]
         attrs
+      end
+
+      # The unmarked code: the designation segments fold in the grammar's
+      # capture order.
+      def apply_code(attrs, type, data)
+        apply_programme_code(attrs, data)
+        apply_material_part(attrs, data)
+        apply_appendix(attrs, data)
+        apply_dash(attrs, type.abbr, data[:dash])
+        apply_supplement(attrs, data)
+        apply_tail(attrs, type.abbr, data[:tail], part: data[:part])
+        apply_part(attrs, data)
+      end
+
+      # The family: the type table's printed form, or the captured spelling
+      # for the families that live outside the table (the grammar's
+      # legacy_type and certified_power rules).
+      def type_for(spelling)
+        Components::Type.new(
+          abbr: Components::Type.canonical(spelling) || spelling.to_s,
+        )
       end
 
       def apply_dash(attrs, abbr, dash)
@@ -74,16 +132,87 @@ module Pubid
         end
       end
 
-      def apply_part(attrs, part, part_tail)
-        return unless part
+      # The revision letter that belongs to a folded document (a supplement
+      # SUP1A, an appendix APPNDX1A, a material part PT1A) is the document's
+      # own revision — the same slot a tail revision takes — and is refused
+      # before a part for the same reason.
+      def apply_folded_revision(attrs, data, revision, what)
+        return unless revision
 
-        attrs[:part] = part.to_s
-        return unless part_tail
+        if data[:part]
+          refuse("a #{what} revision #{revision} before a part")
+        end
+        attrs[:revision] = revision.to_s
+      end
 
-        if part_tail.to_s.length == 1
-          attrs[:revision] = part_tail.to_s
+      # A certified-power programme code (CPGM1_07LH6_LC9): J1349 "Certified
+      # Power" data, one record per certified product, so the underscored
+      # code folds into `number` and every product keeps its own bucket.
+      def apply_programme_code(attrs, data)
+        attrs[:number] += "_#{data[:project_code]}" if data[:project_code]
+      end
+
+      # A supplement keyed on its parent (AS1339SUP1): a separate document,
+      # so SUP<n> folds into `number` and keeps its own index bucket, the
+      # way a lettered tail that names another document does (J1939DA).
+      def apply_supplement(attrs, data)
+        return unless data[:supplement]
+
+        attrs[:number] += "SUP#{data[:supplement]}"
+        apply_folded_revision(attrs, data, data[:supplement_revision],
+                              "supplement")
+      end
+
+      # An appendix of the parent document (AS9000-APPNDX1): folds into
+      # `number` like a supplement.
+      def apply_appendix(attrs, data)
+        return unless data[:appendix]
+
+        attrs[:number] += "-APPNDX#{data[:appendix]}"
+        apply_folded_revision(attrs, data, data[:appendix_revision],
+                              "appendix")
+      end
+
+      # An AMS material part (AMS03_28PT1 — material 28, part 1 of AMS03,
+      # printed as one glued code): folds into `number`; the part's revision
+      # letter is the revision.
+      def apply_material_part(attrs, data)
+        return unless data[:material_number]
+
+        attrs[:number] +=
+          "_#{data[:material_number]}PT#{data[:material_part]}"
+        apply_folded_revision(attrs, data, data[:material_part_revision],
+                              "material part")
+      end
+
+      # A slash part with its section: ARP4102/5SECT1 is Section 1 of part 5,
+      # printed glued. The section folds into `part` ("5SECT1"), which the
+      # grammar's part rule reads back (section is an alternative of the
+      # part's letter tail), so the render is a fixed point.
+      def apply_part(attrs, data)
+        return unless data[:part]
+
+        attrs[:part] = data[:part].to_s
+        attrs[:part] += "SECT#{data[:section]}" if data[:section]
+        return unless data[:part_tail]
+
+        if data[:part_tail].to_s.length == 1
+          attrs[:revision] = data[:part_tail].to_s
         else
-          attrs[:part] += part_tail.to_s
+          attrs[:part] += data[:part_tail].to_s
+        end
+      end
+
+      # The printed designation of a marked variant document, reconstructed
+      # in the grammar's capture order: number [material_part] [appendix]
+      # [dash] [supplement] [tail] [part] [amendment] "_" mark. The mark
+      # prints after the revision letter, where the designation's own print
+      # order cannot reach, so the whole code rides `number` and no
+      # revision/part/amendment slot is set.
+      def marked_designation(data)
+        MARKED_SEGMENTS.each_with_object(data[:number].to_s) do |seg, code|
+          key, face = seg
+          code << face.call(data) if data[key]
         end
       end
 

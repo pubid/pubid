@@ -22,6 +22,10 @@ module Pubid
                "#{__dir__}/identifiers/european_specification"
       autoload :Fragment, "#{__dir__}/identifiers/fragment"
       autoload :Guide, "#{__dir__}/identifiers/guide"
+      autoload :SheetRange, "#{__dir__}/identifiers/sheet_range"
+      autoload :SheetIdentifier, "#{__dir__}/identifiers/sheet_identifier"
+      autoload :BundledIdentifier,
+               "#{__dir__}/identifiers/bundled_identifier"
       autoload :HarmonizationDocument,
                "#{__dir__}/identifiers/harmonization_document"
       autoload :TechnicalReport, "#{__dir__}/identifiers/technical_report"

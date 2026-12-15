@@ -122,6 +122,18 @@ module Pubid
           number_str += " S#{id.sheet}" if id.sheet
           # the version capture carries its own leading space
           number_str += id.version if id.version
+          # The wave-2 faces: the sheet-range tail ("60684-3-100 kuni
+          # 105"), the IEC sheet ordinal on the adoption ("60695-2-1/0")
+          # and the slash-run bundle's trailing numbers ("116205/116206/
+          # 116204").
+          if id.is_a?(Identifiers::SheetRange) && id.range_end
+            number_str += " #{id.range_sep} #{id.range_end}"
+          elsif id.is_a?(Identifiers::SheetIdentifier) && id.sheet_number
+            number_str += "/#{id.sheet_number}"
+          elsif id.is_a?(Identifiers::BundledIdentifier) &&
+              id.bundle_numbers&.any?
+            number_str += "/#{id.bundle_numbers.join('/')}"
+          end
           parts << number_str
         end
 
@@ -138,6 +150,12 @@ module Pubid
         if id.date
           year_val = id.date.is_a?(::Pubid::Components::Date) ? id.date.render(context: @context) : id.date.to_i
           result += ":#{year_val}"
+        end
+
+        # The edition token ("EN 196-3:2005 ED2", "EN 300 092-5 ED1.2.4:2005")
+        if id.edition
+          ed = id.edition.is_a?(::Pubid::Components::Edition) ? id.edition.to_s : "ED#{id.edition}"
+          result += " #{ed}" if ed
         end
 
         result
@@ -204,6 +222,18 @@ module Pubid
         publishers[0] = draft if draft
         result = publishers.join("/")
         result += " #{id.adopted}" if id.adopted
+        # The ETSI version tail of an adoption ("EN ISO 10993-4 V2:2017"):
+        # the version capture carries its own leading space, the date rides
+        # the shared Components::Date.
+        result += id.version if id.version
+        if id.date
+          year_val = id.date.is_a?(::Pubid::Components::Date) ? id.date.render(context: @context) : id.date.to_i
+          result += ":#{year_val}"
+        end
+        if id.edition
+          ed = id.edition.is_a?(::Pubid::Components::Edition) ? id.edition.to_s : "ED#{id.edition}"
+          result += " #{ed}" if ed
+        end
         result
       end
 

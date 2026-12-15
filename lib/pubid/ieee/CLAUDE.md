@@ -118,16 +118,25 @@ The lesson BSI paid for: a wrapper's hand-written `#number` delegation makes the
   `IEC/IEEE P63195.2-2020`. `#edition_face?` limits this to an edition `N` or
   `N.0` with no text `month` and no `ieee_draft`; other shapes keep the old face.
 - **The ISO face prints a plain `ieee_draft` when an `iso_stage` is present**
-  (`IEC/IEEE CDV P63198.2775/D6.1, March 2022`). A year-only date then uses the
-  comma form (`…/D3, 2017`), because `/D3:2017` does not parse. 18 pass fixtures
-  changed their `to_s`; all give `parse(to_s) == id`. The draft is identity:
-  two drafts of one stage do not collide. The commit that made this change did
+  (`IEC/IEEE CDV P63198.2775/D6.1, March 2022`). The draft is identity:
+  two drafts of one stage do not collide. 18 pass fixtures changed their
+  `to_s`; all give `parse(to_s) == id`. The commit that made this change did
   not regenerate `pass/joint_development.txt`, and no spec read its rendered
   column, so the fixture kept the draft-less face. Now
   `spec/pubid/ieee/pass_fixture_render_spec.rb` asserts the recorded render of
   every IEEE pass row. The 17 testsuite cases with a plain-draft alias are
   pending (`ref: pubid__pubid-testsuite__ieee-joint-plain-draft-aliases`) until
   the testsuite re-freezes them.
+- **The external stage round-trips on both faces (pubid#846).** An ISO stage
+  on an IEEE-draft joint identifier renders on the ISO face as the stage word
+  before the P number with the colon year after the draft
+  (`IEC/IEEE CDV P61111/D4:2026`); the IEEE face prints the stage designator
+  after the draft ordinal (`IEC/IEEE P61111/D4,D=CDV-2026`, and
+  `…/D4,D=CDV, July 2016` for a text month). Both faces parse to the same
+  JointDevelopment identity (`iso_stage` CDV, `ieee_draft` D4, `year` 2026,
+  `lead_party` ISO). The grammar's ISO-format draft date tail now takes the
+  colon year (`:2026`), and the IEEE-format draft clause accepts the comma
+  `D=<STAGE>[-YYYY]` designator (captured as `iso_stage` + `year`).
 - **One pass row records a data loss, not a normalization.** The `full/` row
   `IEC/IEEE CDV80005-3, 2016!IEC/IEEE CDV 80005-3, 2016` has no leading `!`,
   so the classifier reads the whole line as one input. Its pass row is

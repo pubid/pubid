@@ -39,7 +39,9 @@ RSpec.describe "IEEE joint ISO-stage spellings — issue #216" do
       "ISO/IEC/IEEE FDIS P24748.2/D3, June 2018",
     # grammar tail: bare comma-year after the draft
     "ISO/IEC/IEEE FDIS P15289_D3, 2017" =>
-      "ISO/IEC/IEEE FDIS P15289/D3, 2017",
+      "ISO/IEC/IEEE FDIS P15289/D3:2017",
+    # pubid#846: the ISO face takes the colon year after the draft
+    "IEC/IEEE CDV P61111/D4, 2026" => "IEC/IEEE CDV P61111/D4:2026",
     # underscore stage after the draft
     "ISO/IEC/IEEE P24748-3/D3_FDIS, April 2020 (E)" =>
       "ISO/IEC/IEEE FDIS P24748.3, April 2020 (E)",
