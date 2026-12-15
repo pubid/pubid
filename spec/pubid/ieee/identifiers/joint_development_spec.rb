@@ -104,6 +104,46 @@ RSpec.describe Pubid::Ieee::Identifiers::JointDevelopment do
       end
     end
 
+    context "external stage on a joint draft (pubid#846)" do
+      let(:iso_face) { "IEC/IEEE CDV P61111/D4:2026" }
+      let(:ieee_face) { "IEC/IEEE P61111/D4,D=CDV-2026" }
+
+      it "parses both faces to the same identifier" do
+        iso_id = Pubid::Ieee.parse(iso_face)
+        ieee_id = Pubid::Ieee.parse(ieee_face)
+
+        expect(iso_id).to be_a(described_class)
+        expect(iso_id.to_hash).to eq(ieee_id.to_hash)
+        expect(iso_id.iso_stage).to eq("CDV")
+        expect(iso_id.ieee_draft).to eq("D4")
+        expect(iso_id.year).to eq("2026")
+        expect(iso_id.lead_party).to eq("ISO")
+      end
+
+      it "renders the ISO face with the colon year after the draft" do
+        expect(Pubid::Ieee.parse(ieee_face).to_s(format: :iso)).to eq(iso_face)
+      end
+
+      it "renders the IEEE face with the stage designator" do
+        expect(Pubid::Ieee.parse(iso_face).to_s(format: :ieee)).to eq(ieee_face)
+      end
+
+      it "round-trips both faces" do
+        %w[iso ieee].each do |format|
+          id = Pubid::Ieee.parse(iso_face)
+          expect(Pubid::Ieee.parse(id.to_s(format: format.to_sym))).to eq(id)
+        end
+      end
+
+      it "keeps a text month on both faces" do
+        id = Pubid::Ieee.parse("IEC/IEEE CDV P62704.2/D4, July 2016")
+        ieee = id.to_s(format: :ieee)
+
+        expect(ieee).to eq("IEC/IEEE P62704.2/D4,D=CDV, July 2016")
+        expect(Pubid::Ieee.parse(ieee)).to eq(id)
+      end
+    end
+
     context "Lead party determines canonical format" do
       it "IEEE-led uses IEEE format by default" do
         ieee_led = Pubid::Ieee.parse("ISO/IEC/IEEE P26511/D8-2018")
