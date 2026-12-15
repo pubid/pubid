@@ -44,9 +44,25 @@ module Pubid
       # (pre-2001) one. Partial-ref scope targets modern colon forms.
       def exclude(*args)
         result = super
-        result.year = nil if args.include?(:year) || args.include?(:date)
+        if args.include?(:year) || args.include?(:date)
+          result.year = nil
+          drop_language_colon(result)
+        end
         result
       end
+
+      def drop_language_colon(result)
+        return unless result.respond_to?(:language)
+
+        language = result.language
+        return unless language&.format == "slash_colon"
+
+        result.language = Components::Language.new(
+          code: language.code, format: "slash",
+          translation_year: language.translation_year
+        )
+      end
+      private :drop_language_colon
 
       # CIE stores its publication year in its own `year` string attribute
       # (not a Components::Date), and uses a single-Language component with

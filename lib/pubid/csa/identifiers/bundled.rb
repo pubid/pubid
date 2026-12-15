@@ -43,6 +43,14 @@ module Pubid
           result
         end
 
+        def cec_year_prefix
+          base.year_prefix || (base.french ? "F" : "")
+        end
+
+        def metric_two_digit_year?
+          base.year_prefix == "M" && !base.original_year_4digit
+        end
+
         def to_s(**opts)
           # For Cec identifiers, use normalized form (number instead of cec_part + NO.)
           # This is used for "normalized form" rendering in bundled identifiers
@@ -53,7 +61,8 @@ module Pubid
             # Convert 4-digit year back to 2-digit for display
             year_display = if base.year
                              year_str = base.year.to_s
-                             if year_str.length == 4 && year_str.start_with?("20")
+                             if year_str.length == 4 &&
+                                 (year_str.start_with?("20") || metric_two_digit_year?)
                                year_str[2..3]
                              else
                                year_str
@@ -61,7 +70,7 @@ module Pubid
                            end
             base_str = (needs_space ? "#{prefix} " : prefix) +
               base.number.to_s # Normalized code (e.g. "C22.2-1")
-            base_str += ":#{year_display}" if year_display
+            base_str += ":#{cec_year_prefix}#{year_display}" if year_display
             parts = [base_str]
           else
             # Standard rendering for other identifier types

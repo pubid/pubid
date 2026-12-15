@@ -309,7 +309,7 @@ RSpec.describe "Pubid::Csa index key (root.number)" do
       "CSA B149.1:25 Code, Handbook & Training Package" =>
         "Pubid::Csa::Identifiers::Standard",
       "CAN/CSA-C22.2 NO. 60601-1-6:11 + A1:15 + A2:21 (R2021) (CONSOLIDATED)" =>
-        "Pubid::Csa::Identifiers::Cec",
+        "Pubid::Csa::Identifiers::Standard",
     }.each do |ref, klass|
       context ref do
         let(:parsed) { parse(ref) }

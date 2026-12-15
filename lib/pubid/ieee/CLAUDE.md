@@ -151,5 +151,6 @@ The lesson BSI paid for: a wrapper's hand-written `#number` delegation makes the
   CSA number of the part (a user ruling), so each part has its own all-parts
   lane. `NO.` is the CSA canonical spelling and stays in the dated key.
   `to_hash` still drops the CSA half (the URN note above); this fix does not
-  change `to_hash`. The undated key does not parse back: the grammar needs a
-  year on the IEEE half (hand-off `pubid__pubid-grammar__lane-key-reparse-gaps`).
+  change `to_hash`. Both keys parse back since the 2026-12-15 re-vendor
+  (pubid-grammar#189): the CSA half no longer needs a `-YY` year, and
+  `parse(undated) == id.exclude(:year)` (`spec/pubid/lane_keys_render_gaps_spec.rb`).

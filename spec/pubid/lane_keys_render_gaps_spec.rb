@@ -173,7 +173,68 @@ RSpec.describe "lane keys" do
     it "drops the CSA bundle to its base under a structural key" do
       id = Pubid::Csa.parse("CAN/CSA-C22.2 NO. 60601-1:14 + A2:22 (R2022)")
       expect(id.exclude(:amendment, :year).to_s)
-        .to eq("CAN/CSA-C22.2 NO. 60601-1")
+        .to eq("CAN/CSA-C22.2-60601-1")
+    end
+  end
+
+  describe "the undated key parses back" do
+    {
+      [Pubid::Bsi, "14/30300822 DC"] => "30300822 DC",
+      [Pubid::Cie, "CIE S 011/E:2003 (ISO 15469:2004(E))"] =>
+        "CIE S 011/E (ISO 15469:2004(E))",
+      [Pubid::Oiml, "Amendment (2004) to OIML D 2 (E)"] =>
+        "Amendment to OIML D 2 (E)",
+      [Pubid::Ieee, "IEEE Std 844.1-2017/CSA C22.2 No. 293.1-17"] =>
+        "IEEE Std 844.1/CSA C22.2 NO. 293.1",
+      [Pubid::Csa,
+       "CAN/CSA-C22.2 NO. 60601-1:14 + A2:22 (R2022) (CONSOLIDATED)"] =>
+        "CAN/CSA-C22.2-60601-1 + A2:22",
+    }.each do |(flavor, input), undated_key|
+      it "#{flavor.name}: #{undated_key}" do
+        key = flavor.parse(input).exclude(:year)
+        expect(key.to_s).to eq(undated_key)
+        expect(flavor.parse(undated_key)).to eq(key)
+      end
+    end
+
+    it "parses the IEEE/CSA all-parts key" do
+      id = Pubid::Ieee.parse("IEEE Std 844.1-2017/CSA C22.2 No. 293.1-17")
+      key = all_parts(id)
+      expect(Pubid::Ieee.parse(key).to_s).to eq(key)
+    end
+
+    it "gives the NO. and the dash spelling of a CSA bundle one identifier" do
+      spelled = Pubid::Csa.parse("CAN/CSA-C22.2 NO. 60601-1:14 + A2:22 (R2022)")
+      dashed = Pubid::Csa.parse("CAN/CSA-C22.2-60601-1:14 + A2:22 (R2022)")
+      expect(spelled.base).to be_a(Pubid::Csa::Identifiers::Standard)
+      expect(spelled.to_hash).to eq(dashed.to_hash)
+      expect(Pubid::Csa.parse(spelled.to_s)).to eq(spelled)
+    end
+
+    ["CSA C22.2-60601-1:F14 + A2:22", "CSA C22.2 NO. 60601-1:F14 + A2:22",
+     "CSA C22.2 NO. 60601-1:M89 + A2:22"].each do |input|
+      it "keeps the year prefix of a CEC bundle base: #{input}" do
+        id = Pubid::Csa.parse(input)
+        expect(id.to_s).to eq(input.sub(" NO. ", "-"))
+        expect(Pubid::Csa.parse(id.to_s)).to eq(id)
+      end
+    end
+
+    it "keeps the year prefix of a deserialized CEC bundle base" do
+      id = Pubid::Csa::Identifiers::Bundled.new(
+        base: Pubid::Csa::Identifiers::Cec.new(
+          cec_part: Pubid::Components::Code.new(value: "C22.2"),
+          no_number: Pubid::Components::Code.new(value: "60601-1"),
+          year: "2014", year_format: "colon", year_prefix: "F",
+        ),
+        bundled_with: [Pubid::Csa.parse("CSA A2:22")],
+      )
+      expect(id.to_s).to start_with("CSA C22.2-60601-1:F14 + ")
+    end
+
+    it "keeps the language in the undated key of a CIE supplement" do
+      id = Pubid::Cie.parse("CIE DIS 025-SP1/E:2019")
+      expect(undated(id)).to eq("CIE DIS 025-SP1/E")
     end
   end
 
