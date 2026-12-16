@@ -45,7 +45,9 @@ RSpec.describe "PARG artifact freshness" do
       next unless File.exist?(artifact_path)
 
       want = JSON.parse(File.read(artifact_path))["source_hash"]
-      got = Digest::SHA256.file(path).hexdigest
+      # The source_hash is over the LF source text; a Windows checkout may
+      # have converted the sidecar to CRLF (core.autocrlf), so normalize.
+      got = Digest::SHA256.hexdigest(File.binread(path).gsub("\r\n", "\n"))
       "#{name}.parg does not match #{name}.json source_hash" if want && got != want
     end
 
