@@ -5,8 +5,8 @@ require "pubid/export"
 
 RSpec.describe Pubid::Export::Exporter do
   describe "FLAVORS" do
-    it "lists all 33 flavors" do
-      expect(described_class::FLAVORS.size).to eq(33)
+    it "lists all 34 flavors" do
+      expect(described_class::FLAVORS.size).to eq(34)
     end
 
     it "includes iso" do
@@ -19,6 +19,10 @@ RSpec.describe Pubid::Export::Exporter do
 
     it "includes xsf" do
       expect(described_class::FLAVORS).to include(:xsf)
+    end
+
+    it "includes bsh" do
+      expect(described_class::FLAVORS).to include(:bsh)
     end
 
     it "includes bipm" do
@@ -61,8 +65,8 @@ RSpec.describe Pubid::Export::Exporter do
       expect(data.keys).to all(be_a(String))
     end
 
-    it "exports all 33 flavors" do
-      expect(data.size).to eq(33)
+    it "exports all 34 flavors" do
+      expect(data.size).to eq(34)
     end
 
     it "exports OASIS with its Standard identifier type" do

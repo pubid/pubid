@@ -12,6 +12,7 @@ require "spec_helper"
 RSpec.describe "the pubid-scheme URN leaf waves" do
   [
     ["xsf", "XEP 0001", "urn:pubid:xsf:xep:0001"],
+    ["bsh", "BSH 20061", "urn:pubid:bsh:publication:20061"],
     ["iana", "IANA _6lowpan-parameters",
      "urn:pubid:iana:registry:_6lowpan-parameters"],
     ["isbn", "ISBN 0-306-40615-2",

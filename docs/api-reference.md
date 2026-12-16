@@ -150,6 +150,12 @@ Lookup: type code -> identifier class
 ### `parse(identifier)`
 
 Parse a BIPM identifier string into an identifier object.
+## `Pubid::Bsh`
+
+### `all_typed_stages`
+### `locate_stage(abbr)`
+### `locate_type(code)`
+### `parse(identifier)`
 ## `Pubid::Bsi`
 
 ### `all_typed_stages`

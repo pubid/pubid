@@ -26,6 +26,7 @@ RSpec.describe "Pubid.from_hash" do
     "astm" => "ASTM ADJD2148",
     "bipm" => "CCTF REC 2 (2012)",
     "bsi" => "BS 5839-1:2017",
+    "bsh" => "BSH 20061",
     "calconnect" => "CC 11001:2024",
     "ccsds" => "CCSDS 100.0-G-1",
     "cen" => "EN 50128:2011",

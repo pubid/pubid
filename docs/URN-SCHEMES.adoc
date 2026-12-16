@@ -276,6 +276,7 @@ directory `lib/pubid/tgpp/` (the external flavor key stays `3gpp`).
 | asme | xref:../lib/pubid/asme/urn.adoc[lib/pubid/asme/urn.adoc]
 | astm | xref:../lib/pubid/astm/urn.adoc[lib/pubid/astm/urn.adoc]
 | bipm | xref:../lib/pubid/bipm/urn.adoc[lib/pubid/bipm/urn.adoc]
+| bsh | xref:../lib/pubid/bsh/urn.adoc[lib/pubid/bsh/urn.adoc]
 | bsi | xref:../lib/pubid/bsi/urn.adoc[lib/pubid/bsi/urn.adoc]
 | bsi_pfs | xref:../lib/pubid/bsi_pfs/urn.adoc[lib/pubid/bsi_pfs/urn.adoc]
 | calconnect | xref:../lib/pubid/calconnect/urn.adoc[lib/pubid/calconnect/urn.adoc]
