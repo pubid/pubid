@@ -167,6 +167,17 @@ RSpec.describe "EVS wave-3 faces" do
     end
   end
 
+  describe "the pubid-scheme URN" do
+    it "places the edition and modification atoms" do
+      ets = Pubid::Evs.parse("EVS-ETS 300 049-1 ed.1:1994")
+      expect(Pubid.parse_urn(ets.to_pubid_urn).to_hash).to eq(ets.to_hash)
+      tbr = Pubid::Evs.parse("EVS-TBR 031 ed.1:2005")
+      expect(Pubid.parse_urn(tbr.to_pubid_urn).to_hash).to eq(tbr.to_hash)
+      mod = Pubid::Evs.parse("EVS-ISO 1928-MOD:2021")
+      expect(Pubid.parse_urn(mod.to_pubid_urn).to_hash).to eq(mod.to_hash)
+    end
+  end
+
   describe "the shop's ETS typos" do
     {
       "EVS-ETS 300 213 ed.1:" => "EVS-ETS 300 213 ed.1",

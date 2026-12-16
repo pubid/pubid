@@ -26,6 +26,10 @@ module Pubid
       # another document than the plain adoption, so it is identity.
       # Appended last so no existing URN moves.
       atom "modification", "mod", kind: :bool
+      # The ETSI edition ordinal ("EVS-ETS 300 049-1 ed.1:1994"): identity
+      # like the kind. Appended after the wave-3 atoms so no existing URN
+      # moves.
+      atom "edition", "ed"
 
       facet "separator", "separator"
       facet "supplements.*.separator", "supseparator"
