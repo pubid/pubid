@@ -294,5 +294,42 @@ RSpec.describe Pubid::Nist::Identifiers::Handbook do
         end
       end
     end
+
+    context "HB with a compound number and an edition year" do
+      def parse(identifier)
+        Pubid::Nist.parse(identifier)
+      end
+
+      {
+        "NIST HB 105-1e2019" => ["NIST HB 105-1e2019", "105-1", "2019"],
+        "NIST HB 150-1e2019" => ["NIST HB 150-1e2019", "150-1", "2019"],
+        "NIST HB 150-10e2020" => ["NIST HB 150-10e2020", "150-10", "2020"],
+        "NIST HB 105-1-2019" => ["NIST HB 105-1e2019", "105-1", "2019"],
+        "NIST HB 150-10-2020" => ["NIST HB 150-10e2020", "150-10", "2020"],
+      }.each do |input, (rendered, number, year)|
+        it "keeps the whole number of #{input}" do
+          parsed = parse(input)
+          expect(parsed.to_s).to eq(rendered)
+          expect(parsed.to_hash["number"]).to eq(number)
+          expect(parsed.edition.id).to eq(year)
+        end
+      end
+
+      it "gives HB 105-1 and HB 150-1 different hashes" do
+        expect(parse("NIST HB 105-1e2019").to_hash)
+          .not_to eq(parse("NIST HB 150-1e2019").to_hash)
+      end
+
+      it "keeps the volume and the year of NIST HB 146v1-1991" do
+        parsed = parse("NIST HB 146v1-1991")
+        expect(parsed.to_s).to eq("NIST HB 146v1e1991")
+        expect(parsed.number).to eq("146")
+        expect(parsed.edition.id).to eq("1991")
+      end
+
+      it "keeps a lettered part with an edition year" do
+        expect(parse("NIST HB 150-1Ae2009").to_s).to eq("NIST HB 150-1Ae2009")
+      end
+    end
   end
 end
