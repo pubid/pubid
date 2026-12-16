@@ -282,3 +282,21 @@ Read this before you change `lib/pubid/nist/` or `spec/pubid/nist/`. The root
   The classification run for these fixtures dropped seven inputs that lived
   only in `pass/` (the bare series references `NBS CS` … and
   `NIST FIPS 199 Rev. 1`); they are now in `full/complete.txt`.
+
+- **A handbook number with a dash keeps its prefix (`HB 105-1e2019`).**
+  `Preprocessor#revert_handbook_edition!` turns `HB 130e1979` into
+  `HB 130-1979` before the grammar runs. Its old pattern,
+  `[^:\s.]*?(\d+)e(\d{4})`, did not capture the lazy prefix, so it ate
+  `105-` and kept `1`. `HB 105-1e2019` and `HB 150-1e2019` both became
+  `NIST HB 1e2019` with one hash, and relaton-index kept one row for two
+  handbooks. A later rule in `normalize_legacy_corpus_spellings!` copied
+  that loss into the all-dash form (`HB 105-1-2019`) "for consistency"; it
+  is deleted. The pattern now captures digits and dashes only,
+  `(\d[\d-]*)e(\d{4})`. **Keep the class to digits and dashes**: with any
+  prefix, `HB 146v1-1991` lost its year (`NIST HB 146v1`), because the grammar
+  reads no dash year after a volume. With the digit class it stays
+  `146v1e1991`, the same as the MR form. Over the 21,383-id `full/` corpus,
+  28 ids changed and all are repairs; the distinct hashes rose by one.
+  Out of scope: `data/nist/update_codes.yaml` maps
+  `NIST.hb.150-1-2017` to `NIST.HB.105-1r2017`, a 150 handbook to 105.
+  Locked by `spec/pubid/nist/identifiers/handbook_spec.rb`.

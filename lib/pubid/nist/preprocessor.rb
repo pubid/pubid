@@ -420,11 +420,6 @@ module Pubid
         # Update markers without a number render a phantom "1";
         # "…-upd" is the numberless spelling of "…-upd1".
         @cleaned = @cleaned.gsub(/-upd\z/, "-upd1")
-        # Handbook legacy renumbering in the all-dash spelling: the
-        # e-form stage already eats the prefix generically ("HB
-        # 150-1e2017" -> "HB 1-2017"); the all-dash form carries the
-        # same 105-/150- prefixes.
-        @cleaned = @cleaned.gsub(/\b(NIST HB\s+)(?:105|150)-(\d+)-(\d{4})(?=\s|\z)/, '\1\2-\3')
       end
 
       # Series-specific reverts: HB handbooks, OWMWP dates, and RPT year
@@ -455,7 +450,7 @@ module Pubid
       # the handbook designation, not an edition marker).
       def revert_handbook_edition!
         @cleaned = @cleaned.gsub(
-          /\b(HB|HB\s+)[^:\s.]*?(\d+)e(\d{4})(?=\s|$)/, '\1\2-\3'
+          /\b(HB\s*)(\d[\d-]*)e(\d{4})(?=\s|$)/, '\1\2-\3'
         )
       end
 
