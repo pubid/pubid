@@ -1,0 +1,12 @@
+# BSH publication identifiers — Pass
+# Real primary docidentifiers from relaton-data-bsh (docidentifier content).
+
+BSH 20001
+BSH 20005
+BSH 20061
+BSH 2010
+BSH 2011
+BSH 2155
+BSH 4001
+BSH 4003
+BSH 5000

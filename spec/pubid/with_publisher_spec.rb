@@ -56,6 +56,8 @@ RSpec.describe "to_s(with_publisher:)" do
     ["oiml", "OIML R 76-1:2006", false] => "R 76-1:2006",
     ["ecma", "ECMA-262", false] => "ECMA-262",
     ["xsf", "XEP 0001", false] => "XEP 0001",
+    ["bsh", "BSH 20061", false] => "20061",
+    ["bsh", "BSH 20061", true] => "BSH 20061",
     ["gost", "GOST 26951-2025", false] => "GOST 26951-2025",
     ["cen_cenelec", "EN 13256:2000", false] => "EN 13256:2000",
     ["cen_cenelec", "CEN/TS 16931-3-1:2017", false] => "TS 16931-3-1:2017",

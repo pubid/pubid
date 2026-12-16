@@ -239,6 +239,7 @@ module Pubid
   # adopted ISO/IEC inners), measured against the coded flavor over the
   # bsi corpus (spec/pubid/bsi_pfs/parity_spec.rb's ledger).
   autoload :BsiPfs, "pubid/bsi_pfs"
+  autoload :Bsh, "pubid/bsh"
   autoload :Calconnect, "pubid/calconnect"
   # The PFS-compiled dev alias of calconnect (pubid/pubid#706 §8): the
   # acceptance port, registered beside the coded flavor, never routed by
