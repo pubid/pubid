@@ -22,6 +22,9 @@ module Pubid
         attribute :number, :string
         attribute :part, :string
         attribute :year, :string
+        # "EVS-ISO 1928-MOD:2021": the modified-adoption marker ("MOD")
+        # the EVS shop prints after the number.
+        attribute :modification, :boolean, default: -> { false }
       end
     end
   end

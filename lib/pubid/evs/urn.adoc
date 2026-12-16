@@ -24,7 +24,7 @@ Corpus: 36 of 36 pass ids parse.
 | `pubid:evs:national-adoption` | `na` | number | 28 | `EVS-EN 18216:2026`
 |===
 
-Atoms, canonical order: `part-` (`part`), `year-` (`year`), `lang-` (`language`), `evstype-` (`evs_type`), `intlorg-` (`intl_org`), `supkind-` (`supplements.*.kind`, list), `supnumber-` (`supplements.*.number`, list), `supyear-` (`supplements.*.year`, list).
+Atoms, canonical order: `part-` (`part`), `year-` (`year`), `lang-` (`language`), `evstype-` (`evs_type`), `intlorg-` (`intl_org`), `supkind-` (`supplements.*.kind`, list), `supnumber-` (`supplements.*.number`, list), `supyear-` (`supplements.*.year`, list), `draftprefix-` (`draft_prefix`, bool), `mod-` (`modification`, bool).
 
 *Landed (issue #670) as drafted*, with two kind corrections: `draft_prefix`
 is the bool the corpus serializes, and an adoption of a European document
@@ -50,3 +50,9 @@ another document than `EVS-EN 100:2026`, so identity compares it (issue
 #656), as CEN/CENELEC's strict stage does for `prEN`.
 
 Nested identifiers of other flavors (written with their own schema, qualified token `<flavor>.<token>`): `cencenelec`, `iec`, `iso`.
+
+`modification` (the `mod-` atom) carries the modified-adoption marker of
+the wave-3 faces: `EVS-ISO 1928-MOD:2021` is
+`urn:pubid:evs:ia:1928:year-2021:intlorg-ISO:mod`. The typed prefixes
+(`ISO/IEC TR`, `ISO/TR`, `IEC/TR`, `ISO/IEC Guide`) and `TBR`/`I-ETS`
+are the `intlorg-` atom's value, as `ETS` and `EN ISP` already were.

@@ -36,8 +36,13 @@ module Pubid
             Identifiers::InternationalAdoption.new(
               intl_org: extract(intl[:intl_org]),
               number: extract(intl[:number]),
-              part: extract(intl[:part]),
+              # The IEV paragraph part prints in parentheses
+              # ("EVS-IEC 60050(161):2000"), the printed face of the
+              # IEC 60050-161 number: the part is the ordinal alone.
+              part: extract(intl[:part]) || extract(intl[:part_paren]),
               year: extract(intl[:year]),
+              # "EVS-ISO 1928-MOD:2021": the modified-adoption marker.
+              modification: !extract(intl[:mod_mark]).nil?,
               **shared(data),
             )
           elsif data[:ets]
@@ -80,7 +85,7 @@ module Pubid
       # edition, "EVS-ETS 300 135/A1 ed.1:2006") in the supplements list.
       def build_ets(ets, **shared)
         Identifiers::InternationalAdoption.new(
-          intl_org: "ETS",
+          intl_org: extract(ets[:ets_kind]) || "ETS",
           number: extract(ets[:number])&.to_s,
           part: extract(ets[:part])&.to_s,
           year: extract(ets[:year])&.to_s,

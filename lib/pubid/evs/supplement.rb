@@ -25,9 +25,10 @@ module Pubid
 
       equality_ignored :separator
 
-      # The amendment words: "A" (the CEN-style face) and "AMD" (the EVS
-      # list's own spelling, which alone takes the space separator).
-      AMENDMENT_KINDS = %w[A AMD].freeze
+      # The amendment words: "A" (the CEN-style face), "AMD" (the EVS
+      # list's own spelling, which alone takes the space separator) and
+      # "prA" (the draft amendment, "EVS-ISO 6107:2021/prA1").
+      AMENDMENT_KINDS = %w[A AMD prA].freeze
       # The corrigendum words: "AC" (the CEN-style face) and "COR".
       CORRIGENDUM_KINDS = %w[AC COR].freeze
       NATIONAL_ANNEX_KIND = "NA".freeze

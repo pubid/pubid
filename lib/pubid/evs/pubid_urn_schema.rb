@@ -22,6 +22,10 @@ module Pubid
       # The "pr" of "prEVS-EN 100:2026": a draft is another document than
       # the published standard, so it is identity, not a facet (issue #656).
       atom "draft_prefix", "draftprefix", kind: :bool
+      # The "MOD" of "EVS-ISO 1928-MOD:2021": the modified adoption is
+      # another document than the plain adoption, so it is identity.
+      # Appended last so no existing URN moves.
+      atom "modification", "mod", kind: :bool
 
       facet "separator", "separator"
       facet "supplements.*.separator", "supseparator"
