@@ -38,6 +38,8 @@ module Pubid
         when Pubid::Evs::Identifiers::InternationalAdoption
           org = "#{@id.intl_org} #{@id.number}"
           org << "-#{@id.part}" if @id.part
+          # "EVS-ISO 1928-MOD:2021" — the modified-adoption marker.
+          org << "-MOD" if @id.modification
           # The ETSI ordinal of the ETS face ("EVS-ETS 300 049-1 ed.1:1994")
           # prints before the year; the word is the face's own.
           org << " ed.#{@id.edition.value}" if @id.edition
