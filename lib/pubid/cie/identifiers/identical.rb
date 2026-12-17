@@ -60,8 +60,11 @@ module Pubid
 
           # ISO reference
           if iso_reference
-            separator = joint ? " | ISO " : " (ISO "
-            result += "#{separator}#{iso_reference}"
+            result += if joint
+                        " | ISO #{iso_reference}"
+                      else
+                        " (ISO #{iso_reference})"
+                      end
           end
 
           annotate_plain_render(result, **opts)
