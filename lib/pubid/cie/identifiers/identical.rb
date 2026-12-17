@@ -16,7 +16,12 @@ module Pubid
 
         attribute :s_prefix, :boolean, default: -> { false }
         attribute :language, Components::Language
-        attribute :iso_reference, :string # The ISO identifier in parentheses
+        attribute :iso_reference, :string # The ISO identifier
+        # Pipe-separated joint designation (CIE ... | ISO ...) instead of the
+        # parenthesised identical form (CIE ... (ISO ...)).
+        attribute :joint, :boolean, default: -> { false }
+
+        equality_ignored :joint
 
         def to_s(**opts)
           parts = ["CIE"]
@@ -53,8 +58,14 @@ module Pubid
             result += language.to_s
           end
 
-          # ISO reference in parentheses
-          result += " (ISO #{iso_reference})" if iso_reference
+          # ISO reference
+          if iso_reference
+            result += if joint
+                        " | ISO #{iso_reference}"
+                      else
+                        " (ISO #{iso_reference})"
+                      end
+          end
 
           annotate_plain_render(result, **opts)
         end

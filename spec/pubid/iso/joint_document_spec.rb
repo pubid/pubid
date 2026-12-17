@@ -48,4 +48,31 @@ RSpec.describe "Joint Document with Pipe" do
     expect(id.class).to eq(Pubid::Iso::CombinedIdentifier)
     expect(id.to_s).to eq("ISO/IEC 8601-1:2019 | IDF/RM 255")
   end
+
+  describe "joint ISO/CIE identifier" do
+    let(:input) { "ISO 11664-4:2008(E) | CIE S 014-4/E:2007" }
+    let(:id) { Pubid::Iso.parse(input) }
+
+    it "parses the ISO-first form as a CombinedIdentifier" do
+      expect(id.class).to eq(Pubid::Iso::CombinedIdentifier)
+      expect(id.to_s).to eq(input)
+    end
+
+    it "keeps the ISO designation as base with its language" do
+      expect(id.base).to be_a(Pubid::Iso::Identifier)
+      expect(id.base.to_s).to eq("ISO 11664-4:2008(E)")
+    end
+
+    it "parses the CIE side as its own flavor identifier" do
+      cie = id.additional_identifiers.first
+      expect(cie).to be_a(Pubid::Cie::Identifiers::Standard)
+      expect(cie.to_s).to eq("CIE S 014-4/E:2007")
+    end
+
+    it "round-trips through to_hash/from_hash" do
+      hash = id.to_hash
+      expect(Pubid::Iso::Identifier.from_hash(hash).to_hash).to eq(hash)
+      expect(Pubid::Identifier.from_hash(hash).to_s).to eq(input)
+    end
+  end
 end

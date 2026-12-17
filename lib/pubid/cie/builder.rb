@@ -162,8 +162,8 @@ module Pubid
           return Cie::Identifiers::DualPublished
         end
 
-        # Identical with ISO
-        if parsed_hash[:iso_reference]
+        # Identical with ISO (parenthesised or pipe-separated)
+        if parsed_hash[:iso_reference] || parsed_hash[:iso_joint_reference]
           return Cie::Identifiers::Identical
         end
 
@@ -417,9 +417,11 @@ module Pubid
         end
 
         # Extract ISO reference (for identical identifiers)
-        if parsed_hash[:iso_reference]
+        if parsed_hash[:iso_reference] || parsed_hash[:iso_joint_reference]
           attributes[:iso_reference] =
-            extract_value(parsed_hash[:iso_reference])
+            extract_value(parsed_hash[:iso_reference] ||
+                          parsed_hash[:iso_joint_reference])
+          attributes[:joint] = true if parsed_hash[:iso_joint_reference]
         end
 
         # Extract IEC identifier (for dual published)

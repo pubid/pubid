@@ -695,10 +695,42 @@ grammar PubidIso version "0.5.0" edition 2 {
     [space] [idf_language] [idf_all_parts]
   }
   joint_idf_identifier = idf_supplement_identifier / idf_identifier_publisher_no_third idf_third_part
+
+  ## CIE side of a joint ISO/CIE designation ("ISO 11664-4:2008(E) | CIE S
+  ## 014-4/E:2007"): captured whole so the builder can hand it to
+  ## Pubid::Cie.parse. The capture is prefixed so it cannot collide with
+  ## the ISO base's own fields.
+  joint_cie_identifier = {
+    (
+      "CIE" space
+      [ ("S" space) ]
+      (1*digit)
+      [ (dash (1*digit)) ]
+      [
+        slash
+        (%x41-5A) [colon] (century 2*digit !digit)
+      ]
+      [ (colon (century 2*digit !digit)) ]
+    ) as cie_identifier
+  }
+  ## The joint base carries the optional language suffix the ISO side
+  ## prints ("ISO 11664-4:2008(E)"), which the supplement-shaped base
+  ## (edition only) does not read.
+  joint_base_identifier = {
+    [ (("Guide" / "GUIDE") as type_with_stage_fr) space ]
+    [prefix_with_copublishers]
+    [space]
+    [slash]
+    [type_with_stage]
+    [space]
+    second_part
+    base_third_part_edition
+    [language]
+  }
   joint_identifier = {
-    supplement_base_no_third
+    joint_base_identifier
     [space] "|" [space]
-    joint_idf_identifier
+    (joint_idf_identifier / joint_cie_identifier)
   }
 
   ## The ISO identifier root: common-text twin form first, then the
@@ -810,6 +842,7 @@ bs3_undated_marker -> bs3_undated_marker (string)
     idf_supp_stage_iteration2 -> idf_supp_stage_iteration2 (string)
     idf_supp_date2 -> idf_supp_date2 (string)
     idf_supp_undated_marker -> idf_supp_undated_marker (string)
+    cie_identifier -> cie_identifier (string)
     ballot_type_with_stage -> ballot_type_with_stage (string)
     ballot_number -> ballot_number (string)
     ballot_stamp_number -> ballot_stamp_number (string)
@@ -830,6 +863,7 @@ bs3_undated_marker -> bs3_undated_marker (string)
     accept "ISO/IEC DIR 1:2022 + IEC SUP:2022"
     accept "184/SC 4/WG 12 N10291"
     accept "ISO 5537|IDF 26"
+    accept "ISO 11664-4:2008(E) | CIE S 014-4/E:2007"
     accept "ISO 4055/Amd 1:2021"
     accept "ISO/R 9:1962"
     accept "ISO/IEC FDAM 1 14496-12:2004"
@@ -846,6 +880,13 @@ bs3_undated_marker -> bs3_undated_marker (string)
     reject "ISO/PDAM"
     reject "ISO/FDAM"
     example "ISO/IEC WD TS 25025" { publisher: "ISO" }
+    example "ISO 11664-4:2008(E) | CIE S 014-4/E:2007" {
+      publisher: "ISO"
+      number_with_part: "11664-4"
+      date: "2008"
+      languages: "E"
+      cie_identifier: "CIE S 014-4/E:2007"
+    }
     example "JCGM 200:2008(F)" { publisher: "JCGM" }
     example "ISO/IEC FDAM 1 14496-12:2004" {
       ballot_type_with_stage: "FDAM"
@@ -1178,6 +1219,15 @@ render default {
       field isor_supp_undated_marker
     }
   }
+  cond edition {
+    literal " "
+    field edition
+  }
+  cond languages {
+    literal "("
+    field languages
+    literal ")"
+  }
   cond idf_publisher {
     literal " | "
     field idf_publisher
@@ -1207,14 +1257,9 @@ render default {
       field idf_all_parts
     }
   }
-  cond edition {
-    literal " "
-    field edition
-  }
-  cond languages {
-    literal "("
-    field languages
-    literal ")"
+  cond cie_identifier {
+    literal " | "
+    field cie_identifier
   }
   cond all_parts {
     literal " "
