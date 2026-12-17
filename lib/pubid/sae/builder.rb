@@ -55,6 +55,7 @@ module Pubid
         [:part, ->(d) { "/#{d[:part]}" }],
         [:amendment, ->(d) { "_A#{d[:amendment]}" }],
         [:mark, ->(d) { "_#{d[:mark]}" }],
+        [:dot_mark, ->(d) { ".#{d[:dot_mark]}" }],
       ].freeze
 
       def self.build(parsed_data)
@@ -76,8 +77,8 @@ module Pubid
       def attributes_for(data)
         type = type_for(data[:type])
         attrs = { type: type, number: data[:number].to_s }
-        attrs[:number] = marked_designation(data) if data[:mark]
-        apply_code(attrs, type, data) unless data[:mark]
+        attrs[:number] = marked_designation(data) if data[:mark] || data[:dot_mark]
+        apply_code(attrs, type, data) unless data[:mark] || data[:dot_mark]
         attrs[:amendment] = data[:amendment].to_s if data[:amendment]
         attrs[:date] = date_for(data) if data[:year]
         attrs

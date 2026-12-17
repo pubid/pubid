@@ -37,7 +37,18 @@ module Pubid
           "AMS-F" => "-",
           "AMS-G" => "-", "AMS-H" => "-", "AMS-I" => "-", "AMS-L" => "-",
           "AMS-M" => "-", "AMS-P" => "-", "AMS-R" => "-", "AMS-S" => "-",
-          "AMS-T" => "-", "AMS-W" => "-"
+          "AMS-T" => "-", "AMS-W" => "-",
+          # The wave-4 tracker families (relaton-data-sae#5): the legacy and
+          # project families the SAE DOI suffixes print without a separator
+          # ("SAE CRB1", "SAE TAHB0009", "SAE SAE1001"), and the joint ones
+          # whose printed form keeps the punctuation ("SAE ISO/SAE21434",
+          # "SAE IEEE/SAEAS6675", "SAE IAASS-SSI-1700", "SAE SS_V2X_001").
+          "CRB" => "", "CS" => "", "CTI" => "", "DMG" => "", "EDIB" => "",
+          "EMCB" => "", "EQB" => "", "GEB" => "", "HEB" => "", "HRCS-PRP" => "",
+          "IA" => "", "IAASS-SSI" => "-", "ICS" => "", "IEEE/SAEAS" => "",
+          "IEEEEIA" => "", "I/S" => "", "ISO/SAE" => "", "RB" => "", "RS" => "",
+          "SAE" => "", "SMSOLUTIONS" => "", "SS_V2X" => "_", "STD" => "",
+          "SYSB" => "", "TAHB" => "", "TASTD" => "", "TB" => ""
         }.freeze
 
         # Hyphen-free spelling => printed form.
@@ -54,7 +65,7 @@ module Pubid
         # "SAE AE4L-78" against the glued AMSHHG101).
         LEGACY_TYPES = {
           "AE4L" => "-", "B" => "-", "ARIC" => "", "ANSIB" => "",
-          "AMSHHG" => "", "AMSLP" => ""
+          "AMSHHG" => "", "AMSLP" => "", "Z" => ""
         }.freeze
 
         # The families whose revision is a dash number (+USCAR2-6+ is
