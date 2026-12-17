@@ -19,6 +19,15 @@ module Pubid
         parts = split_parts(body)
 
         type_token, number, year = parts
+        # "std" is the generator's no-type token, but STD is also a real SAE
+        # family ("SAE STD0016"): read the type first, then the bare number.
+        if type_token == "std"
+          begin
+            return flavor_parse(build_text(type_token, number, year, typed: true))
+          rescue ::Pubid::Errors::Error
+            # not a STD-family designation; try the no-type reading
+          end
+        end
         text = build_text(type_token, number, year)
         flavor_parse(text)
       end
@@ -28,8 +37,8 @@ module Pubid
       # The designation follows the type with no separator; the grammar
       # reads a glued number for every family. A six-digit date segment is
       # SAE's year-and-month edition date.
-      def build_text(type_token, number, year)
-        head = type_token == "std" ? "" : type_token.upcase
+      def build_text(type_token, number, year, typed: false)
+        head = type_token == "std" && !typed ? "" : type_token.upcase
         # The designation's letters are upper-case in every SAE code; a URN
         # that a consumer lower-cased (urn:sae:ams:4121j) still resolves.
         text = "SAE #{head}#{number.to_s.upcase}"
