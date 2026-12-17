@@ -1,12 +1,12 @@
 Flavor: CEN_CENELEC
-Classified: 2026-12-06 09:40:09
+Classified: 2026-12-17 14:55:38
 ======================================================================
 
 OVERALL STATISTICS
 ----------------------------------------------------------------------
-Total: 204
-Pass: 194 (95.1%)
-Fail: 10 (4.9%)
+Total: 211
+Pass: 202 (95.73%)
+Fail: 9 (4.27%)
 
 BY CLASS
 ----------------------------------------------------------------------
@@ -16,12 +16,12 @@ cen_report                               Pass: 22/22 (100.0%)
 cen_workshop_agreement                   Pass: 1/1 (100.0%)
 consolidated_identifier                  Pass: 18/18 (100.0%)
 corrigendum                              Pass: 17/17 (100.0%)
-european_norm                            Pass: 66/66 (100.0%)
+european_norm                            Pass: 70/70 (100.0%)
 european_prestandard                     Pass: 7/7 (100.0%)
 european_specification                   Pass: 2/2 (100.0%)
 fragment                                 Pass: 1/1 (100.0%)
 guide                                    Pass: 11/11 (100.0%)
 harmonization_document                   Pass: 7/7 (100.0%)
-technical_report                         Pass: 6/6 (100.0%)
-technical_specification                  Pass: 4/4 (100.0%)
-unknown                                  Pass: 0/10 (0.0%)
+technical_report                         Pass: 7/7 (100.0%)
+technical_specification                  Pass: 7/7 (100.0%)
+unknown                                  Pass: 0/9 (0.0%)

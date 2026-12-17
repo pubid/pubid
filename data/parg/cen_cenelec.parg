@@ -10,7 +10,7 @@
 # repetition wrappers (copublishers, parts, supplements) keep the v1
 # tree shape and the bindings name the scalar leaves.
 
-grammar PubidCenCenelec version "0.3.0" edition 2 {
+grammar PubidCenCenelec version "0.4.0" edition 2 {
   space = " "
   slash = "/"
   publisher = {
@@ -109,9 +109,39 @@ grammar PubidCenCenelec version "0.3.0" edition 2 {
         " " "FRAG" (1*%x30-39) as fragment_number )
     )
   }
+  # The interpretation sheet of a CEN/CENELEC deliverable: the printed
+  # reference number "CLC/TS 50131-2-8:2012/IS1:2014", also written with a
+  # space ("… IS1:2014") and with the hyphen year ("… IS1-2014"). The
+  # separator and the year join are spelling facets, captured so the
+  # designation renders as printed.
+  interpretation_sheet = {
+    ((" " / "/") as interpretation_sheet_separator)
+    "IS" (1*%x30-39) as interpretation_sheet
+    [(( ":" / "-") as interpretation_sheet_year_separator
+      (4*4%x30-39) as interpretation_sheet_year)]
+  }
+  # The draft amendment suffix of an EN designation: the printed reference
+  # number "EN 55013:2013/FprAB:2015", also written "EN 55013:2013 FprAB".
+  # "Fpr"/"pr" is the draft stage; "AB" is a lettered amendment designator
+  # ("A1".."A9", "AA", "AB" ...).
+  draft_amendment = {
+    ((" " / "/") as draft_amendment_separator)
+    ("Fpr" / "pr") as draft_amendment_stage
+    ("A" (1*(%x30-39 / %x41-5A))) as draft_amendment_number
+    [(( ":" / "-") as draft_amendment_year_separator
+      (4*4%x30-39) as draft_amendment_year)]
+  }
   identifier = {
     fragment_identifier
-    / (
+    / (base_identifier [interpretation_sheet] [draft_amendment])
+  }
+  # The base designation without the trailing interpretation-sheet and
+  # draft-amendment suffixes. The EVS grammar imports this spine: the EVS
+  # shop prints the IS suffix as its own level ("EVS-EN 50131-1:2006/
+  # IS1:2009"), so the adopted spine stops before it and leaves it to the
+  # EVS supplement run.
+  base_identifier = {
+    (
       (stage_prefix / publisher)
       [(space adopted_string)]
       [version [(version_year / year)]]
@@ -144,6 +174,32 @@ grammar PubidCenCenelec version "0.3.0" edition 2 {
     accept "HD 21.11 S1:2001"
     accept "HD 603 S1:1994/A3:2007"
     accept "EN 71-1:2011/A1/A2/A3:2021"
+    accept "CLC/TS 50131-2-8:2012/IS1:2014"
+    accept "CLC/TS 50131-2-8:2012 IS1:2014"
+    accept "CLC/TS 50131-2-8:2012 IS1-2014"
+    accept "EN 55013:2013/FprAB:2015"
+    accept "EN 55013:2013 FprAB"
+    example "CLC/TS 50131-2-8:2012/IS1:2014" {
+      publisher: "CLC" type: "TS" number: "50131" year: "2012"
+      interpretation_sheet: "1" interpretation_sheet_year: "2014"
+      interpretation_sheet_separator: "/"
+      interpretation_sheet_year_separator: ":"
+    }
+    example "CLC/TS 50131-2-8:2012 IS1-2014" {
+      interpretation_sheet: "1" interpretation_sheet_year: "2014"
+      interpretation_sheet_separator: " "
+      interpretation_sheet_year_separator: "-"
+    }
+    example "EN 55013:2013/FprAB:2015" {
+      publisher: "EN" number: "55013" year: "2013"
+      draft_amendment_stage: "Fpr" draft_amendment_number: "AB"
+      draft_amendment_year: "2015" draft_amendment_separator: "/"
+      draft_amendment_year_separator: ":"
+    }
+    example "EN 55013:2013 FprAB" {
+      draft_amendment_stage: "Fpr" draft_amendment_number: "AB"
+      draft_amendment_separator: " "
+    }
     reject "nonsense"
   }
 
@@ -175,5 +231,14 @@ grammar PubidCenCenelec version "0.3.0" edition 2 {
     amendment_year -> amendment_year (string)
     fragment_number -> fragment_number (string)
     supplement -> supplements[].supplement (raw)
+    interpretation_sheet -> interpretation_sheet (string)
+    interpretation_sheet_year -> interpretation_sheet_year (string)
+    interpretation_sheet_separator -> interpretation_sheet_separator (string)
+    interpretation_sheet_year_separator -> interpretation_sheet_year_separator (string)
+    draft_amendment_stage -> draft_amendment_stage (string)
+    draft_amendment_number -> draft_amendment_number (string)
+    draft_amendment_year -> draft_amendment_year (string)
+    draft_amendment_separator -> draft_amendment_separator (string)
+    draft_amendment_year_separator -> draft_amendment_year_separator (string)
   }
 }

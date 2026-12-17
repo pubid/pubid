@@ -34,6 +34,30 @@ module Pubid
       attribute :part_separator, :string, default: -> { "-" }
       equality_ignored :part_separator
 
+      # The interpretation sheet of a CEN/CENELEC deliverable (pubid#865):
+      # "CLC/TS 50131-2-8:2012/IS1:2014", also printed "… IS1:2014" and
+      # "… IS1-2014". The ordinal, the sheet year and the printed
+      # separators; the separators are spelling facets, so the same sheet
+      # written with another separator is the same identifier.
+      attribute :interpretation_sheet, :string
+      attribute :interpretation_sheet_year, :string
+      attribute :interpretation_sheet_separator, :string, default: -> { "/" }
+      attribute :interpretation_sheet_year_separator, :string, default: -> { ":" }
+      equality_ignored :interpretation_sheet_separator,
+                       :interpretation_sheet_year_separator
+
+      # The draft-amendment suffix of an EN designation (pubid#866):
+      # "EN 55013:2013/FprAB:2015" and "EN 55013:2013 FprAB". The draft
+      # stage ("Fpr" / "pr"), the lettered amendment designator ("AB",
+      # "A1") and the optional year; the separators are spelling facets.
+      attribute :draft_amendment_stage, :string
+      attribute :draft_amendment_number, :string
+      attribute :draft_amendment_year, :string
+      attribute :draft_amendment_separator, :string, default: -> { "/" }
+      attribute :draft_amendment_year_separator, :string, default: -> { ":" }
+      equality_ignored :draft_amendment_separator,
+                       :draft_amendment_year_separator
+
       # A published European Norm holds no type, stage or typed stage, so a
       # nil one means "published", not "any stage": `EN 1325` is not
       # `prEN 1325`, and `EN 1991` is not `ENV 1991`. The three components

@@ -308,6 +308,7 @@ directory `lib/pubid/tgpp/` (the external flavor key stays `3gpp`).
 | itu | xref:../lib/pubid/itu/urn.adoc[lib/pubid/itu/urn.adoc]
 | jcgm | xref:../lib/pubid/jcgm/urn.adoc[lib/pubid/jcgm/urn.adoc]
 | jis | xref:../lib/pubid/jis/urn.adoc[lib/pubid/jis/urn.adoc]
+| nema | xref:../lib/pubid/nema/urn.adoc[lib/pubid/nema/urn.adoc]
 | nist | xref:../lib/pubid/nist/urn.adoc[lib/pubid/nist/urn.adoc]
 | oasis | xref:../lib/pubid/oasis/urn.adoc[lib/pubid/oasis/urn.adoc]
 | ogc | xref:../lib/pubid/ogc/urn.adoc[lib/pubid/ogc/urn.adoc]

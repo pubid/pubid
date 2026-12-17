@@ -8,9 +8,10 @@ RSpec.describe Pubid::JOINT_PREFIXES do
       iso: %w[ISO/IEC IEC/ISO ISO/IEC/IEEE ISO/IEEE],
       iec: %w[ISO/IEC IEC/ISO ISO/IEC/IEEE IEC/IEEE],
       ieee: %w[ISO/IEC/IEEE ISO/IEEE IEC/IEEE],
-      ansi: %w[ANSI/ASHRAE ANSI/AMCA],
+      ansi: %w[ANSI/ASHRAE ANSI/AMCA ANSI/NEMA],
       ashrae: %w[ANSI/ASHRAE],
       amca: %w[ANSI/AMCA],
+      nema: %w[ANSI/NEMA],
     )
   end
 

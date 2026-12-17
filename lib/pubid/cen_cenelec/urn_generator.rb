@@ -133,6 +133,27 @@ module Pubid
           end
         end
 
+        # The interpretation sheet ("CLC/TS 50131-2-8:2012/IS1:2014" →
+        # urn:cen:clc:ts:50131-2-8:2012:is:1:2014): the EVS supplement
+        # vocabulary's own word for the IS face.
+        if (sheet = maybe(:interpretation_sheet))
+          parts << "is" << sheet.to_s
+          sheet_year = maybe(:interpretation_sheet_year)
+          parts << sheet_year.to_s if sheet_year
+        end
+
+        # The draft-amendment suffix ("EN 55013:2013/FprAB:2015" →
+        # urn:cen:en:55013:2013:amd:AB:2015:stage.final_proposal): the
+        # amendment word and designator as an amendment carries them, the
+        # draft stage as the document's own stage segment writes it.
+        if (amd_number = maybe(:draft_amendment_number))
+          parts << "amd" << amd_number.to_s
+          amd_year = maybe(:draft_amendment_year)
+          parts << amd_year.to_s if amd_year
+          stage_code = draft_amendment_stage_code(maybe(:draft_amendment_stage))
+          parts << "stage.#{stage_code}" if stage_code
+        end
+
         languages = maybe(:languages)
         if languages&.any?
           lang_codes = languages.map(&:code).join(",")
@@ -140,6 +161,16 @@ module Pubid
         end
 
         parts.join(":")
+      end
+
+      # The stage code a draft-amendment stage prefix maps to, in the
+      # vocabulary the document stage segment uses: Fpr is the final
+      # proposal stage (FprEN), pr the proposal stage (prEN).
+      def draft_amendment_stage_code(stage)
+        case stage.to_s
+        when "Fpr" then "final_proposal"
+        when "pr" then "proposal"
+        end
       end
 
       def type_component
