@@ -34,6 +34,7 @@ module Pubid
       facet "s_prefix", "sp", kind: :bool
       facet "part_separator", "partsep"
       facet "d_prefix", "dp", kind: :bool
+      facet "joint", "joint", kind: :bool
 
       type "pubid:cie:bundle", "bundle"
       type "pubid:cie:conference", "c"

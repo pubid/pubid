@@ -35,7 +35,7 @@ Atoms, canonical order: `co-` (`copublisher`), `part-` (`part`), `year-` (`year`
 
 Nested identifiers: `ids-(…)` (`ids`, ids).
 
-Facet candidates (spelling-only): `s_prefix`, `part_separator`, `d_prefix`.
+Facet candidates (spelling-only): `s_prefix`, `part_separator`, `d_prefix`, `joint`.
 
 *Landed (issue #670) as drafted*, with the facet set above (bool facets for
 the `S`/`D` prefixes) and the draft's one gap closed: the translation year

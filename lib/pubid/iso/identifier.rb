@@ -100,7 +100,7 @@ module Pubid
       # polymorphic `_type`, so the shared polymorphic_type_map needs it
       # explicitly (see Pubid::Identifier#additional_identifier_classes).
       def self.additional_identifier_classes
-        [Pubid::Iso::BundledIdentifier]
+        [Pubid::Iso::BundledIdentifier, Pubid::Iso::CombinedIdentifier]
       end
       private_class_method :additional_identifier_classes
 

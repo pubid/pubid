@@ -191,6 +191,12 @@ module Pubid
           return build_joint_identifier(parsed_hash, all_parts)
         end
 
+        # Joint ISO/CIE identifier (ISO 11664-4:2008(E) | CIE S 014-4/E:2007):
+        # the CIE side was captured whole and is parsed by Pubid::Cie.
+        if parsed_hash.key?(:cie_identifier)
+          return build_joint_cie_identifier(parsed_hash, all_parts)
+        end
+
         # Directive supplement (ISO/IEC DIR 1 ISO SUP): the dsupp_* fields
         # are the supplement's, the plain fields its base directive's.
         if parsed_hash.key?(:dsupp_type_with_stage)
@@ -301,6 +307,21 @@ module Pubid
         end
 
         inner = { base: base_fields, joint_identifier: idf_fields }
+        inner[:all_parts] = all_parts if all_parts
+        build(inner)
+      end
+
+      # "ISO 11664-4:2008(E) | CIE S 014-4/E:2007": the ISO side is the
+      # combined identifier's base; the CIE side is parsed by its own flavor.
+      def build_joint_cie_identifier(hash, all_parts)
+        cie_reference = hash.delete(:cie_identifier)
+        inner = {
+          base: hash,
+          joint_identifier: {
+            publisher: "CIE",
+            cie_reference: cie_reference,
+          },
+        }
         inner[:all_parts] = all_parts if all_parts
         build(inner)
       end
@@ -574,6 +595,8 @@ module Pubid
           case value[:publisher]
           when "IDF"
             Pubid::Idf.build_from_parse(value)
+          when "CIE"
+            Pubid::Cie.parse(value[:cie_reference])
           end
 
         when :subgroup
