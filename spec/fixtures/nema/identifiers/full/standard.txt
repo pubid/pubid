@@ -1,0 +1,14 @@
+# NEMA designations (pubid#863)
+#
+# The NEMA Standards Store and ANSI co-publisher designations: the series
+# forms (MG, MW), the ANSI joint prefix (slash and the store's space form),
+# the dotted C78 series, the "Standard" keyword and the reaffirmation /
+# supersession marks.
+
+NEMA MG 10070-2026
+ANSI NEMA MW 01000-2025
+ANSI/NEMA C78.377-2017 (R2024)
+ANSI/ASHRAE/NEMA Standard 201-2016 (RA2020)
+NEMA 250-2014
+NEMA MG 1-2016
+ANSI/NEMA C78.377-2017

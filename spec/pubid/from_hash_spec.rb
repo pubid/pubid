@@ -63,6 +63,7 @@ RSpec.describe "Pubid.from_hash" do
     "itu" => "ITU-T G.711",
     "jcgm" => "JCGM 100:2008/Amd 1",
     "jis" => "JIS A 0001:1999",
+    "nema" => "NEMA MG 10070-2026",
     "nist" => "NIST IR 88-4008",
     "niso" => "NISO RP-30-2020",
     "oasis" => "OASIS EDXL",

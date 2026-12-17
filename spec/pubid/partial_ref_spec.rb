@@ -62,6 +62,8 @@ RSpec.describe "partial reference parsing (cross-flavor)" do
     "iana" => { ref: "IANA calipso", omits: [] },
     "xsf" => { ref: "XEP 0001", omits: [] },
     "bsh" => { ref: "BSH 20061", omits: [] },
+    # NEMA: the edition year is the separable trailing component.
+    "nema" => { ref: "NEMA MG 10070", omits: [:year] },
     # NISO: the edition year is the separable trailing component.
     "niso" => { ref: "NISO RP-30", omits: [:year] },
     "ietf" => { ref: "STD 3", omits: [] },

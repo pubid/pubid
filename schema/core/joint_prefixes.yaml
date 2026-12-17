@@ -22,7 +22,10 @@ joint_prefixes:
   ansi:
     - ANSI/ASHRAE
     - ANSI/AMCA
+    - ANSI/NEMA
   ashrae:
     - ANSI/ASHRAE
   amca:
     - ANSI/AMCA
+  nema:
+    - ANSI/NEMA

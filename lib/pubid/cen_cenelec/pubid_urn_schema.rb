@@ -39,10 +39,26 @@ module Pubid
       # since the wave-2 edition fix, so the URN places it too. Appended
       # last so no existing URN moves.
       atom "edition", "ed"
+      # The interpretation sheet (pubid#865, "CLC/TS 50131-2-8:2012/
+      # IS1:2014") and the draft-amendment suffix (pubid#866, "EN 55013:
+      # 2013/FprAB:2015") sit after the edition. Appended so no existing
+      # URN moves.
+      atom "interpretation_sheet", "is"
+      atom "interpretation_sheet_year", "isyear"
+      atom "draft_amendment_stage", "damdstage"
+      atom "draft_amendment_number", "damdnum"
+      atom "draft_amendment_year", "damdyear"
 
       # The printed part separator ("HD 21.11" against "HD 60364-4-42"): a
       # spelling facet, so it rides the trailing facet group.
       facet "part_separator", "partsep"
+      # The interpretation-sheet and draft-amendment joins are spelling
+      # facets too ("/IS1:2014" against " IS1-2014", "/FprAB:2015" against
+      # " FprAB").
+      facet "interpretation_sheet_separator", "issep"
+      facet "interpretation_sheet_year_separator", "isyearsep"
+      facet "draft_amendment_separator", "damdsep"
+      facet "draft_amendment_year_separator", "damdyearsep"
 
       type "pubid:cencenelec:adopted-european-norm", "aen", core: []
       type "pubid:cencenelec:amendment", "amd"

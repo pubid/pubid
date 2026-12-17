@@ -158,6 +158,26 @@ module Pubid
           result += " #{ed}" if ed
         end
 
+        # The interpretation sheet ("CLC/TS 50131-2-8:2012/IS1:2014") and
+        # the draft-amendment suffix ("EN 55013:2013/FprAB:2015") print
+        # after the edition in the grammar's order, with their separators.
+        if id.interpretation_sheet
+          sep = id.interpretation_sheet_separator || "/"
+          result += "#{sep}IS#{id.interpretation_sheet}"
+          if id.interpretation_sheet_year
+            ysep = id.interpretation_sheet_year_separator || ":"
+            result += "#{ysep}#{id.interpretation_sheet_year}"
+          end
+        end
+        if id.draft_amendment_number
+          sep = id.draft_amendment_separator || "/"
+          result += "#{sep}#{id.draft_amendment_stage}#{id.draft_amendment_number}"
+          if id.draft_amendment_year
+            ysep = id.draft_amendment_year_separator || ":"
+            result += "#{ysep}#{id.draft_amendment_year}"
+          end
+        end
+
         result
       end
 

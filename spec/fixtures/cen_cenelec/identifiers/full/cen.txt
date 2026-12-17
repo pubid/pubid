@@ -174,8 +174,8 @@ ENV ISO/TR 13843:2001
 ENV ISO/TR 13843:2001
 
 # The relaton CEN flavor corpus: the search hits and related documents in its
-# VCR cassettes, and the references its specs query. "prEN 13306 rev",
-# "prEN 285 rev" and "EN 285:2015/FprA1" are grammar gaps.
+# VCR cassettes, and the references its specs query. "prEN 13306 rev"
+# and "prEN 285 rev" are grammar gaps.
 CEN ISO/TS 21003-7:2008
 CEN ISO/TS 21003-7:2008/A1:2010
 CEN ISO/TS 21003-7:2019
@@ -262,3 +262,14 @@ EN 10160:1999
 prEN 10160
 EN 1330-4
 EN 473
+
+# Interpretation sheets (pubid#865) and the draft-amendment suffix
+# (pubid#866)
+CLC/TS 50131-2-8:2012 IS1:2014
+CLC/TS 50131-2-8:2012/IS1:2014
+CLC/TS 50131-2-8:2012 IS1-2014
+EN 55013:2013/FprAB:2015
+EN 55013:2013 FprAB
+# ETSI copublisher and the ETSI version suffix (wave 2)
+CEN/CLC/ETSI/TR 101551:2026
+EN 302 326-2 V2.2.1:2026

@@ -508,6 +508,20 @@ Lookup: type code -> identifier class
 ### `parse(identifier)`
 
 Parse a JIS identifier string
+## `Pubid::Nema`
+
+### `all_typed_stages`
+
+Build typed stage index from identifier types
+### `locate_stage(abbr)`
+
+Lookup: abbreviation -> typed stage
+### `locate_type(code)`
+
+Lookup: type code -> identifier class
+### `parse(identifier)`
+
+Parse a NEMA identifier string
 ## `Pubid::Niso`
 
 ### `all_typed_stages`

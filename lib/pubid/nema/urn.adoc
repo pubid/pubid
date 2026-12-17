@@ -1,0 +1,34 @@
+[[urn-nema]]
+= NEMA URN schemes
+
+This file is the single home of the NEMA (`nema`) flavor's URN
+documentation — the per-flavor split of the former `docs/URN-SCHEMES.adoc`.
+The index that links every flavor's file is `docs/URN-SCHEMES.adoc`.
+
+Namespace: `urn:pubid:nema:` (the `_type` flavor segment).
+
+Official URN: none registered; `to_urn` emits a pubid-invented form
+(`urn:nema:10070:2026:series.MG:standard`).
+
+[cols="3,1,1,4",options="header"]
+|===
+| `_type` | token | core | example
+| `pubid:nema:identifier` | `id` | number | —
+| `pubid:nema:standard` | `std` | number | `NEMA MG 10070-2026`
+|===
+
+Atoms, canonical order: `series-` (`series`), `year-` (`year`),
+`affirm-` (`affirmation_kind`), `affirmyear-` (`affirmation_year`),
+`co-` (`copublishers.*.body`, list), `pub-` (`publisher.body`).
+
+Facets: `seriessep` (`series_separator`), `datesep` (`date_separator`),
+`stdword` (`standard_keyword`).
+
+Examples:
+
+----
+NEMA MG 10070-2026                    → urn:pubid:nema:std:10070:series-MG:year-2026
+ANSI/NEMA C78.377-2017 (R2024)        → urn:pubid:nema:std:377:series-C78:year-2017:affirm-R:affirmyear-2024:co-ANSI:f:0.seriessep-.
+ANSI/ASHRAE/NEMA Standard 201-2016 (RA2020)
+  → urn:pubid:nema:std:201:year-2016:affirm-RA:affirmyear-2020:co-ANSI,ASHRAE:f:0.stdword-Standard
+----

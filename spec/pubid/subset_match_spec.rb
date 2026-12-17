@@ -60,6 +60,7 @@ SUBSET_PAIRS = {
   "iana" => { ref: "IANA calipso", candidate: "IANA calipso" },
   "xsf" => { ref: "XEP 0001", candidate: "XEP 0001" },
   "bsh" => { ref: "BSH 20061", candidate: "BSH 20061" },
+  "nema" => { ref: "NEMA MG 10070", candidate: "NEMA MG 10070-2026" },
   "niso" => { ref: "NISO RP-30", candidate: "NISO RP-30-2020" },
   "ietf" => { ref: "STD 3", candidate: "STD 3" },
   "ccsds" => { ref: "CCSDS 121.0-B-1", candidate: "CCSDS 121.0-B-1" },

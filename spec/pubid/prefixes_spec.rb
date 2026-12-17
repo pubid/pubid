@@ -97,6 +97,11 @@ RSpec.describe "Flavor prefixes API" do
       expect(Pubid::Ansi.prefixes).to include("ANSI/AMCA")
       expect(Pubid::Amca.prefixes).to include("ANSI/AMCA")
     end
+
+    it "lists ANSI/NEMA under both ANSI and NEMA" do
+      expect(Pubid::Ansi.prefixes).to include("ANSI/NEMA")
+      expect(Pubid::Nema.prefixes).to include("ANSI/NEMA")
+    end
   end
 
   describe "exclusion policy" do

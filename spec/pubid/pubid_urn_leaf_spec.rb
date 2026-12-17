@@ -40,6 +40,11 @@ RSpec.describe "the pubid-scheme URN leaf waves" do
     ["niso", "NISO RP-30-2020", "urn:pubid:niso:rp:30:year-2020"],
     ["niso", "NISO RP-2005-02", "urn:pubid:niso:rp:02:year-2005:f:0.yearfirst-true"],
     ["niso", "NISO TR-06-2017", "urn:pubid:niso:tr:06:year-2017"],
+    ["nema", "NEMA MG 10070-2026",
+     "urn:pubid:nema:std:10070:series-MG:year-2026"],
+    ["nema", "ANSI/NEMA C78.377-2017 (R2024)",
+     "urn:pubid:nema:std:377:series-C78:year-2017:affirm-R:affirmyear-2024:" \
+     "co-ANSI:f:0.seriessep-."],
     ["calconnect", "CC 11001:2024", "urn:pubid:calconnect:std:11001:year-2024"],
     ["easc", "ПМГ В 31-2001",
      "urn:pubid:easc:pmg:31:series-PMG:year-2001:variant-V"],

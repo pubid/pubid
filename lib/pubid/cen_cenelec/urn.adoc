@@ -72,3 +72,19 @@ The harmonization document's sheet column (pubid#826) has its atom:
 printed part separator is a facet (`partsep`): `HD 21.11 S1:2001` is
 `urn:pubid:cencenelec:hd:21:part-11:sheet-1:year-2001:f:0.partsep-.`, and the
 same document written `HD 21-11 S1:2001` differs in that facet only.
+
+The interpretation sheet (pubid#865) and the draft-amendment suffix
+(pubid#866) carry the atoms `is-` (`interpretation_sheet`), `isyear-`
+(`interpretation_sheet_year`), `damdstage-` (`draft_amendment_stage`),
+`damdnum-` (`draft_amendment_number`) and `damdyear-`
+(`draft_amendment_year`), placed after `ed-` so no existing URN moves, and
+the spelling facets `issep`, `isyearsep`, `damdsep`, `damdyearsep`:
+
+`CLC/TS 50131-2-8:2012/IS1:2014` →
+`urn:pubid:cencenelec:ts:50131:pub-CLC:part-2-8:year-2012:is-1:isyear-2014`;
+`EN 55013:2013/FprAB:2015` →
+`urn:pubid:cencenelec:en:55013:year-2013:damdstage-Fpr:damdnum-AB:damdyear-2015`.
+
+The `to_urn` (legacy `urn:cen:` form) carries the same identity:
+`urn:cen:clc:50131-2-8:2012:is:1:2014` and
+`urn:cen:en:55013:2013:amd:AB:2015:stage.final_proposal`.

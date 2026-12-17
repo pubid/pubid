@@ -276,6 +276,7 @@ module Pubid
   autoload :Itu, "pubid/itu"
   autoload :Jcgm, "pubid/jcgm"
   autoload :Jis, "pubid/jis"
+  autoload :Nema, "pubid/nema"
   autoload :Nist, "pubid/nist"
   autoload :Niso, "pubid/niso"
   autoload :Oasis, "pubid/oasis"
