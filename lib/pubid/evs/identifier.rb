@@ -99,6 +99,19 @@ module Pubid
         render(format: :human, **opts)
       end
 
+      # The EVS-level supplements are value objects (`Supplement`), not
+      # identifiers, so `Pubid::Identifier#exclude` never recurses into them.
+      # `:supplement_year` clears each supplement's own year (every kind,
+      # the same key pubid-ts `supplementUndatedNorm` builds); a bare
+      # `:year` keeps them, as it keeps an amendment's own year.
+      def exclude(*args)
+        result = super
+        return result unless args.include?(:supplement_year)
+
+        result.supplements = result.supplements.map { |s| strip_year(s) }
+        result
+      end
+
       # Every EVS form starts with the `EVS` publisher, welded to an adopted
       # designation by a dash (`EVS-EN 18216:2026`); `with_publisher: false`
       # leaves the adopted designation (`EN 18216:2026`).
@@ -126,6 +139,17 @@ module Pubid
       # The first supplement of the list that the block selects.
       def first_supplement(&selector)
         supplements.find(&selector)
+      end
+
+      def strip_year(supplement)
+        return supplement unless supplement.year
+
+        Supplement.new(
+          separator: supplement.separator,
+          kind: supplement.kind,
+          number: supplement.number,
+          year: nil,
+        )
       end
     end
   end
