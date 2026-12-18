@@ -146,15 +146,29 @@ module Pubid
       ),
     ].freeze
 
-    # Default typed stage for when no match is found
-    DEFAULT_TYPED_STAGE = Pubid::Components::TypedStage.new(
+    # Default typed stage for when no match is found. The attributes are
+    # frozen; the builder hands out a fresh instance every time, because
+    # lutaml's delta tracking (0.12.17+) writes parent links onto nested
+    # models when rendering, which raises FrozenError on a shared frozen
+    # instance.
+    DEFAULT_TYPED_STAGE_ATTRIBUTES = {
       code: :puben,
       stage_code: :published,
       type_code: :en,
-      abbr: ["EN"],
+      abbr: ["EN"].freeze,
       name: "European Norm",
-      harmonized_stages: %w[60.00 60.60],
+      harmonized_stages: %w[60.00 60.60].freeze,
+    }.freeze
+
+    DEFAULT_TYPED_STAGE = Pubid::Components::TypedStage.new(
+      **DEFAULT_TYPED_STAGE_ATTRIBUTES,
     ).freeze
+
+    def self.default_typed_stage
+      Pubid::Components::TypedStage.new(
+        **DEFAULT_TYPED_STAGE_ATTRIBUTES,
+      )
+    end
 
     def self.parse(identifier)
       unless identifier.is_a?(String)

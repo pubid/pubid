@@ -5,14 +5,28 @@ module Pubid
     class Builder < Pubid::Builder::Base
       # Default typed stage used when an abbreviation lookup yields no match.
       # Empty/unknown abbreviations fall back to the published British Standard.
-      DEFAULT_TYPED_STAGE = Pubid::Components::TypedStage.new(
+      # The attributes are frozen; the builder hands out a fresh instance
+      # every time, because lutaml's delta tracking (0.12.17+) writes parent
+      # links onto nested models when rendering, which raises FrozenError on
+      # a shared frozen instance.
+      DEFAULT_TYPED_STAGE_ATTRIBUTES = {
         code: :pubbs,
         stage_code: :published,
         type_code: :bs,
-        abbr: ["BS"],
+        abbr: ["BS"].freeze,
         name: "British Standard",
-        harmonized_stages: %w[60.00 60.60],
+        harmonized_stages: %w[60.00 60.60].freeze,
+      }.freeze
+
+      DEFAULT_TYPED_STAGE = Pubid::Components::TypedStage.new(
+        **DEFAULT_TYPED_STAGE_ATTRIBUTES,
       ).freeze
+
+      def self.default_typed_stage
+        Pubid::Components::TypedStage.new(
+          **DEFAULT_TYPED_STAGE_ATTRIBUTES,
+        )
+      end
 
       def self.build(parsed_data)
         new.build(parsed_data)
@@ -1025,7 +1039,7 @@ module Pubid
         # Use type to determine class via Pubid::Bsi.locate_stage / locate_type.
         # Unknown abbreviations fall back to DEFAULT_TYPED_STAGE (published BS).
         type_str = parsed_hash[:type] || parsed_hash[:stage] || ""
-        typed_stage = Bsi.locate_stage(type_str.to_s.upcase) || DEFAULT_TYPED_STAGE
+        typed_stage = Bsi.locate_stage(type_str.to_s.upcase) || self.class.default_typed_stage
         Bsi.locate_type(typed_stage.type_code) || Identifiers::BritishStandard
       end
 
@@ -1034,7 +1048,7 @@ module Pubid
         when :type
           # Lookup from register via Pubid::Bsi.locate_stage.
           # Unknown abbreviations fall back to DEFAULT_TYPED_STAGE (published BS).
-          typed_stage = Bsi.locate_stage(value.to_s.upcase) || DEFAULT_TYPED_STAGE
+          typed_stage = Bsi.locate_stage(value.to_s.upcase) || self.class.default_typed_stage
           {
             stage: typed_stage.to_stage,
             type: typed_stage.to_type,
