@@ -6,8 +6,9 @@ require "spec_helper"
 # (pubid-grammar#187; the IEC side of the relaton-data-iec index-gap round
 # 2026-12-13): working-programme rows with a truncated or committee-scoped
 # designation, the database marker after the edition, the doubled Guide
-# word and the spelled-out edition inside the designation. The malformed
-# source records stay rejected.
+# word, the spelled-out edition inside the designation and the webstore's
+# doubled copublisher slash (owner ruling 2026-12-18). A serialized
+# parse tree printed in the identifier's place stays rejected.
 RSpec.describe "IEC index-gap rows" do
   def parse(str)
     Pubid::Iec.parse(str)
@@ -144,13 +145,32 @@ RSpec.describe "IEC index-gap rows" do
     end
   end
 
+  describe "the webstore's doubled copublisher slash" do
+    # The project pages print a doubled slash between the joint
+    # publishers (relaton-data-iec#18 residual): read as the single-slash
+    # joint face.
+    {
+      "IEC//IEEE// 63195-2 ED2" => "IEC/IEEE 63195-2 ED2",
+      "IEC//IEEE// 63195-3 ED1" => "IEC/IEEE 63195-3 ED1",
+      "IEC//IEEE// 63195-4 ED1" => "IEC/IEEE 63195-4 ED1",
+      "IEC//IEEE// 63480 ED1" => "IEC/IEEE 63480 ED1",
+      "IEC//IEEE/// PAS 62209-5 ED1" => "IEC/IEEE PAS 62209-5 ED1",
+      "ISO//IEC// 14763-6 ED1" => "ISO/IEC 14763-6 ED1",
+      "ISO//IEC// 30153 ED1" => "ISO/IEC 30153 ED1",
+      "ISO//IEC// 30208 ED1" => "ISO/IEC 30208 ED1",
+      "ISO//IEC// 40173 ED1" => "ISO/IEC 40173 ED1",
+    }.each do |input, canonical|
+      it "reads #{input}" do
+        id = parse(input)
+        expect(id.to_s).to eq(canonical)
+        expect(parse(id.to_s).to_hash).to eq(id.to_hash)
+      end
+    end
+  end
+
   describe "the malformed source records stay rejected" do
-    # A relaton-data-iec rendering artifact (the doubled copublisher
-    # separator) and a serialized parse tree printed in the identifier's
-    # place.
+    # A serialized parse tree printed in the identifier's place.
     [
-      "IEC//IEEE// 63195-2 ED2", "IEC//IEEE/// PAS 62209-5 ED1",
-      "ISO//IEC// 14763-6 ED1",
       'IEC [{digit: "6"}, {digit: "0"}]/FRAG[{digit: "1"}] ED4'
     ].each do |bad|
       it bad do
