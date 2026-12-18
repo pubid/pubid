@@ -166,6 +166,13 @@ each cited product page's printed `h1` recorded.
   consolidated bundle inside `base`); the EVS list holds only what the spine
   leaves behind — that is why `+A1+NA+A2:2021` splits into a CEN bundle
   (`+A1`) and two EVS supplements (`+NA`, `+A2:2021`).
+- **`exclude(:supplement_year)` clears every own supplement's year**
+  (`Pubid::Evs::Identifier#exclude`): `Supplement` is a value object, not a
+  `Pubid::Identifier`, so the generic `#exclude` recursion never reached it
+  (pubid#871). `EVS 807:2016+A1+A2:2022` gives `EVS 807+A1+A2`; a bare
+  `:year` keeps the supplement years (`EVS 807+A1+A2:2022`), like a CEN/BSI
+  amendment's own year. Every kind is cleared, matching pubid-ts
+  `supplementUndatedNorm`.
 
 **The mixed run was silently truncating** (`EVS-EN 13480-2:2017+A1+A2+A3+A7:
 2020/A8:2021`, attested twice): `cen_cenelec/builder.rb` read a run with ANY
