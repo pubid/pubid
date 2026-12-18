@@ -243,7 +243,7 @@ module Pubid
 
         # Use type or stage to determine class via the module's registry
         type_or_stage = parsed_hash[:type_with_stage] || parsed_hash[:type] || parsed_hash[:stage] || ""
-        typed_stage = CenCenelec.locate_stage(type_or_stage) || CenCenelec::DEFAULT_TYPED_STAGE
+        typed_stage = CenCenelec.locate_stage(type_or_stage) || CenCenelec.default_typed_stage
         CenCenelec.locate_type(typed_stage.type_code) || Identifiers::EuropeanNorm
       end
 
@@ -251,7 +251,7 @@ module Pubid
         case type
         when :type_with_stage
           # Lookup from register
-          typed_stage = CenCenelec.locate_stage(value.to_s) || CenCenelec::DEFAULT_TYPED_STAGE
+          typed_stage = CenCenelec.locate_stage(value.to_s) || CenCenelec.default_typed_stage
           {
             stage: typed_stage.to_stage,
             type: typed_stage.to_type,
@@ -315,7 +315,7 @@ module Pubid
 
         when :stage
           # Lookup stage in TYPED_STAGES register
-          typed_stage = CenCenelec.locate_stage(value.to_s) || CenCenelec::DEFAULT_TYPED_STAGE
+          typed_stage = CenCenelec.locate_stage(value.to_s) || CenCenelec.default_typed_stage
           {
             stage: typed_stage.to_stage,
             typed_stage: typed_stage,
