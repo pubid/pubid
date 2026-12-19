@@ -241,7 +241,13 @@ module Pubid
         draft = draft_stage_abbr(id)
         publishers[0] = draft if draft
         result = publishers.join("/")
-        result += " #{id.adopted}" if id.adopted
+        if id.adopted
+          adopted = id.adopted.to_s
+          # The implicit adoption prints the bare EN face (pubid#874):
+          # "EN 60065:2014", without the IEC token of the explicit form.
+          adopted = adopted.sub(/\AIEC\s+/, "") if id.implicit_adoption
+          result += " #{adopted}"
+        end
         # The ETSI version tail of an adoption ("EN ISO 10993-4 V2:2017"):
         # the version capture carries its own leading space, the date rides
         # the shared Components::Date.

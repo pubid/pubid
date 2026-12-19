@@ -88,3 +88,9 @@ the spelling facets `issep`, `isyearsep`, `damdsep`, `damdyearsep`:
 The `to_urn` (legacy `urn:cen:` form) carries the same identity:
 `urn:cen:clc:50131-2-8:2012:is:1:2014` and
 `urn:cen:en:55013:2013:amd:AB:2015:stage.final_proposal`.
+
+The implicit IEC adoption's printed bare-EN face (pubid#874) is the boolean
+facet `implicit`: `EN 60065:2014` keeps the adopted IEC identity and URN
+(`urn:cen:en:iec:60065:2014`) and renders as printed, while the explicit
+`EN IEC 60065:2014` renders the IEC token. Its pubid URN is
+`urn:pubid:cencenelec:aen:adopted-(iec:is:60065:year-2014):f:0.implicit-true`.

@@ -13,6 +13,16 @@ module Pubid
 
       private
 
+      # The adoption face: the implicit IEC adoption prints the
+      # bare EN designation (pubid#874): no "IEC" token.
+      def view_adopted(root)
+        adopted = root.respond_to?(:adopted) ? root.adopted : nil
+        return nil unless adopted
+
+        text = adopted.to_s
+        root.respond_to?(:implicit_adoption) && root.implicit_adoption ? text.sub(/\AIEC\s+/, "") : text
+      end
+
       # The field view: a wrapper reads through to the wrapped
       # standard and composes the printed run once — the standalone
       # chain behind its slash, the consolidated members behind the
@@ -48,7 +58,7 @@ module Pubid
           part: root.part,
           version: root.version,
           year: root.date&.year,
-          adopted: root.respond_to?(:adopted) ? root.adopted : nil,
+          adopted: view_adopted(root),
         }
         view[:supplements] = run.empty? ? nil : run
         view[:fragment_number] = frag

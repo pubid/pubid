@@ -15,6 +15,14 @@ module Pubid
         # identifier, never a CEN one.
         attribute :adopted, ::Pubid::Identifier, polymorphic: true
 
+        # The printed adoption face (pubid#874): the input wrote the bare
+        # EN designation ("EN 60065:2014") without the "IEC" token the
+        # adoption prints. The identifier stays the adoption of the IEC
+        # document (same hash, URN and equality as "EN IEC 60065:2014");
+        # this spelling facet makes `to_s` render the printed form.
+        attribute :implicit_adoption, :boolean
+        equality_ignored :implicit_adoption
+
         # Override self.type to return nil so that AdoptedEuropeanNorm is NOT
         # registered as a type in CenCenelec.identifier_types. The class is a
         # polymorphic wrapper that wraps an adopted ISO/IEC identifier under an

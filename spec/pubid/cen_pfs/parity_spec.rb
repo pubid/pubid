@@ -2,14 +2,14 @@
 
 # The cen_pfs parity gate (pubid/pubid#706 §4 + pubid-grammar#121): the
 # PFS-compiled `cen_pfs` flavor versus the coded `Pubid::CenCenelec` over
-# the FULL corpus inventory (189 pass rows, every payload file). Drift is
+# the FULL corpus inventory (190 pass rows, every payload file). Drift is
 # a defect in the DEFINITION (pubid-grammar's definitions/cen.pfs) or the
 # compiler — never a reason to relax an expectation here.
 #
 # Measured parity, per surface (2026-11, parsanol 1.3.126, compiler with
 # the six #121 declared-emission features):
 #
-#   absorb        189 / 189  (100% — the phase-2 composition carried 55;
+#   absorb        190 / 190  (100% — the phase-2 composition carried 55;
 #                 the 134 pinned rows absorbed on the six features:
 #                 multi-type emission, the prEN/FprEN draft stages, cen's
 #                 wrapper shapes, the adopted-base dispatch, the
@@ -118,7 +118,7 @@ RSpec.describe "Pubid::CenPfs parity with the coded Pubid::CenCenelec" do
   # conservation, so a new payload file (or a new row in one) must enter
   # the ledger consciously.
   LEDGER = {
-    "adopted_european_norm" => 17,
+    "adopted_european_norm" => 18,
     "amendment" => 15,
     "cen_report" => 22,
     "cen_workshop_agreement" => 1,
@@ -147,7 +147,7 @@ RSpec.describe "Pubid::CenPfs parity with the coded Pubid::CenCenelec" do
   it "absorbs every corpus row byte-identically (zero rows pinned)" do
     absorbed_total = measured.values.sum { |g| g[:absorbed].size }
     unabsorbed_total = measured.values.sum { |g| g[:unabsorbed].size }
-    expect(absorbed_total).to eq(189)
+    expect(absorbed_total).to eq(190)
     expect(unabsorbed_total).to be_zero
   end
 

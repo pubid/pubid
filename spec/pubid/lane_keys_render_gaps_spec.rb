@@ -15,13 +15,13 @@ RSpec.describe "lane keys" do
 
   describe "an implicit IEC adoption keeps the year" do
     {
-      Pubid::CenCenelec => ["EN 60052:2003", "EN IEC 60052:2003",
-                            "EN IEC 60052"],
-      Pubid::CenPfs => ["EN 60052:2003", "EN IEC 60052:2003", "EN IEC 60052"],
-      Pubid::Evs => ["EVS-EN 60052:2003", "EVS-EN IEC 60052:2003",
-                     "EVS-EN IEC 60052"],
-      Pubid::Bsi => ["BS EN 60477:1999", "BS EN IEC 60477:1999",
-                     "BS EN IEC 60477"],
+      Pubid::CenCenelec => ["EN 60052:2003", "EN 60052:2003",
+                            "EN 60052"],
+      Pubid::CenPfs => ["EN 60052:2003", "EN 60052:2003", "EN 60052"],
+      Pubid::Evs => ["EVS-EN 60052:2003", "EVS-EN 60052:2003",
+                     "EVS-EN 60052"],
+      Pubid::Bsi => ["BS EN 60477:1999", "BS EN 60477:1999",
+                     "BS EN 60477"],
     }.each do |flavor, (input, dated, undated_key)|
       it "#{flavor.name}: #{input}" do
         id = flavor.parse(input)
@@ -34,12 +34,14 @@ RSpec.describe "lane keys" do
     it "puts the year on the adopted IEC record, as the explicit form does" do
       implicit = Pubid::CenCenelec.parse("EN 60052:2003")
       explicit = Pubid::CenCenelec.parse("EN IEC 60052:2003")
-      expect(implicit.to_hash).to eq(explicit.to_hash)
+      expect(implicit.exclude(:implicit_adoption).to_hash)
+        .to eq(explicit.to_hash)
+      expect(implicit).to eq(explicit)
     end
 
     it "keeps the base year of a BSI consolidated implicit adoption" do
       id = Pubid::Bsi.parse("BS EN 60065:2014+A11:2017")
-      expect(id.to_s).to eq("BS EN IEC 60065:2014+A11:2017")
+      expect(id.to_s).to eq("BS EN 60065:2014+A11:2017")
     end
 
     it "gives two editions two dated keys" do

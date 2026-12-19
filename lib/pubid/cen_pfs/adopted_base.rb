@@ -37,7 +37,8 @@ module Pubid
 
         # The implicit adoption probe: an EN with a bare IEC-range number,
         # no parts and no supplements, adopts the corresponding IEC
-        # standard (the coded builder's own guard). nil otherwise.
+        # standard (the coded builder's own guard). nil otherwise. The
+        # wrapper carries the printed-face facet (pubid#874).
         def implicit(builder, data)
           return nil unless implicit_adoption?(builder, data)
 
@@ -46,6 +47,7 @@ module Pubid
           return nil unless IMPLICIT_IEC_RANGE.cover?(number.to_i)
 
           Identifiers::AdoptedEuropeanNorm.new(
+            implicit_adoption: true,
             adopted: Pubid::Iec.parse(
               implicit_iec_reference(number, builder.unwrap(data[:year])),
             ),

@@ -423,6 +423,7 @@ module Pubid
 
         # The publisher is the "EN" default.
         Identifiers::AdoptedEuropeanNorm.new(
+          implicit_adoption: true,
           adopted: Pubid::Iec.parse(
             implicit_iec_reference(num_str, data[:year]),
           ),
