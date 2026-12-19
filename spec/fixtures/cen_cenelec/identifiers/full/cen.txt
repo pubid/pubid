@@ -273,3 +273,5 @@ EN 55013:2013 FprAB
 # ETSI copublisher and the ETSI version suffix (wave 2)
 CEN/CLC/ETSI/TR 101551:2026
 EN 302 326-2 V2.2.1:2026
+# The implicit IEC adoption prints the bare EN face (pubid#874)
+EN 60065:2014

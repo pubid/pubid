@@ -59,6 +59,9 @@ module Pubid
       facet "interpretation_sheet_year_separator", "isyearsep"
       facet "draft_amendment_separator", "damdsep"
       facet "draft_amendment_year_separator", "damdyearsep"
+      # The printed bare-EN face of an implicit IEC adoption (pubid#874):
+      # "EN 60065:2014" is the same adoption as "EN IEC 60065:2014".
+      facet "implicit_adoption", "implicit", kind: :bool
 
       type "pubid:cencenelec:adopted-european-norm", "aen", core: []
       type "pubid:cencenelec:amendment", "amd"

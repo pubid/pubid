@@ -25,6 +25,14 @@ module Pubid
         # key read it).
         attribute :adopted, ::Pubid::Identifier, polymorphic: true
 
+        # The printed adoption face (pubid#874): the input wrote the
+        # bare EN designation ("EN 60065:2014") without the "IEC"
+        # token the adoption prints. The identifier stays the adoption
+        # of the IEC document; this spelling facet makes to_s render
+        # the printed form (`==` skips it).
+        attribute :implicit_adoption, :boolean
+        equality_ignored :implicit_adoption
+
         def root
           adopted ? adopted.root : self
         end
