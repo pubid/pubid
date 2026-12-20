@@ -2,7 +2,7 @@
 
 # The bsi_pfs parity gate (pubid/pubid#706 §4): the PFS-compiled
 # module-composition flavor `bsi_pfs` versus the coded `Pubid::Bsi` over
-# the FULL bsi corpus (1,500 payload rows, every payload file). This is
+# the FULL bsi corpus (1,522 payload rows, every payload file). This is
 # the FIRST module-composition proof flavor — the composition is the
 # module library (national.prefix + en.overlay over the iso/iec inners),
 # and the measurement is the honest boundary of what that composition
@@ -10,7 +10,9 @@
 # (pubid-grammar's definitions/bsi.pfs) or the compiler — never a reason
 # to relax an expectation here.
 #
-# MEASURED LEDGER (2026-11, parsanol 1.5.1.0, grammar origin/main with
+# MEASURED LEDGER (2026-12 re-measure of the 2026-11 ledger: the corpus
+# grew 1,500 -> 1,522 rows across the CENELEC/NEMA/flywheel rounds —
+# +6 absorbed at byte parity, +16 unabsorbed; parsanol 1.5.1.0, grammar origin/main with
 # the bsi-absorption compiler features — the adopted attribute-name
 # parameterization (`adopted.attribute: base`), the root-through
 # identity, the typed-trio designation surface (type/stage/typed_stage
@@ -19,13 +21,13 @@
 # and the pfs-compiler-v2 face-only designation (`designation: face`,
 # issue #151) that composes the standalone-AMD family:
 #
-#   absorbed    847 / 1,500 — byte parity on every identity surface
+#   absorbed    853 / 1,522 — byte parity on every identity surface
 #               (class, to_s, to_hash, to_urn, to_pubid_urn,
 #               to_mr_string) plus from_hash round-trip: the plain BS
 #               face (304), the adoption wrappers with the uniform
 #               `base` slot, the root-through URN/MR reads and the
-#               nested publisher (aen 267 including the "BS HD IEC
-#               60364-8-81 ED1" glued-ED face, ais 74), the typed trio
+#               nested publisher (aen 272 including the "BS HD IEC
+#               60364-8-81 ED1" glued-ED face, ais 75), the typed trio
 #               (PAS 56 / PD 74 / DD 13 / TS 3) with the full
 #               type/stage/typed_stage serialization and the
 #               ":stage.published" URN segment, the marker-less
@@ -38,7 +40,7 @@
 #   classified  0 — the #737 ledger's wrapper-emission (393) and
 #               typed-trio (146) families closed: every divergence the
 #               measured boundary recorded flipped to byte parity.
-#   unabsorbed  653 — rows outside the composition surface, rejected
+#   unabsorbed  669 — rows outside the composition surface, rejected
 #               (ParseError, never a wrong class): the thirty-plus coded
 #               families the module library does not model (aerospace,
 #               Flex, committee documents, index/method/section/test
@@ -213,13 +215,13 @@ RSpec.describe "Pubid::BsiPfs parity with the coded Pubid::Bsi" do
   # consciously.
   BSI_PFS_LEDGER = {
     "addendum_document" => { absorbed: 0, classified: {}, unabsorbed: 22 },
-    "adopted_european_norm" => { absorbed: 267, classified: {}, unabsorbed: 0 },
-    "adopted_international_standard" => { absorbed: 74, classified: {}, unabsorbed: 7 },
-    "aerospace_standard" => { absorbed: 0, classified: {}, unabsorbed: 339 },
+    "adopted_european_norm" => { absorbed: 272, classified: {}, unabsorbed: 0 },
+    "adopted_international_standard" => { absorbed: 75, classified: {}, unabsorbed: 7 },
+    "aerospace_standard" => { absorbed: 0, classified: {}, unabsorbed: 341 },
     "british_standard" => { absorbed: 304, classified: {}, unabsorbed: 42 },
     "bundled_identifier" => { absorbed: 0, classified: {}, unabsorbed: 27 },
     "committee_document" => { absorbed: 0, classified: {}, unabsorbed: 6 },
-    "consolidated_identifier" => { absorbed: 52, classified: {}, unabsorbed: 46 },
+    "consolidated_identifier" => { absorbed: 52, classified: {}, unabsorbed: 60 },
     "detailed_specification" => { absorbed: 0, classified: {}, unabsorbed: 16 },
     "disc" => { absorbed: 0, classified: {}, unabsorbed: 9 },
     "draft_document" => { absorbed: 13, classified: {}, unabsorbed: 0 },
@@ -254,9 +256,9 @@ RSpec.describe "Pubid::BsiPfs parity with the coded Pubid::Bsi" do
     expect(actual.keys).to match_array(BSI_PFS_LEDGER.keys)
   end
 
-  it "absorbs the #737 classified families in full (847 rows) at byte parity" do
+  it "absorbs the #737 classified families in full (853 rows) at byte parity" do
     absorbed_total = measured.values.sum { |g| g[:absorbed].size }
-    expect(absorbed_total).to eq(847)
+    expect(absorbed_total).to eq(853)
     classified_total = measured.values.sum do |g|
       g[:classified].values.map(&:size).sum
     end
@@ -274,7 +276,7 @@ RSpec.describe "Pubid::BsiPfs parity with the coded Pubid::Bsi" do
   it "rejects every _negative corpus row" do
     neg = File.join(corpus_dir, "bsi", "_negative.yaml")
     rows = Array(YAML.safe_load_file(neg)).map { |r| r["input"] }
-    expect(rows.size).to eq(78)
+    expect(rows.size).to eq(72)
     rows.each do |input|
       expect { Pubid::BsiPfs.parse(input) }
         .to raise_error(Pubid::Errors::ParseError), input.inspect
@@ -479,8 +481,6 @@ RSpec.describe "Pubid::BsiPfs parity with the coded Pubid::Bsi" do
   describe "the declared negatives (both flavors reject)" do
     '
       nonsense
-      BS 2X 26:2001
-      BS 1000[9]:1971
       PD 854a:1951
       BS EN 1073-2:20002
     '.split("\n").map(&:strip).reject(&:empty?).each do |input|
@@ -513,6 +513,8 @@ RSpec.describe "Pubid::BsiPfs parity with the coded Pubid::Bsi" do
       BS 2782-10:Method 1006:1978
       BS 1902-2.3:Addendum No.  1:1976
       BS CISPR 12:1997
+      BS 2X 26:2001
+      BS 1000[9]:1971
     '.split("\n").map(&:strip).reject(&:empty?).each do |input|
       it "parses #{input.inspect} in the coded flavor, refuses it in the " \
          "composed flavor" do
