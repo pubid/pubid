@@ -1,30 +1,30 @@
 Flavor: IEC
-Classified: 2026-12-18 10:53:04
+Classified: 2026-12-20 14:44:54
 ======================================================================
 
 OVERALL STATISTICS
 ----------------------------------------------------------------------
-Total: 15019
-Pass: 14888 (99.13%)
-Fail: 131 (0.87%)
+Total: 15518
+Pass: 15387 (99.16%)
+Fail: 131 (0.84%)
 
 BY CLASS
 ----------------------------------------------------------------------
-amendment                                Pass: 935/935 (100.0%)
-corrigendum                              Pass: 237/237 (100.0%)
-fragment_identifier                      Pass: 1502/1502 (100.0%)
+amendment                                Pass: 1035/1035 (100.0%)
+corrigendum                              Pass: 255/255 (100.0%)
+fragment_identifier                      Pass: 1541/1541 (100.0%)
 guide                                    Pass: 58/58 (100.0%)
-international_standard                   Pass: 2823/2954 (95.57%)
+international_standard                   Pass: 3102/3233 (95.95%)
 interpretation_sheet                     Pass: 142/142 (100.0%)
-publicly_available_specification         Pass: 13/13 (100.0%)
+publicly_available_specification         Pass: 17/17 (100.0%)
 sheet_identifier                         Pass: 7/7 (100.0%)
 societal_technology_trend_report         Pass: 11/11 (100.0%)
 systems_reference_document               Pass: 21/21 (100.0%)
-technical_report                         Pass: 1346/1346 (100.0%)
+technical_report                         Pass: 1394/1394 (100.0%)
 technical_specification                  Pass: 803/803 (100.0%)
 technology_and_market_outlook_paper      Pass: 4/4 (100.0%)
 technology_report                        Pass: 9/9 (100.0%)
 test_report_form                         Pass: 2180/2180 (100.0%)
-vap_identifier                           Pass: 1991/1991 (100.0%)
+vap_identifier                           Pass: 2002/2002 (100.0%)
 white_paper                              Pass: 20/20 (100.0%)
 working_document                         Pass: 2786/2786 (100.0%)
