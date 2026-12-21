@@ -2,29 +2,35 @@
 
 # The cen_pfs parity gate (pubid/pubid#706 §4 + pubid-grammar#121): the
 # PFS-compiled `cen_pfs` flavor versus the coded `Pubid::CenCenelec` over
-# the FULL corpus inventory (190 pass rows, every payload file). Drift is
+# the FULL corpus inventory (200 pass rows, every payload file). Drift is
 # a defect in the DEFINITION (pubid-grammar's definitions/cen.pfs) or the
 # compiler — never a reason to relax an expectation here.
 #
-# Measured parity, per surface (2026-11, parsanol 1.3.126, compiler with
-# the six #121 declared-emission features):
+# Measured parity, per surface (2026-12, parsanol 1.5.1.0, compiler with
+# the six #121 declared-emission features and the tail-facet declaration —
+# the #865/#866 interpretation sheet and draft amendment, the HD sheet and
+# dotted part, the adopted ED edition face):
 #
-#   absorb        190 / 190  (100% — the phase-2 composition carried 55;
+#   absorb        200 / 200  (100% — the phase-2 composition carried 55;
 #                 the 134 pinned rows absorbed on the six features:
 #                 multi-type emission, the prEN/FprEN draft stages, cen's
 #                 wrapper shapes, the adopted-base dispatch, the
-#                 publisher-type defaults, the fused URN segments)
+#                 publisher-type defaults, the fused URN segments; the
+#                 ten #865/#866 tail rows on the declared tail facets)
 #   to_s          the canonical face renders the printed form — the head
 #                 dispatch (draft / Guide word / adopted / publisher),
-#                 presence-guarded tails, the printed run and the FRAG face
+#                 presence-guarded tails (the sheet and dotted part, the
+#                 interpretation-sheet and draft-amendment suffixes), the
+#                 printed run and the FRAG face
 #   to_hash       the shared serialization tables (flat publisher/
 #                 copublishers scalars, the date flattened to `year`, the
 #                 draft stage compacted to "stage" => "pren"), byte-identical
 #   to_urn        the declared fused segments — the publisher group
 #                 ("cen-clc-etsi"), the adopted MR string with its
 #                 separators fused to colons, the composed code, the year,
-#                 the stage code, the wrapper chains (:amd:/:cor:/:frag:)
-#                 and the consolidated :plus: marker
+#                 the stage code, the :sheet:/:is:/:amd: word segments,
+#                 the wrapper chains (:amd:/:cor:/:frag:) and the
+#                 consolidated :plus: marker
 #   to_pubid_urn  purn parity rides hash parity: the alias's hash carries
 #                 the scheme's canonical _type, so it encodes through the
 #                 coded schema
@@ -114,9 +120,9 @@ RSpec.describe "Pubid::CenPfs parity with the coded Pubid::CenCenelec" do
   end
 
   # The ledger: the measured boundary, pinned per payload file. The six
-  # #121 features absorb every row; the counts stand for the corpus
-  # conservation, so a new payload file (or a new row in one) must enter
-  # the ledger consciously.
+  # #121 features and the tail-facet declaration absorb every row; the
+  # counts stand for the corpus conservation, so a new payload file (or a
+  # new row in one) must enter the ledger consciously.
   LEDGER = {
     "adopted_european_norm" => 18,
     "amendment" => 15,
@@ -124,14 +130,14 @@ RSpec.describe "Pubid::CenPfs parity with the coded Pubid::CenCenelec" do
     "cen_workshop_agreement" => 1,
     "consolidated_identifier" => 18,
     "corrigendum" => 14,
-    "european_norm" => 67,
+    "european_norm" => 70,
     "european_prestandard" => 7,
     "european_specification" => 2,
     "fragment" => 1,
     "guide" => 11,
-    "harmonization_document" => 3,
+    "harmonization_document" => 7,
     "technical_report" => 7,
-    "technical_specification" => 4,
+    "technical_specification" => 7,
   }.freeze
 
   it "the measured absorption matches the pinned ledger" do
@@ -147,7 +153,7 @@ RSpec.describe "Pubid::CenPfs parity with the coded Pubid::CenCenelec" do
   it "absorbs every corpus row byte-identically (zero rows pinned)" do
     absorbed_total = measured.values.sum { |g| g[:absorbed].size }
     unabsorbed_total = measured.values.sum { |g| g[:unabsorbed].size }
-    expect(absorbed_total).to eq(190)
+    expect(absorbed_total).to eq(200)
     expect(unabsorbed_total).to be_zero
   end
 
@@ -243,6 +249,80 @@ RSpec.describe "Pubid::CenPfs parity with the coded Pubid::CenCenelec" do
         .to eq("urn:cen:en:iso:10077-1:2006:plus:cor:2009:plus:cor:2:2009")
       expect(Pubid::CenPfs.parse("EN 60038/A1 FRAG2").to_urn)
         .to eq("urn:cen:en:60038:amd:1:frag:2")
+    end
+  end
+
+  # The #865/#866 tail faces, now declared: the harmonization document's
+  # sheet and dotted part, the interpretation sheet and the
+  # draft-amendment suffix, and the adopted ED edition face — each pinned
+  # on a real corpus row.
+  describe "the tail facets (pubid#865, pubid#866)" do
+    it "the HD sheet and dotted part: the sheet column and the part separator" do
+      input = "HD 384.7.711 S1:2003"
+      id = Pubid::CenPfs.parse(input)
+      expect(id).to be_a(Pubid::CenPfs::Identifiers::HarmonizationDocument)
+      expect(id.sheet).to eq("1")
+      expect(id.part).to eq("7.711")
+      expect(id.part_separator).to eq(".")
+      expect(id.to_hash).to eq(Pubid::CenCenelec.parse(input).to_hash)
+      expect(id.to_urn).to eq("urn:cen:hd:384-7.711:sheet:1:2003")
+      expect(id.to_s).to eq(input)
+    end
+
+    it "the interpretation sheet: the slash, space and hyphen spellings" do
+      {
+        "CLC/TS 50131-2-8:2012/IS1:2014" => ["/", ":"],
+        "CLC/TS 50131-2-8:2012 IS1:2014" => [" ", ":"],
+        "CLC/TS 50131-2-8:2012 IS1-2014" => [" ", "-"],
+      }.each do |input, (sep, year_sep)|
+        id = Pubid::CenPfs.parse(input)
+        coded = Pubid::CenCenelec.parse(input)
+        expect(id.interpretation_sheet).to eq("1")
+        expect(id.interpretation_sheet_year).to eq("2014")
+        expect(id.interpretation_sheet_separator).to eq(sep)
+        expect(id.interpretation_sheet_year_separator).to eq(year_sep)
+        expect(id.to_hash).to eq(coded.to_hash)
+        expect(id.to_urn).to eq("urn:cen:clc:50131-2-8:2012:is:1:2014")
+        expect(id.to_s).to eq(input)
+      end
+      # the separator is an equality-ignored spelling facet: the three
+      # printed spellings are one document
+      expect(Pubid::CenPfs.parse("CLC/TS 50131-2-8:2012/IS1:2014"))
+        .to eq(Pubid::CenPfs.parse("CLC/TS 50131-2-8:2012 IS1-2014"))
+    end
+
+    it "the draft amendment: the slash and space spellings, with and without a year" do
+      {
+        "EN 285:2015/FprA1" => ["Fpr", "A1", nil],
+        "EN 55013:2013 FprAB" => ["Fpr", "AB", nil],
+        "EN 55013:2013/FprAB:2015" => ["Fpr", "AB", "2015"],
+      }.each do |input, (stage, number, year)|
+        id = Pubid::CenPfs.parse(input)
+        coded = Pubid::CenCenelec.parse(input)
+        expect(id.draft_amendment_stage).to eq(stage)
+        expect(id.draft_amendment_number).to eq(number)
+        expect(id.draft_amendment_year).to eq(year)
+        expect(id.to_hash).to eq(coded.to_hash)
+        expect(id.to_urn).to eq(coded.to_urn)
+        expect(id.to_s).to eq(input)
+      end
+      expect(Pubid::CenPfs.parse("EN 285:2015/FprA1").to_urn)
+        .to eq("urn:cen:en:285:2015:amd:A1:stage.final_proposal")
+      expect(Pubid::CenPfs.parse("EN 55013:2013/FprAB:2015").to_urn)
+        .to eq("urn:cen:en:55013:2013:amd:AB:2015:stage.final_proposal")
+    end
+
+    it "the adopted ED edition face: the wrapper's own edition column" do
+      input = "HD IEC 60364-8-81 ED1"
+      id = Pubid::CenPfs.parse(input)
+      coded = Pubid::CenCenelec.parse(input)
+      expect(id).to be_a(Pubid::CenPfs::Identifiers::AdoptedEuropeanNorm)
+      expect(id.edition).to be_a(Pubid::Components::Edition)
+      expect(id.edition.number).to eq("1")
+      expect(id.to_hash).to eq(coded.to_hash)
+      expect(id.to_urn).to eq("urn:cen:hd:iec:60364-8-81")
+      expect(id.to_mr_string).to eq("hd.iec.60364-8-81.ed1")
+      expect(id.to_s).to eq(input)
     end
   end
 

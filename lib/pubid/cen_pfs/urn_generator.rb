@@ -8,6 +8,14 @@ module Pubid
     # its declared chain; the consolidated bundle marks each
     # member with the plus marker.
     class UrnGenerator < ::Pubid::UrnGenerator::Base
+      URN_stage = {
+        "fpren" => "final_proposal",
+        "pren" => "proposal",
+      }.freeze
+      URN_draft_amendment_stage = {
+        "Fpr" => "final_proposal",
+        "pr" => "proposal",
+      }.freeze
       def urn_namespace
         "cen"
       end
@@ -56,11 +64,23 @@ module Pubid
         code << @identifier.number.to_s if @identifier.number
         code << "-" + @identifier.part.to_s if @identifier.part
         segments << code.join unless code.empty?
+        segments << "sheet" if @identifier.sheet
+        segments << @identifier.sheet if @identifier.sheet
         date = [@identifier.date&.year].compact
         segments << date.join("-") unless date.empty?
         stage = @identifier.typed_stage
                 code = stage&.stage_code
                 segments << "stage." + code.to_s if code && code.to_s != "published"
+        segments << "is" if @identifier.interpretation_sheet
+        segments << @identifier.interpretation_sheet if @identifier.interpretation_sheet
+        segments << @identifier.interpretation_sheet_year if @identifier.interpretation_sheet_year
+        segments << "amd" if @identifier.draft_amendment_number
+        segments << @identifier.draft_amendment_number if @identifier.draft_amendment_number
+        segments << @identifier.draft_amendment_year if @identifier.draft_amendment_year
+        value = @identifier.draft_amendment_stage
+        if value
+          segments << "stage." + URN_draft_amendment_stage.fetch(value.to_s, value).to_s
+        end
         segments
       end
 

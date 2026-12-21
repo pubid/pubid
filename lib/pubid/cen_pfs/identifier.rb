@@ -9,6 +9,33 @@ module Pubid
       # The ETSI-style version suffix ("EN 302 326-2 V2.2.1").
       attribute :version, :string
 
+                  attribute :part_separator, :string, default: -> { "-" }
+
+                  attribute :sheet, :string
+
+                  attribute :interpretation_sheet_separator, :string, default: -> { "/" }
+
+                  attribute :interpretation_sheet, :string
+
+                  attribute :interpretation_sheet_year_separator, :string, default: -> { ":" }
+
+                  attribute :interpretation_sheet_year, :string
+
+                  attribute :draft_amendment_separator, :string, default: -> { "/" }
+
+                  attribute :draft_amendment_stage, :string
+
+                  attribute :draft_amendment_number, :string
+
+                  attribute :draft_amendment_year_separator, :string, default: -> { ":" }
+
+                  attribute :draft_amendment_year, :string
+                  equality_ignored :part_separator
+                  equality_ignored :interpretation_sheet_separator
+                  equality_ignored :interpretation_sheet_year_separator
+                  equality_ignored :draft_amendment_separator
+                  equality_ignored :draft_amendment_year_separator
+
       # A published document holds no type, stage or typed stage, so
       # a nil one means "published", not "any stage": `EN 1325` is
       # not `prEN 1325`. The three components repeat one entry of

@@ -9,6 +9,7 @@
         atom "publisher", "pub"
         atom "copublishers", "co", kind: :list
         atom "part", "part"
+        atom "sheet", "sheet"
         atom "year", "year"
         atom "version", "v"
         atom "stage", "stage"
@@ -17,6 +18,17 @@
         # The document graph (issue #806): the consolidated edge toward the
         # first member.
         atom "relations", "edges", kind: :edges
+        atom "edition", "ed"
+        atom "interpretation_sheet", "is"
+        atom "interpretation_sheet_year", "isyear"
+        atom "draft_amendment_stage", "damdstage"
+        atom "draft_amendment_number", "damdnum"
+        atom "draft_amendment_year", "damdyear"
+        facet "part_separator", "partsep"
+        facet "interpretation_sheet_separator", "issep"
+        facet "interpretation_sheet_year_separator", "isyearsep"
+        facet "draft_amendment_separator", "damdsep"
+        facet "draft_amendment_year_separator", "damdyearsep"
         type "pubid:cencenelec:adopted-european-norm", "aen", core: []
         type "pubid:cencenelec:amendment", "amd", core: []
         type "pubid:cencenelec:cen-report", "cr", core: []

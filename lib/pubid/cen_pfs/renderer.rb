@@ -8,19 +8,27 @@ module Pubid
       }.freeze
       def render(**_opts)
         f = render_fields(@id)
-        "#{if f[:stage] && f[:number]; "#{f[:stage]} #{f[:number]}#{("-#{f[:part]}") if f[:part]}#{("#{f[:version]}") if f[:version]}#{(":#{f[:year]}") if f[:year]}" elsif f[:publisher] && f[:guide] && f[:number]; "#{f[:publisher]}#{("#{f[:copublishers]}") if f[:copublishers]} #{f[:guide]} #{f[:number]}#{("-#{f[:part]}") if f[:part]}#{(":#{f[:year]}") if f[:year]}" elsif f[:publisher] && f[:adopted]; "#{f[:publisher]}#{("#{f[:copublishers]}") if f[:copublishers]} #{f[:adopted]}" elsif f[:publisher] && f[:number]; "#{f[:publisher]}#{("#{f[:copublishers]}") if f[:copublishers]}#{("/#{f[:type]}") if f[:type]} #{f[:number]}#{("-#{f[:part]}") if f[:part]}#{("#{f[:version]}") if f[:version]}#{(":#{f[:year]}") if f[:year]}"; end}#{("#{f[:supplements]}#{(" FRAG#{f[:fragment_number]}") if f[:fragment_number]}") if f[:supplements]}"
+        "#{if f[:stage] && f[:number]; "#{f[:stage]} #{f[:number]}#{("#{f[:part_separator]}#{f[:part]}") if f[:part_separator] && f[:part]}#{(" S#{f[:sheet]}") if f[:sheet]}#{("#{f[:version]}") if f[:version]}#{(":#{f[:year]}") if f[:year]}" elsif f[:publisher] && f[:guide] && f[:number]; "#{f[:publisher]}#{("#{f[:copublishers]}") if f[:copublishers]} #{f[:guide]} #{f[:number]}#{("#{f[:part_separator]}#{f[:part]}") if f[:part_separator] && f[:part]}#{(" S#{f[:sheet]}") if f[:sheet]}#{(":#{f[:year]}") if f[:year]}" elsif f[:publisher] && f[:adopted]; "#{f[:publisher]}#{("#{f[:copublishers]}") if f[:copublishers]} #{f[:adopted]}" elsif f[:publisher] && f[:number]; "#{f[:publisher]}#{("#{f[:copublishers]}") if f[:copublishers]}#{("/#{f[:type]}") if f[:type]} #{f[:number]}#{("#{f[:part_separator]}#{f[:part]}") if f[:part_separator] && f[:part]}#{(" S#{f[:sheet]}") if f[:sheet]}#{("#{f[:version]}") if f[:version]}#{(":#{f[:year]}") if f[:year]}"; end}#{("#{f[:supplements]}#{(" FRAG#{f[:fragment_number]}") if f[:fragment_number]}") if f[:supplements]}#{("#{f[:interpretation_sheet_separator]}IS#{f[:interpretation_sheet]}#{("#{f[:interpretation_sheet_year_separator]}#{f[:interpretation_sheet_year]}") if f[:interpretation_sheet_year_separator] && f[:interpretation_sheet_year]}") if f[:interpretation_sheet_separator] && f[:interpretation_sheet]}#{("#{f[:draft_amendment_separator]}#{f[:draft_amendment_stage]}#{f[:draft_amendment_number]}#{("#{f[:draft_amendment_year_separator]}#{f[:draft_amendment_year]}") if f[:draft_amendment_year_separator] && f[:draft_amendment_year]}") if f[:draft_amendment_separator] && f[:draft_amendment_stage] && f[:draft_amendment_number]}"
       end
 
       private
 
-      # The adoption face: the implicit IEC adoption prints the
-      # bare EN designation (pubid#874): no "IEC" token.
+      # The adoption face: the adopted document, with the
+      # wrapper's own edition face after it (the declared glued
+      # ED form — the hook lifts the ordinal onto the wrapper).
+      # The implicit IEC adoption prints the bare EN designation
+      # (pubid#874): no "IEC" token.
       def view_adopted(root)
         adopted = root.respond_to?(:adopted) ? root.adopted : nil
         return nil unless adopted
 
         text = adopted.to_s
-        root.respond_to?(:implicit_adoption) && root.implicit_adoption ? text.sub(/\AIEC\s+/, "") : text
+        text = text.sub(/\AIEC\s+/, "") if root.respond_to?(:implicit_adoption) && root.implicit_adoption
+        edition = root.respond_to?(:edition) ? root.edition : nil
+        return text unless edition
+
+        ordinal = edition.respond_to?(:number) ? edition.number.to_s : edition.to_s
+        "#{text} ED#{ordinal}"
       end
 
       # The field view: a wrapper reads through to the wrapped
@@ -55,9 +63,20 @@ module Pubid
           type: (v = root.type&.abbr) && ["TR", "TS"].include?(v) ? v : nil,
           guide: (v = root.type&.abbr) && ["Guide"].include?(v) ? v : nil,
           number: root.number,
+          part_separator: root.part_separator,
           part: root.part,
+          sheet: root.sheet,
           version: root.version,
           year: root.date&.year,
+          interpretation_sheet_separator: root.interpretation_sheet_separator,
+          interpretation_sheet: root.interpretation_sheet,
+          interpretation_sheet_year_separator: root.interpretation_sheet_year_separator,
+          interpretation_sheet_year: root.interpretation_sheet_year,
+          draft_amendment_separator: root.draft_amendment_separator,
+          draft_amendment_stage: root.draft_amendment_stage,
+          draft_amendment_number: root.draft_amendment_number,
+          draft_amendment_year_separator: root.draft_amendment_year_separator,
+          draft_amendment_year: root.draft_amendment_year,
           adopted: view_adopted(root),
         }
         view[:supplements] = run.empty? ? nil : run

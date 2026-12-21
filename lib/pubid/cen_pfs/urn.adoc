@@ -7,15 +7,14 @@ documentation — the per-flavor split of the former `docs/URN-SCHEMES.adoc`
 flavors in 1 file? SPLIT THE FILE!"). The index that links every flavor's
 file is `docs/URN-SCHEMES.adoc`.
 
-The PFS-compiled module-composition surface of cen_cenelec
-(pubid/pubid#706 §4 — the NSB port). The composed definition models the
-published EN face and declares the scheme-canonical tag
-(`pubid:cencenelec:european-norm`) with the atoms of the composed
-model — `ids-` (`identifiers`) followed by `edges-` (`relations`,
-issue #806 — a consolidated bundle states
-`edges-consolidates-((<first member>))`)
-(`part-`, `year-`); its URN parity with the coded flavor on to_urn /
-to_mr_string is the measured boundary (the typed-stage machinery is
-blocker 2 of `definitions/cen.pfs`), while to_pubid_urn emits and
-round-trips over the absorbed rows. Its literal corpus is the
+The PFS-compiled composition of cen_cenelec (pubid/pubid#706 §4 — the
+NSB port). The composed definition models the full declared surface and
+carries the scheme-canonical tag (`pubid:cencenelec:european-norm`); its
+to_urn, to_hash, to_s and to_mr_string are byte-identical with the coded
+flavor over all 200 corpus rows — the declared atoms are `pub-`, `co-`,
+`part-`, `sheet-`, `year-`, `v-`, `stage-`, `adopted-`, `ids-`, `edges-`
+(issue #806 — a consolidated bundle states
+`edges-consolidates-((<first member>))`), `ed-`, `is-`, `isyear-`,
+`damdstage-`, `damdnum-`, `damdyear-` with the spelling facets `partsep`,
+`issep`, `isyearsep`, `damdsep`, `damdyearsep`. Its literal corpus is the
 measurement harness's absorbed faces (`spec/pubid/cen_pfs/`).
