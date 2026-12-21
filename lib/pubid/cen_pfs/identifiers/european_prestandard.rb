@@ -48,6 +48,11 @@ module Pubid
           adopted ? adopted.to_mr_string : super
         end
 
+        # The wrapper's own edition face (the declared glued ED
+        # form): the hook lifts the trailing face+ordinal out of
+        # the adopted run onto this column.
+        attribute :edition, ::Pubid::Components::Edition
+
         # The scheme-canonical wire tag declared in the definition:
         # to_hash stays byte-identical with the scheme's coded
         # flavor, and this flavor's own from_hash routes the tag

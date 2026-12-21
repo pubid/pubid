@@ -32,6 +32,8 @@ module Pubid
       # The model column the adopted document lands on (the vendored
       # hook's wrapper slot) and the declared edition face, if any.
       ADOPTED_ATTRIBUTE = "adopted"
+      ADOPTED_EDITION_FACE = "ED"
+      ADOPTED_EDITION_KIND = "edition"
 
       def self.build(parsed_data)
         new.build(parsed_data)
@@ -88,6 +90,17 @@ module Pubid
         identifier.number = data[:number]&.to_s
         identifier.part = data[:part]&.to_s
         identifier.version = present_string(data[:version])
+        identifier.part_separator = present_string(data[:part_separator]) if data[:part_separator]
+        identifier.sheet = present_string(data[:sheet]) if data[:sheet]
+        identifier.interpretation_sheet_separator = present_string(data[:interpretation_sheet_separator]) if data[:interpretation_sheet_separator]
+        identifier.interpretation_sheet = present_string(data[:interpretation_sheet]) if data[:interpretation_sheet]
+        identifier.interpretation_sheet_year_separator = present_string(data[:interpretation_sheet_year_separator]) if data[:interpretation_sheet_year_separator]
+        identifier.interpretation_sheet_year = present_string(data[:interpretation_sheet_year]) if data[:interpretation_sheet_year]
+        identifier.draft_amendment_separator = present_string(data[:draft_amendment_separator]) if data[:draft_amendment_separator]
+        identifier.draft_amendment_stage = present_string(data[:draft_amendment_stage]) if data[:draft_amendment_stage]
+        identifier.draft_amendment_number = present_string(data[:draft_amendment_number]) if data[:draft_amendment_number]
+        identifier.draft_amendment_year_separator = present_string(data[:draft_amendment_year_separator]) if data[:draft_amendment_year_separator]
+        identifier.draft_amendment_year = present_string(data[:draft_amendment_year]) if data[:draft_amendment_year]
         if data[:publisher]
           identifier.publisher = ::Pubid::Components::Publisher.new(body: data[:publisher].to_s)
         end
