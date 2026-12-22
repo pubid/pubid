@@ -14,7 +14,7 @@ jobs:
           path: pubid-testsuite
       - uses: ruby/setup-ruby@v1
         with:
-          ruby-version: "3.4"
+          ruby-version: "4.1"
           bundler-cache: true
       - name: Corpus conformance (CLEAN gate, DIRTY ledger)
         run: bundle exec rake conformance:run
