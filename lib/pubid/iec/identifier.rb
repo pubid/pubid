@@ -78,13 +78,13 @@ module Pubid
       # `original_abbr` is deliberately LEFT NIL. It records the spelling the
       # input used, it is not serialized, and the parse path (Builder#
       # locate_typed_stage) never writes it — so setting it here alone made
-      # `from_hash(to_hash) != parse` for every IEC identifier. The `dup` stays:
-      # TYPED_STAGES is frozen, its elements are not.
+      # `from_hash(to_hash) != parse` for every IEC identifier. A fresh copy
+      # stays: the TYPED_STAGES elements are deep-frozen for Ractor sharing.
       def self.published_typed_stage
         return nil unless const_defined?(:TYPED_STAGES)
 
         ts = self::TYPED_STAGES.find { |t| t.stage_code.to_s == "published" }
-        ts&.dup
+        ts&.mutable_copy
       end
 
       # type and generic stage are derived from typed_stage, never stored — so
@@ -251,7 +251,7 @@ module Pubid
              Pubid::Iec.all_typed_stages.find { |t| t.code.to_s == value.to_s }
         return unless ts
 
-        model.typed_stage = ts.dup
+        model.typed_stage = ts.mutable_copy
       end
 
       def self.parse(string)

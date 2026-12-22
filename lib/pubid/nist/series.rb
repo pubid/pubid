@@ -20,7 +20,7 @@ module Pubid
       # Order matters: longer / more-specific codes first so that substrings
       # do not shadow them (e.g., LCIRC must be matched before IR, since
       # "LCIRC" contains "IR").
-      REGISTRY = [
+      REGISTRY = Pubid::RactorSupport.shareable_value([
         ["LCIRC", LetterPreserving],
         ["FIPS",  Fips],
         ["CRPL",  Crpl],
@@ -30,7 +30,7 @@ module Pubid
         ["MP",    LetterPreserving],
         ["RPT",   LetterPreserving],
         ["LC",    LetterPreserving],
-      ].freeze
+      ].freeze)
 
       def self.for(parsed_hash)
         return Base if parsed_hash.nil?

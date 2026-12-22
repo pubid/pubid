@@ -25,7 +25,7 @@ module Pubid
     # The official URN of the S/P/M series is the adopted IHO MRN
     # guidance form (`urn:mrn:iho:pub:spec:...`, UrnGenerator) — this
     # scheme is pubid's own and is not governed by the guidance.
-    PubidUrnSchema = Pubid::PubidUrn.define("iho") do
+    PubidUrnSchema = Pubid::RactorSupport.shareable_value(Pubid::PubidUrn.define("iho") do
       # The S-158 series member (issue #774): rides the document code,
       # before the edition — `urn:pubid:iho:std:158:product-102:ed-1.0.0`.
       atom "product", "product"
@@ -61,6 +61,6 @@ module Pubid
       type "pubid:iho:miscellaneous", "m"
       type "pubid:iho:publication", "pub"
       type "pubid:iho:standard", "std"
-    end
+    end)
   end
 end

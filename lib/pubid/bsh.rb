@@ -40,7 +40,8 @@ module Pubid
     Identifier.format_registry.register(:human, renderer: Bsh::Renderer)
 
     def self.identifier_types
-      @identifier_types ||= Identifiers.constants
+      store = Pubid::RactorSupport.store(self)
+      store[:identifier_types] ||= Identifiers.constants
         .filter_map do |c|
           klass = Identifiers.const_get(c)
           klass if klass.is_a?(Class) && klass.singleton_methods(false).include?(:type) &&
@@ -51,7 +52,8 @@ module Pubid
     end
 
     def self.all_typed_stages
-      @all_typed_stages ||= identifier_types.flat_map do |klass|
+      store = Pubid::RactorSupport.store(self)
+      store[:all_typed_stages] ||= identifier_types.flat_map do |klass|
         klass.const_defined?(:TYPED_STAGES) ? klass.const_get(:TYPED_STAGES) : []
       end
     end

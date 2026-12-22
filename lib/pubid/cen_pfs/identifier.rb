@@ -46,7 +46,7 @@ module Pubid
       # attribute also holds the deliverable types that ARE the
       # designation ("CR 954"); those stay under
       # with_publisher: false, as `BS` does for BSI.
-      PUBLISHER_PREFIXES = ["CEN", "CLC", "CENELEC", "EN", "CWA", "HD", "ES", "CR", "ENV"].freeze
+      PUBLISHER_PREFIXES = Pubid::RactorSupport.shareable_value(["CEN", "CLC", "CENELEC", "EN", "CWA", "HD", "ES", "CR", "ENV"].freeze)
 
       def publisher_prefixes
         super.select do |prefix|
@@ -66,10 +66,10 @@ module Pubid
 
       # The declared draft stages: the serialized code is the key,
       # the official-URN code the declared `urn:` value.
-      STAGE_CODES = {
+      STAGE_CODES = Pubid::RactorSupport.shareable_value({
         "pren" => { stage_code: :proposal },
         "fpren" => { stage_code: :final_proposal },
-      }.freeze
+      }.freeze)
 
       # A draft stage serializes as its typed-stage code
       # ("stage" => "pren"); #inflate_scalar_components rebuilds

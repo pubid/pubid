@@ -20,13 +20,13 @@ module Pubid
             .compact.reject(&:empty?).join(".")
         end
 
-        TYPED_STAGES = [
+        TYPED_STAGES = Pubid::RactorSupport.shareable_value([
           Components::TypedStage.new(
             abbr: ["Addenda Supplement Package", "Addenda Package"],
             type_code: "addenda_package",
             stage_code: "published",
           ),
-        ].freeze
+        ].freeze)
 
         def self.type
           { key: :addenda_package, title: "ASHRAE Addenda Package",

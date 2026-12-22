@@ -3,15 +3,15 @@ module Pubid
     class Builder
       # The type each declared token selects (feature 1); the
       # token-free type is the default class.
-      TYPE_TOKENS = {
+      TYPE_TOKENS = Pubid::RactorSupport.shareable_value({
           "PAS" => "PubliclyAvailableSpecification",
           "PD" => "PublishedDocument",
           "DD" => "DraftDocument",
           "TS" => "TechnicalSpecification",
           "AMD" => "StandaloneAmendment",
-      }.freeze
+      }.freeze)
 
-      DEFAULT_TYPE = "BritishStandard"
+      DEFAULT_TYPE = Pubid::RactorSupport.shareable_value("BritishStandard")
 
       # The declared draft stages (feature 2): code → the
       # typed-stage row the trio builds from.
@@ -31,12 +31,12 @@ module Pubid
       # (the coded builder's cast). A face-only designation
       # (designation: face) joins DESIGNATION_TOKENS without a row
       # here — nothing serializes beyond _type.
-      DESIGNATION_STAGES = {
+      DESIGNATION_STAGES = Pubid::RactorSupport.shareable_value({
         "PAS" => { code: "pubpas", stage_code: "published", type_code: "pas", abbr: ["PAS"], name: "Publicly Available Specification", harmonized_stages: ["60.00", "60.60"] },
         "PD" => { code: "pubpd", stage_code: "published", type_code: "pd", abbr: ["PD"], name: "Published Document", harmonized_stages: ["60.00", "60.60"] },
         "DD" => { code: "pubdd", stage_code: "published", type_code: "dd", abbr: ["DD"], name: "Draft Document", harmonized_stages: ["60.00", "60.60"] },
         "TS" => { code: "pubts", stage_code: "published", type_code: "ts", abbr: ["TS"], name: "Technical Specification", harmonized_stages: ["60.00", "60.60"] },
-      }.freeze
+      }.freeze)
 
       # Every designation token (trio and face-only): the token
       # that selected the class never lands on the publisher
@@ -51,8 +51,8 @@ module Pubid
 
       # The model column the adopted document lands on (the vendored
       # hook's wrapper slot) and the declared edition face, if any.
-      ADOPTED_ATTRIBUTE = "base"
-      ADOPTED_EDITION_FACE = "ED"
+      ADOPTED_ATTRIBUTE = Pubid::RactorSupport.shareable_value("base")
+      ADOPTED_EDITION_FACE = Pubid::RactorSupport.shareable_value("ED")
 
       def self.build(parsed_data)
         new.build(parsed_data)

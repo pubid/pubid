@@ -2,9 +2,9 @@
 
 module Pubid
   module Bsh
-    PubidUrnSchema = Pubid::PubidUrn.define("bsh") do
+    PubidUrnSchema = Pubid::RactorSupport.shareable_value(Pubid::PubidUrn.define("bsh") do
       type "pubid:bsh:identifier", "id"
       type "pubid:bsh:publication", "publication"
-    end
+    end)
   end
 end

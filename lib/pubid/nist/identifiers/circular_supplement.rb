@@ -13,13 +13,13 @@ module Pubid
       class CircularSupplement < SupplementIdentifier
         # NOTE: CircularSupplement uses same TYPED_STAGES as Circular
         # It's a variant edition pattern, not a separate series type
-        TYPED_STAGES = [
+        TYPED_STAGES = Pubid::RactorSupport.shareable_value([
           Pubid::Components::TypedStage.new(
             abbr: ["CIRC", "NBS CIRC"],
             stage_code: "published",
             type_code: "circ",
           ),
-        ].freeze
+        ].freeze)
 
         class << self
           def typed_stages

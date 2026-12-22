@@ -6,7 +6,7 @@ module Pubid
       # The sole CalConnect document type. Its polymorphic_name resolves
       # automatically to "pubid:calconnect:standard".
       class Standard < Identifier
-        TYPED_STAGES = [
+        TYPED_STAGES = Pubid::RactorSupport.shareable_value([
           Pubid::Components::TypedStage.new(
             code: :pubcc,
             stage_code: :published,
@@ -15,7 +15,7 @@ module Pubid
             name: "CalConnect Standard",
             harmonized_stages: [],
           ),
-        ].freeze
+        ].freeze)
 
         def self.type
           { key: :cc,

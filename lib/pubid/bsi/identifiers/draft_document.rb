@@ -5,7 +5,7 @@ module Pubid
     module Identifiers
       # Draft Document (DD) identifier
       class DraftDocument < SingleIdentifier
-        TYPED_STAGES = [
+        TYPED_STAGES = Pubid::RactorSupport.shareable_value([
           Pubid::Components::TypedStage.new(
             code: :pubdd,
             stage_code: :published,
@@ -14,7 +14,7 @@ module Pubid
             name: "Draft Document",
             harmonized_stages: %w[60.00 60.60],
           ),
-        ].freeze
+        ].freeze)
 
         def self.type
           { key: :dd,

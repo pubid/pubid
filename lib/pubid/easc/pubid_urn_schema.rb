@@ -6,7 +6,7 @@ module Pubid
     #
     # Declared from the doc's section: the atom, facet and type tables
     # below are the doc's design, conforming token-for-token.
-    PubidUrnSchema = Pubid::PubidUrn.define("easc") do
+    PubidUrnSchema = Pubid::RactorSupport.shareable_value(Pubid::PubidUrn.define("easc") do
       atom "series", "series"
       atom "year", "year"
       atom "variant", "variant"
@@ -15,6 +15,6 @@ module Pubid
       type "pubid:easc:identifier", "id"
       type "pubid:easc:pmg", "pmg"
       type "pubid:easc:rmg", "rmg"
-    end
+    end)
   end
 end

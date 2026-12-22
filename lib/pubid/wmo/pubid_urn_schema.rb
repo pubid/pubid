@@ -25,7 +25,7 @@ module Pubid
     # faces are atoms of the widening; series is nil on the WMO-No.
     # default, so existing URNs are unchanged. The annex marker and
     # letter follow the iala schema (annexform- / letter-).
-    PubidUrnSchema = Pubid::PubidUrn.define("wmo") do
+    PubidUrnSchema = Pubid::RactorSupport.shareable_value(Pubid::PubidUrn.define("wmo") do
       atom "series", "series"
       atom "volume", "vol"
       atom "edition", "ed"
@@ -37,6 +37,6 @@ module Pubid
       type "pubid:wmo:publication", "pub"
       type "pubid:wmo:standard", "std"
       type "pubid:wmo:annex", "annex"
-    end
+    end)
   end
 end

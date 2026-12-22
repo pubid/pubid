@@ -7,7 +7,7 @@ module Pubid
       # Single Responsibility: Represents IEC SRD documents
       class SystemsReferenceDocument < Base
         # Systems Reference Documents have SRD as type abbreviation
-        TYPED_STAGES = [
+        TYPED_STAGES = Pubid::RactorSupport.shareable_value([
           Pubid::Components::TypedStage.new(
             code: :srd,
             stage_code: :published,
@@ -16,7 +16,7 @@ module Pubid
             name: "Systems Reference Document",
             harmonized_stages: %w[60.00 60.60],
           ),
-        ].freeze
+        ].freeze)
 
         def self.type
           { key: :srd,

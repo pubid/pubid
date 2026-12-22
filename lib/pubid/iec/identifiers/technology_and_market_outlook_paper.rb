@@ -14,7 +14,7 @@ module Pubid
         # The full phrase is the type abbreviation (the grammar's
         # title_bearing_type spells it out; the typed-stage table lists it
         # so the generic type slot admits it too).
-        TYPED_STAGES = [
+        TYPED_STAGES = Pubid::RactorSupport.shareable_value([
           Pubid::Components::TypedStage.new(
             code: :tmop,
             stage_code: :published,
@@ -23,7 +23,7 @@ module Pubid
             name: "Technology and Market Outlook Paper",
             harmonized_stages: %w[60.00 60.60],
           ),
-        ].freeze
+        ].freeze)
 
         def self.type
           { key: :tmop,

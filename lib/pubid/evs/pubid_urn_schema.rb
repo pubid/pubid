@@ -10,7 +10,7 @@ module Pubid
     # The supplement list is a collection (pubid#826), so its columns are
     # list atoms — one segment per column, the items comma-joined in the
     # order they print.
-    PubidUrnSchema = Pubid::PubidUrn.define("evs") do
+    PubidUrnSchema = Pubid::RactorSupport.shareable_value(Pubid::PubidUrn.define("evs") do
       atom "part", "part"
       atom "year", "year"
       atom "language", "lang"
@@ -38,6 +38,6 @@ module Pubid
       type "pubid:evs:identifier", "id"
       type "pubid:evs:international-adoption", "ia"
       type "pubid:evs:national-adoption", "na"
-    end
+    end)
   end
 end

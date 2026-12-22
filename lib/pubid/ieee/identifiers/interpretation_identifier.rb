@@ -35,13 +35,13 @@ module Pubid
 
         # TYPED_STAGES for interpretation
         # Interpretation uses "INT" abbreviation
-        TYPED_STAGES = [
+        TYPED_STAGES = Pubid::RactorSupport.shareable_value([
           Components::TypedStage.new(
             abbr: ["INT"],
             type_code: "interpretation",
             stage_code: "published",
           ),
-        ].freeze
+        ].freeze)
       end
     end
   end

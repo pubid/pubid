@@ -19,7 +19,7 @@ module Pubid
       # attribute also holds the deliverable types that ARE the
       # designation ("CR 954"); those stay under
       # with_publisher: false, as `BS` does for BSI.
-      PUBLISHER_PREFIXES = ["BS", "PAS", "PD", "DD", "TS"].freeze
+      PUBLISHER_PREFIXES = Pubid::RactorSupport.shareable_value(["BS", "PAS", "PD", "DD", "TS"].freeze)
 
       def publisher_prefixes
         super.select do |prefix|

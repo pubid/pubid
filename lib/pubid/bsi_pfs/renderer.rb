@@ -7,7 +7,7 @@ module Pubid
       # where the face names the publisher — the column keeps
       # the organization default. A face-only type carries no
       # serialized type, so the face reads the class's own short.
-      DESIGNATION_FACES = ["PAS", "PD", "DD", "TS", "AMD"].freeze
+      DESIGNATION_FACES = Pubid::RactorSupport.shareable_value(["PAS", "PD", "DD", "TS", "AMD"].freeze)
 
       def render(**_opts)
         f = render_fields(@id)

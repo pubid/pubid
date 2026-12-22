@@ -9,14 +9,14 @@ module Pubid
       # - "NBS CRPL 4-m-5" = Report 4, month m, issue 5
       # - "NBS CRPL c4-4" = Report c4, issue 4
       class CrplReport < Identifier
-        TYPED_STAGES = [
+        TYPED_STAGES = Pubid::RactorSupport.shareable_value([
           Pubid::Components::TypedStage.new(
             abbr: ["CRPL", "NBS CRPL", "CRPL-F-B", "CRPL-F-A", "NBS CRPL-F-B",
                    "NBS CRPL-F-A"],
             stage_code: "published",
             type_code: "crpl",
           ),
-        ].freeze
+        ].freeze)
 
         class << self
           def typed_stages

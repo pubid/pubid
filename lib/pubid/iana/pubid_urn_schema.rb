@@ -6,12 +6,12 @@ module Pubid
     #
     # Declared from the doc's section: the atom, facet and type tables
     # below are the doc's design, conforming token-for-token.
-    PubidUrnSchema = Pubid::PubidUrn.define("iana") do
+    PubidUrnSchema = Pubid::RactorSupport.shareable_value(Pubid::PubidUrn.define("iana") do
       atom "sub_registry", "subregistry"
 
 
       type "pubid:iana:identifier", "id", core: []
       type "pubid:iana:registry", "registry"
-    end
+    end)
   end
 end

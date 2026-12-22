@@ -88,7 +88,8 @@ module Pubid
       # ISO rendering context singleton
       # @return [RenderingContext] ISO-specific context
       def self.iso
-        @iso ||= new(
+        store = Pubid::RactorSupport.store(self)
+        store[:iso] ||= new(
           stage_separator: "/",
           stage_separator_with_copublisher: " ",
           type_separator: "/",
@@ -100,7 +101,8 @@ module Pubid
       # IEC rendering context singleton
       # @return [RenderingContext] IEC-specific context
       def self.iec
-        @iec ||= new(
+        store = Pubid::RactorSupport.store(self)
+        store[:iec] ||= new(
           stage_separator: "/",
           stage_separator_with_copublisher: " ",
           type_separator: "/",
@@ -112,7 +114,8 @@ module Pubid
       # NIST rendering context singleton
       # @return [RenderingContext] NIST-specific context
       def self.nist
-        @nist ||= new(
+        store = Pubid::RactorSupport.store(self)
+        store[:nist] ||= new(
           stage_separator: "",
           stage_separator_with_copublisher: " ",
           type_separator: " ",
@@ -124,7 +127,8 @@ module Pubid
       # URN rendering context: components emit URN-format fragments
       # @return [RenderingContext] URN-specific context
       def self.urn
-        @urn ||= new(format: :urn)
+        store = Pubid::RactorSupport.store(self)
+        store[:urn] ||= new(format: :urn)
       end
 
       # Format factory methods — replace RenderingStyle hierarchy

@@ -6,7 +6,7 @@ module Pubid
     #
     # Declared from the doc's section: the atom, facet and type tables
     # below are the doc's design, conforming token-for-token.
-    PubidUrnSchema = Pubid::PubidUrn.define("calconnect") do
+    PubidUrnSchema = Pubid::RactorSupport.shareable_value(Pubid::PubidUrn.define("calconnect") do
       atom "series", "series"
       atom "year", "year"
       atom "month", "month"
@@ -15,6 +15,6 @@ module Pubid
 
       type "pubid:calconnect:identifier", "id"
       type "pubid:calconnect:standard", "std"
-    end
+    end)
   end
 end

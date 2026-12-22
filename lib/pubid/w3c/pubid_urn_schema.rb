@@ -6,7 +6,7 @@ module Pubid
     #
     # Declared from the doc's section: the atom, facet and type tables
     # below are the doc's design, conforming token-for-token.
-    PubidUrnSchema = Pubid::PubidUrn.define("w3c") do
+    PubidUrnSchema = Pubid::RactorSupport.shareable_value(Pubid::PubidUrn.define("w3c") do
       atom "date", "date"
 
 
@@ -22,6 +22,6 @@ module Pubid
       type "pubid:w3c:standard", "std"
       type "pubid:w3c:superseded-recommendation", "sr"
       type "pubid:w3c:working-draft", "wd"
-    end
+    end)
   end
 end

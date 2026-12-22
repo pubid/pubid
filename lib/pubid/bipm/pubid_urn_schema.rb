@@ -11,7 +11,7 @@ module Pubid
     # deviations from the JCGM 200:2012 URN pattern are owner-pinned in
     # lib/pubid/bipm/CLAUDE.md) and stays there; this schema reads #to_hash
     # only, so no codec deviation knob was needed. Years are Integers.
-    PubidUrnSchema = Pubid::PubidUrn.define("bipm") do
+    PubidUrnSchema = Pubid::RactorSupport.shareable_value(Pubid::PubidUrn.define("bipm") do
       atom "part", "part"
       atom "issue", "issue"
       atom "year", "year", kind: :int
@@ -37,6 +37,6 @@ module Pubid
       type "pubid:bipm:mep", "mep"
       type "pubid:bipm:metrologia-article", "ma"
       type "pubid:bipm:si-brochure", "sb"
-    end
+    end)
   end
 end

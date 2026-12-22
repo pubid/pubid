@@ -12,13 +12,13 @@ module Pubid
       # - "NBS RPT div9" - Division report
       # - "NBS RPT 4817-A" - Report with letter suffix
       class Report < Identifier
-        TYPED_STAGES = [
+        TYPED_STAGES = Pubid::RactorSupport.shareable_value([
           Pubid::Components::TypedStage.new(
             abbr: ["RPT", "NBS RPT"],
             stage_code: "published",
             type_code: "rpt",
           ),
-        ].freeze
+        ].freeze)
 
         class << self
           def typed_stages

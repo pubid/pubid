@@ -10,7 +10,7 @@ module Pubid
       #   BS 5655-1:Explanatory Supplement:1981
       class ExplanatorySupplement < SingleIdentifier
         # TYPED_STAGES for explanatory supplement (published by default)
-        TYPED_STAGES = [
+        TYPED_STAGES = Pubid::RactorSupport.shareable_value([
           Pubid::Components::TypedStage.new(
             code: :pubexplanatorysupplement,
             stage_code: :published,
@@ -19,7 +19,7 @@ module Pubid
             name: "Explanatory Supplement",
             harmonized_stages: %w[60.00 60.60],
           ),
-        ].freeze
+        ].freeze)
 
         def self.type
           {

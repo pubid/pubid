@@ -13,8 +13,16 @@ module Pubid
     # {"type" =>, "targets" => [, …]} relation edges). A path with
     # "*" is always a list: :list, or :bools when its elements are booleans.
     Atom = Struct.new(:path, :prefix, :kind) do
+      # Precomputed: the schema constants are deep-frozen for Ractor
+      # sharing (pubid#886), so the lazy `@parts ||=` memo could not
+      # write on a frozen atom.
+      def initialize(...)
+        super
+        @parts = path.split(".")
+      end
+
       def parts
-        @parts ||= path.split(".")
+        @parts
       end
 
       def list?
@@ -35,8 +43,13 @@ module Pubid
     # +kind+ is :string, :list, :bool or :bools, as for an Atom; a spelling
     # flag ("V.25 ter" against "V.25ter") is a :bool facet.
     Facet = Struct.new(:path, :name, :kind) do
+      def initialize(...)
+        super
+        @parts = path.split(".")
+      end
+
       def parts
-        @parts ||= path.split(".")
+        @parts
       end
 
       def list?

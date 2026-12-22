@@ -5,9 +5,9 @@
         attribute :number, :string
         attribute :date, ::Pubid::Components::Date
 
-        CC_TYPE_MAP = {
+        CC_TYPE_MAP = Pubid::RactorSupport.shareable_value({
           "pubid:calconnect:standard" => "Pubid::CalconnectPfs::Identifiers::Standard",
-        }.freeze
+        }.freeze)
 
         key_value do
           map "_type", to: :_type, polymorphic_map: CC_TYPE_MAP
@@ -55,7 +55,7 @@
             model.date ||= ::Pubid::Components::Date.new
           end
 
-        PUBLISHER = "CC"
+        PUBLISHER = Pubid::RactorSupport.shareable_value("CC")
 
         # The scheme's declared publisher token: the internal-form
         # cut (to_s(with_publisher: false)) strips it from the

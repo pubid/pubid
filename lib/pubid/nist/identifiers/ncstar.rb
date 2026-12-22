@@ -9,13 +9,13 @@ module Pubid
       # - "NIST NCSTAR 1-1b" → "NIST NCSTAR 1-1B" (normalizes letter)
       # - "NIST NCSTAR 1-1cv1" → "NIST NCSTAR 1-1Cv1" (normalizes letter, keeps v1 format)
       class Ncstar < Identifier
-        TYPED_STAGES = [
+        TYPED_STAGES = Pubid::RactorSupport.shareable_value([
           Pubid::Components::TypedStage.new(
             abbr: ["NCSTAR", "NIST NCSTAR"],
             stage_code: "published",
             type_code: "ncstar",
           ),
-        ].freeze
+        ].freeze)
 
         class << self
           def typed_stages

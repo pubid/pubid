@@ -7,7 +7,7 @@ module Pubid
       # Single Responsibility: Represents IEC Technology Report documents
       class TechnologyReport < Base
         # Technology Reports have full phrase as type abbreviation
-        TYPED_STAGES = [
+        TYPED_STAGES = Pubid::RactorSupport.shareable_value([
           Pubid::Components::TypedStage.new(
             code: :tec,
             stage_code: :published,
@@ -16,7 +16,7 @@ module Pubid
             name: "Technology Report",
             harmonized_stages: %w[60.00 60.60],
           ),
-        ].freeze
+        ].freeze)
 
         def self.type
           { key: :tec, title: "Technology Report", short: "Technology Report" }

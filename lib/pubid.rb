@@ -13,6 +13,11 @@ require "pubid/lutaml/no_store_registration"
 # central JOINT_PREFIXES constant is visible when its PREFIXES is defined.
 require "pubid/prefixes_support"
 
+# Per-Ractor memo storage for the gem's lazy class/module-level caches
+# (issue #886). Required eagerly: the memo accessors call it from inside
+# non-main Ractors, where an on-demand require/autoload cannot run.
+require "pubid/ractor_support"
+
 module Pubid
   autoload :Schema, "pubid/schema"
   autoload :Conformance, "pubid/conformance"
@@ -30,7 +35,7 @@ module Pubid
 
   # Raised (as an ArgumentError) when an input string exceeds MAX_INPUT_LENGTH.
   INPUT_TOO_LONG_MESSAGE =
-    "identifier string exceeds maximum length of #{MAX_INPUT_LENGTH} characters"
+    Pubid::RactorSupport.shareable_value("identifier string exceeds maximum length of #{MAX_INPUT_LENGTH} characters")
 
   # Raised (as an ArgumentError) when +parse+ gets something that is not a
   # String. Without this check the input reaches +.length+ and the caller gets a
@@ -93,6 +98,13 @@ module Pubid
   # Registry for tracking all loaded flavors
   class Registry
     @flavors = {}
+    # Shareable snapshot of @flavors for non-main Ractors (a class-level
+    # Hash cannot be read there — Ractor::IsolationError). Republished
+    # on every main-Ractor mutation; a non-main Ractor reads it (plus its
+    # own registrations in its Ractor-local store).
+    @flavors_snapshot = {}.freeze
+    # Ractor-local slot for a non-main Ractor's own registrations.
+    FLAVORS_SLOT = :pubid_registry_flavors
 
     class << self
       # The registered flavors, always key-sorted and frozen. Sorted so
@@ -103,14 +115,15 @@ module Pubid
       # state; #register is the only mutator.
       # @return [Hash{String => Module}]
       def flavors
-        @flavors.sort.to_h.freeze
+        flavors_table.sort.to_h.freeze
       end
 
       # Register a flavor with the registry
       # @param name [String, Symbol] Flavor name (e.g., :iso, :iec)
       # @param flavor_module [Module] The flavor module (e.g., Pubid::Iso)
       def register(name, flavor_module)
-        @flavors[name.to_s.downcase] = flavor_module
+        writable_flavors_table[name.to_s.downcase] = flavor_module
+        publish_flavors_snapshot! if Pubid::RactorSupport.main_ractor?
       end
 
       # Remove a flavor registration. Tests that register probe flavors
@@ -119,20 +132,21 @@ module Pubid
       # else in the process.
       # @param name [String, Symbol] Flavor name
       def unregister(name)
-        @flavors.delete(name.to_s.downcase)
+        writable_flavors_table.delete(name.to_s.downcase)
+        publish_flavors_snapshot! if Pubid::RactorSupport.main_ractor?
       end
 
       # Get all registered flavor names
       # @return [Array<String>] Array of flavor names
       def flavor_names
-        @flavors.keys.sort
+        flavors_table.keys.sort
       end
 
       # Get flavor module by name
       # @param name [String, Symbol] Flavor name
       # @return [Module, nil] The flavor module or nil if not found
       def get(name)
-        @flavors[name.to_s.downcase]
+        flavors_table[name.to_s.downcase]
       end
 
       # The canonical registered name of a module that may be registered
@@ -142,18 +156,19 @@ module Pubid
       # @param flavor_module [Module]
       # @return [String, nil]
       def canonical_name(flavor_module)
+        table = flavors_table
         if flavor_module.singleton_class.method_defined?(:prefix_flavor_key)
           key = flavor_module.prefix_flavor_key.to_s
-          return key if @flavors[key] == flavor_module
+          return key if table[key] == flavor_module
         end
-        @flavors.key(flavor_module)
+        table.key(flavor_module)
       end
 
       # Check if a flavor is registered
       # @param name [String, Symbol] Flavor name
       # @return [Boolean]
       def registered?(name)
-        @flavors.key?(name.to_s.downcase)
+        flavors_table.key?(name.to_s.downcase)
       end
 
       # Parse an identifier without naming its flavor.
@@ -179,6 +194,27 @@ module Pubid
       def from_hash(data)
         Pubid.from_hash(data)
       end
+
+      private
+
+      # The flavor table this Ractor reads: the live table on the main
+      # Ractor; elsewhere the shareable snapshot (plus any registration
+      # this Ractor made itself, in its Ractor-local store).
+      def flavors_table
+        return @flavors if Pubid::RactorSupport.main_ractor?
+
+        ::Ractor.current[FLAVORS_SLOT] || @flavors_snapshot
+      end
+
+      def writable_flavors_table
+        return @flavors if Pubid::RactorSupport.main_ractor?
+
+        ::Ractor.current[FLAVORS_SLOT] ||= @flavors_snapshot.dup
+      end
+
+      def publish_flavors_snapshot!
+        @flavors_snapshot = ::Ractor.make_shareable(@flavors.dup)
+      end
     end
   end
 
@@ -187,8 +223,8 @@ module Pubid
   # symmetrically into every participating flavor's +prefixes+ (see
   # {PrefixesSupport}) so co-publication symmetry can never drift. Keyed by
   # {PrefixesSupport#prefix_flavor_key}.
-  JOINT_PREFIXES = Schema::Loader.joint_prefixes_map
-    .transform_keys(&:to_sym).freeze
+  JOINT_PREFIXES = Pubid::RactorSupport.shareable_value(Schema::Loader.joint_prefixes_map
+    .transform_keys(&:to_sym).freeze)
 
   autoload :Errors, "pubid/errors"
   autoload :Parser, "pubid/parser"
@@ -781,10 +817,11 @@ module Pubid
   # @return [Boolean]
   # @api private
   def self.accepts_anything?(mod)
-    @accepts_anything ||= {}
-    return @accepts_anything[mod] if @accepts_anything.key?(mod)
+    store = Pubid::RactorSupport.store(self)
+    store[:accepts_anything] ||= {}
+    return store[:accepts_anything][mod] if store[:accepts_anything].key?(mod)
 
-    @accepts_anything[mod] =
+    store[:accepts_anything][mod] =
       begin
         mod.parse(ROUTING_PROBE)
         true
@@ -855,10 +892,11 @@ module Pubid
   # @return [Boolean]
   # @api private
   def self.accepts_bare?(mod)
-    @accepts_bare ||= {}
-    return @accepts_bare[mod] if @accepts_bare.key?(mod)
+    store = Pubid::RactorSupport.store(self)
+    store[:accepts_bare] ||= {}
+    return store[:accepts_bare][mod] if store[:accepts_bare].key?(mod)
 
-    @accepts_bare[mod] = BARE_FORM_PROBES.any? { |p| parses_probe?(mod, p) }
+    store[:accepts_bare][mod] = BARE_FORM_PROBES.any? { |p| parses_probe?(mod, p) }
   end
   private_class_method :accepts_bare?
 
@@ -895,7 +933,8 @@ module Pubid
   # @return [Hash{String => Array<Module>}]
   # @api private
   def self.routing_table
-    @routing_table ||= begin
+    store = Pubid::RactorSupport.store(self)
+    store[:routing_table] ||= begin
       index = prefix_flavors
       index.keys
            .sort_by { |prefix| -prefix.length }
@@ -946,7 +985,8 @@ module Pubid
   # without it +W3c+ is silently dropped from the registry enumeration and thus
   # from every registry-driven cross-flavor spec.
   def self.eager_load_flavors!
-    return if @flavors_loaded
+    store = Pubid::RactorSupport.store(self)
+    return if store[:flavors_loaded]
 
     constants.each do |c|
       next unless c.to_s.match?(/\A[A-Z][a-zA-Z0-9]+\z/)
@@ -957,7 +997,7 @@ module Pubid
         nil
       end
     end
-    @flavors_loaded = true
+    store[:flavors_loaded] = true
   end
 
   # Static leading prefix tokens for a single flavor.

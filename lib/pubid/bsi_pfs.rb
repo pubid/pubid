@@ -22,13 +22,13 @@ module Pubid
     # composition (wrapper-with-adopted: the adopted document is
     # the base). Carried so consumers and the wizard can
     # introspect what the flavor is composed of.
-    MODULES = [
+    MODULES = Pubid::RactorSupport.shareable_value([
       { name: "iso.inner", version: 1, identity: { composition: "wrapper-with-adopted", base_module: "iso.inner", adopted_field: :adopted } },
       { name: "iec.inner", version: 1, identity: { composition: "wrapper-with-adopted", base_module: "iec.inner", adopted_field: :adopted } },
       { name: "en.overlay", version: 1, identity: { composition: "wrapper-with-adopted", base_module: "iso.inner", adopted_field: :adopted } },
       { name: "national.prefix", version: 1, identity: { composition: "wrapper-with-adopted", base_module: "iso.inner", adopted_field: :adopted } },
       { name: "supplements.core", version: 1, identity: { composition: "wrapper-with-adopted", adopted_field: :base } },
-    ].freeze
+    ].freeze)
     # The adopted-base dispatch hook (the §4 coded escape hatch):
     # vendored beside the generated classes — a missing hook file
     # fails loudly on the first adoption, never silently.
@@ -49,14 +49,16 @@ module Pubid
     Identifier.format_registry.register(:human, renderer: BsiPfs::Renderer)
 
     def self.identifier_types
-      @identifier_types ||= Identifiers.constants
+      store = Pubid::RactorSupport.store(self)
+      store[:identifier_types] ||= Identifiers.constants
         .filter_map { |c| begin; Identifiers.const_get(c); rescue NameError; nil; end }
         .select { |c| c.is_a?(Class) && c.singleton_methods(false).include?(:type) }
         .select { |c| c.type.is_a?(Hash) }
     end
 
     def self.all_typed_stages
-      @all_typed_stages ||= identifier_types.flat_map do |klass|
+      store = Pubid::RactorSupport.store(self)
+      store[:all_typed_stages] ||= identifier_types.flat_map do |klass|
         klass.const_defined?(:TYPED_STAGES) ? klass.const_get(:TYPED_STAGES) : []
       end
     end

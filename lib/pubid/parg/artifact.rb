@@ -8,18 +8,23 @@ module Pubid
     # is the parser of record for the flavor: its grammar, tests, entries,
     # and embedded tables travel together and are verified on load.
     class Artifact
-      DATA_DIR = File.expand_path("../../../data/parg", __dir__)
+      DATA_DIR = File.expand_path("../../../data/parg", __dir__).freeze
       # The deferred entity atoms resolve from_table references at parse
       # time from this dir, so the table YAMLs vendor alongside the
       # baked artifacts.
-      TABLES_DIR = File.join(DATA_DIR, "tables")
+      TABLES_DIR = File.join(DATA_DIR, "tables").freeze
 
-      @artifacts = {}
+      # The loaded artifacts are cached per Ractor (pubid#886): a
+      # class-level Hash cannot be read from a non-main Ractor
+      # (Ractor::IsolationError), and a loaded artifact is not shareable —
+      # each Ractor memoizes its own copy in its local storage.
+      ARTIFACTS_SLOT = :pubid_parg_artifacts
 
       class << self
-        # Load and memoize the artifact for a flavor (e.g. :iso).
+        # Load and memoize the artifact for a flavor (e.g. :iso), per Ractor.
         def for(flavor)
-          @artifacts[flavor] ||=
+          artifacts = (Ractor.current[ARTIFACTS_SLOT] ||= {})
+          artifacts[flavor] ||=
             begin
               new(Parsanol::PARG::Artifact.load(path_for(flavor),
                                                 tables_dir: TABLES_DIR))

@@ -36,14 +36,16 @@ module Pubid
     Identifier.format_registry.register(:human, renderer: Iec::Renderer)
 
     def self.identifier_types
-      @identifier_types ||= Identifiers.constants
+      store = Pubid::RactorSupport.store(self)
+      store[:identifier_types] ||= Identifiers.constants
         .filter_map { |c| begin; Identifiers.const_get(c); rescue NameError; nil; end }
         .select { |c| c.is_a?(Class) && c.singleton_methods(false).include?(:type) }
         .select { |c| begin; c.type.is_a?(Hash); rescue NotImplementedError; false; end }
     end
 
     def self.all_typed_stages
-      @all_typed_stages ||= identifier_types.flat_map do |klass|
+      store = Pubid::RactorSupport.store(self)
+      store[:all_typed_stages] ||= identifier_types.flat_map do |klass|
         if klass.const_defined?(:TYPED_STAGES)
           klass.const_get(:TYPED_STAGES)
         else
@@ -59,7 +61,8 @@ module Pubid
     # start resolving project codes (stage-IS-40.99 etc.) that resolve
     # to "" today — a parse-behavior change outside a lookup-only round.
     def self.all_project_stages
-      @all_project_stages ||= identifier_types.flat_map do |klass|
+      store = Pubid::RactorSupport.store(self)
+      store[:all_project_stages] ||= identifier_types.flat_map do |klass|
         next [] unless klass.const_defined?(:PROJECT_STAGES)
 
         type_key = klass.type[:key]

@@ -5,7 +5,7 @@ module Pubid
     module Identifiers
       # NISO Technical Report — "NISO TR-06-2017".
       class Tr < Identifier
-        TYPED_STAGES = [
+        TYPED_STAGES = Pubid::RactorSupport.shareable_value([
           Pubid::Components::TypedStage.new(
             code: :tr,
             stage_code: :published,
@@ -14,7 +14,7 @@ module Pubid
             name: "NISO Technical Report",
             harmonized_stages: [],
           ),
-        ].freeze
+        ].freeze)
 
         def self.type
           { key: :tr,

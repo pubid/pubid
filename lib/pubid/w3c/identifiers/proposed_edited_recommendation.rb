@@ -6,7 +6,7 @@ module Pubid
       # W3C Proposed Edited Recommendation. Printed token: "PER".
       # Example: "W3C PER-rif-dtb-20121211".
       class ProposedEditedRecommendation < Identifier
-        TYPED_STAGES = [
+        TYPED_STAGES = Pubid::RactorSupport.shareable_value([
           Pubid::Components::TypedStage.new(
             code: :per,
             stage_code: :proposed_edited_recommendation,
@@ -15,7 +15,7 @@ module Pubid
             name: "Proposed Edited Recommendation",
             harmonized_stages: [],
           ),
-        ].freeze
+        ].freeze)
 
         def self.type
           { key: :per, web: :proposed_edited_recommendation,

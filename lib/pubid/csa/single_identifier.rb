@@ -37,10 +37,10 @@ module Pubid
       # reference omits the value, a subset match skips its flags too: a bare
       # `CSA C22.2 NO. 125` has `original_year_4digit` at its default `false`,
       # which would otherwise refuse `CSA C22.2 NO. 125-M1984`.
-      SUBSET_FORMAT_FLAGS = {
+      SUBSET_FORMAT_FLAGS = Pubid::RactorSupport.shareable_value({
         year: %i[year_format year_prefix original_year_4digit french],
         reaffirmation: %i[original_reaffirmation_4digit],
-      }.freeze
+      }.freeze)
 
       def subset_attribute_match?(name, mine, theirs)
         return true if SUBSET_FORMAT_FLAGS.any? do |value, flags|

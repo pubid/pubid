@@ -44,7 +44,7 @@ module Pubid
       # present (the citation letter is the part), printing
       # "<letter>-<number>" with the dotted sub and the parenthesized
       # variant folded on.
-      FACES = [
+      FACES = Pubid::RactorSupport.shareable_value([
         [:edition, " %s"],
         [:supplement, " Sup %s"], [:supplement_edition, " %s"],
         [:supplement_year, " (%s)"],
@@ -56,7 +56,7 @@ module Pubid
         [:volume, " Vol. %s"], [:issue, " (%s)"],
         [:volume_edition, " %s"], [:volume_year, " (%s)"],
         [:year, " (%s)"]
-      ].freeze
+      ].freeze)
 
       def render(context: nil, **opts)
         id = @id

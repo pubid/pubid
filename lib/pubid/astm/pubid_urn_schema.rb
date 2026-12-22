@@ -12,7 +12,7 @@ module Pubid
     # "M", the "TP" of a manual) names a different catalogue record, so all
     # are atoms and none is a facet. The current urn:astm: form of #to_urn
     # is pubid-invented and stays as it is.
-    PubidUrnSchema = Pubid::PubidUrn.define("astm") do
+    PubidUrnSchema = Pubid::RactorSupport.shareable_value(Pubid::PubidUrn.define("astm") do
       atom "publisher", "pub"
       atom "committee", "committee"
       atom "letter", "letter"
@@ -42,6 +42,6 @@ module Pubid
       type "pubid:astm:research-report", "rr"
       type "pubid:astm:technical-report", "tr"
       type "pubid:astm:work-in-progress", "wk"
-    end
+    end)
   end
 end

@@ -34,7 +34,7 @@ module Pubid
     class Annotator
       # Semantic class for each token, in the order tokens appear in a printed
       # identifier. Order matters: it is the sequence the cursor walks.
-      TOKENS = [
+      TOKENS = Pubid::RactorSupport.shareable_value([
         [:publisher, "publisher"],
         [:copublishers, "publisher"],
         %i[typed_stage typed_stage_css],
@@ -47,7 +47,7 @@ module Pubid
         [:year, "year"],
         [:edition, "edition"],
         [:languages, "language"],
-      ].freeze
+      ].freeze)
 
       # Characters that may not sit directly against a match, so a token never
       # binds to the middle of a longer run of the same character class.

@@ -5,7 +5,7 @@ module Pubid
     module Identifiers
       class Amendment < SupplementIdentifier
 
-        TYPED_STAGES = [
+        TYPED_STAGES = Pubid::RactorSupport.shareable_value([
           ::Pubid::Components::TypedStage.new(
             code: :pwi_amd,
             abbr: ["PWI Amd"],
@@ -120,7 +120,7 @@ module Pubid
             name: "Amendment",
             harmonized_stages: %w[60.00 60.60],
           ),
-        ].freeze
+        ].freeze)
 
         def self.type
           { key: :amd,

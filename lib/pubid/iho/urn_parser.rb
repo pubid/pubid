@@ -94,7 +94,7 @@ module Pubid
       # volume takes any serial locator, yearbook years included;
       # "appendix" allows the hyphen-joined compound "D-2" — the MRN
       # emission — which splits into the appendix and its subnumber).
-      MARKERS = {
+      MARKERS = Pubid::RactorSupport.shareable_value({
         "ed" => [:edition, /\A\d+\.\d+\.\d+\z/],
         "sup" => [:supplement, /\A\d+\z/],
         "part" => [:part, /\A(?:\d+[a-zA-Z]*|[A-Z]|[SPMBC]-\d+)\z/],
@@ -106,7 +106,7 @@ module Pubid
         "vol" => [:volume, /\A\d+\z/],
         "issue" => [:issue, /\A\d+\z/],
         "year" => [:year, /\A(?:19|20)\d{2}\z/],
-      }.freeze
+      }.freeze)
 
       MARKER_RE = /\A(#{MARKERS.keys.join('|')})-(.+)\z/
 

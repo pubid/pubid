@@ -5,7 +5,7 @@
       # ("cen") is the scheme's canonical
       # namespace; identifiers carry the scheme's wire tag, so their
       # pubid URNs encode through the scheme's own schema.
-      PubidUrnSchema = Pubid::PubidUrn.define("cen_pfs") do
+      PubidUrnSchema = Pubid::RactorSupport.shareable_value(Pubid::PubidUrn.define("cen_pfs") do
         atom "publisher", "pub"
         atom "copublishers", "co", kind: :list
         atom "part", "part"
@@ -44,6 +44,6 @@
         type "pubid:cencenelec:identifier", "id", core: []
         type "pubid:cencenelec:technical-report", "tr", core: []
         type "pubid:cencenelec:technical-specification", "ts", core: []
-      end
+      end)
     end
   end

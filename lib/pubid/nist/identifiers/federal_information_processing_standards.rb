@@ -10,13 +10,13 @@ module Pubid
       #   to the same identity, and the NIST-published face renders as
       #   "FIPS PUB 140-3")
       class FederalInformationProcessingStandards < Identifier
-        TYPED_STAGES = [
+        TYPED_STAGES = Pubid::RactorSupport.shareable_value([
           Pubid::Components::TypedStage.new(
             abbr: ["FIPS", "NIST FIPS"],
             stage_code: "published",
             type_code: "fips",
           ),
-        ].freeze
+        ].freeze)
 
         class << self
           def typed_stages

@@ -23,13 +23,13 @@ module Pubid
 
         # TYPED_STAGES for published IEEE standards
         # Standards use "Std" abbreviation for published state
-        TYPED_STAGES = [
+        TYPED_STAGES = Pubid::RactorSupport.shareable_value([
           Components::TypedStage.new(
             abbr: ["Std"],
             type_code: "standard",
             stage_code: "published",
           ),
-        ].freeze
+        ].freeze)
 
         def self.type
           { key: :std, web: :standard, title: "Standard", short: "Std" }

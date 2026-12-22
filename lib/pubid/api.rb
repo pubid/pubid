@@ -25,7 +25,8 @@ module Pubid
     # Auto-discover all identifier types from the Identifiers namespace.
     # @return [Array<Class>] identifier classes (Pubid::Identifier subclasses)
     def self.identifier_types
-      @identifier_types ||= Identifiers.constants
+      store = Pubid::RactorSupport.store(self)
+      store[:identifier_types] ||= Identifiers.constants
         .filter_map { |c| begin; Identifiers.const_get(c); rescue NameError; nil; end }
         .select { |c| c.is_a?(Class) && c < Pubid::Identifier }
         .reject { |c| c.name&.split("::")&.last == "Base" }
@@ -34,7 +35,8 @@ module Pubid
     # Build typed stage index from identifier types
     # @return [Array<Pubid::Components::TypedStage>] all typed stages
     def self.all_typed_stages
-      @all_typed_stages ||= identifier_types.flat_map do |klass|
+      store = Pubid::RactorSupport.store(self)
+      store[:all_typed_stages] ||= identifier_types.flat_map do |klass|
         if klass.const_defined?(:TYPED_STAGES)
           klass.const_get(:TYPED_STAGES)
         else

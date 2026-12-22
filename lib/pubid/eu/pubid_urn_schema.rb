@@ -12,7 +12,7 @@ module Pubid
     # year first (the CELEX and ELI order). The legal family is an atom; the
     # number-order flag records only the spelling, and the ELI subtype
     # (reg_impl …) names no other act, so both are facets.
-    PubidUrnSchema = Pubid::PubidUrn.define("eu") do
+    PubidUrnSchema = Pubid::RactorSupport.shareable_value(Pubid::PubidUrn.define("eu") do
       atom "family", "family"
       facet "number_first", "numberfirst", kind: :bool
       facet "subtype", "subtype"
@@ -20,6 +20,6 @@ module Pubid
       type "pubid:eu:regulation", "reg", core: %w[year number]
       type "pubid:eu:directive", "dir", core: %w[year number]
       type "pubid:eu:decision", "dec", core: %w[year number]
-    end
+    end)
   end
 end

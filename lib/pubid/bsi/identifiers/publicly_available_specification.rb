@@ -5,7 +5,7 @@ module Pubid
     module Identifiers
       # Publicly Available Specification (PAS) identifier
       class PubliclyAvailableSpecification < SingleIdentifier
-        TYPED_STAGES = [
+        TYPED_STAGES = Pubid::RactorSupport.shareable_value([
           Pubid::Components::TypedStage.new(
             code: :pubpas,
             stage_code: :published,
@@ -14,7 +14,7 @@ module Pubid
             name: "Publicly Available Specification",
             harmonized_stages: %w[60.00 60.60],
           ),
-        ].freeze
+        ].freeze)
 
         def self.type
           { key: :pas,

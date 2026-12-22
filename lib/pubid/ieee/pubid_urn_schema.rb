@@ -19,7 +19,7 @@ module Pubid
     # would change #to_hash and needs a relaton-data-ieee re-crawl.
     #
     # The official urn:ieee:std: form (RFC 8069) stays on #to_urn.
-    PubidUrnSchema = Pubid::PubidUrn.define("ieee") do
+    PubidUrnSchema = Pubid::RactorSupport.shareable_value(Pubid::PubidUrn.define("ieee") do
       # Who.
       atom "publisher", "pub"
       atom "publishers", "pubs", kind: :list
@@ -149,6 +149,6 @@ module Pubid
       # relationship, whose related ids #to_hash does not serialize today;
       # declared so that one in any other slot still emits.
       type "pubid:ieee:identifier", "id"
-    end
+    end)
   end
 end

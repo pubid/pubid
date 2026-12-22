@@ -107,7 +107,8 @@ module Pubid
       # Auto-discover all identifier types from the Identifiers namespace
       # @return [Array<Class>] identifier classes that define a self.type Hash
       def identifier_types
-        @identifier_types ||= Identifiers.constants
+        store = Pubid::RactorSupport.store(self)
+        store[:identifier_types] ||= Identifiers.constants
           .filter_map { |c| begin; Identifiers.const_get(c); rescue NameError; nil; end }
           .select { |c| c.is_a?(Class) && c.singleton_methods(false).include?(:type) }
           .select { |c| c.type.is_a?(Hash) }
@@ -116,7 +117,8 @@ module Pubid
       # Build typed stage index from TypedStages module
       # @return [Array<Pubid::Components::TypedStage>] all typed stages
       def all_typed_stages
-        @all_typed_stages ||= TypedStages::TYPED_STAGES
+        store = Pubid::RactorSupport.store(self)
+        store[:all_typed_stages] ||= TypedStages::TYPED_STAGES
       end
 
       # Lookup: type code -> identifier class

@@ -12,7 +12,7 @@ module Pubid
     # separator are spelling-only, so they are facets; `style` names how the
     # designation reads and is an atom. A bundle's members are the `ids`
     # list; its base document shares the slug prefix.
-    PubidUrnSchema = Pubid::PubidUrn.define("cie") do
+    PubidUrnSchema = Pubid::RactorSupport.shareable_value(Pubid::PubidUrn.define("cie") do
       atom "copublisher", "co"
       atom "part", "part"
       atom "year", "year"
@@ -47,6 +47,6 @@ module Pubid
       type "pubid:cie:standard", "std"
       type "pubid:cie:supplement", "sup"
       type "pubid:cie:tutorial-bundle", "tb"
-    end
+    end)
   end
 end

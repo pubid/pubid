@@ -16,7 +16,7 @@ module Pubid
     # a stage or a type (+name+, +harmonized_stages+) are deliberately not
     # placed, so a value there makes #to_pubid_urn raise rather than write
     # registry data into the URN. The corpus sets none of them.
-    PubidUrnSchema = Pubid::PubidUrn.define("ansi") do
+    PubidUrnSchema = Pubid::RactorSupport.shareable_value(Pubid::PubidUrn.define("ansi") do
       atom "publisher.body", "pub"
       atom "copublishers.*.body", "co"
       atom "type.abbr", "type"
@@ -44,6 +44,6 @@ module Pubid
       type "pubid:ansi:standard", "std"
       type "pubid:ansi:american-national-standard", "ans"
       type "pubid:ansi:identifier", "id"
-    end
+    end)
   end
 end

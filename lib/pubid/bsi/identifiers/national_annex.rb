@@ -25,7 +25,7 @@ module Pubid
         # accessors and reached only one level down.
         attribute :base, ::Pubid::Identifier, polymorphic: true
 
-        TYPED_STAGES = [
+        TYPED_STAGES = Pubid::RactorSupport.shareable_value([
           Pubid::Components::TypedStage.new(
             code: :pubna,
             stage_code: :published,
@@ -34,7 +34,7 @@ module Pubid
             name: "National Annex",
             harmonized_stages: %w[60.00 60.60],
           ),
-        ].freeze
+        ].freeze)
 
         def self.type
           { key: :na,

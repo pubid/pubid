@@ -9,7 +9,7 @@ module Pubid
         attribute :issue_number, :string  # For "Index Issue N" format
         attribute :index_format, :string  # Preserve ":Index" or " Index" separator
 
-        TYPED_STAGES = [
+        TYPED_STAGES = Pubid::RactorSupport.shareable_value([
           Pubid::Components::TypedStage.new(
             code: :index,
             stage_code: :published,
@@ -18,7 +18,7 @@ module Pubid
             name: "Index",
             harmonized_stages: %w[60.00 60.60],
           ),
-        ].freeze
+        ].freeze)
 
         def self.type
           { key: :index, title: "Index", short: "Index" }

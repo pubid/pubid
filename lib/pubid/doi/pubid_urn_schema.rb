@@ -8,12 +8,12 @@ module Pubid
     #
     # The official urn:doi: namespace (the IANA formal template) stays on
     # #to_urn.
-    PubidUrnSchema = Pubid::PubidUrn.define("doi") do
+    PubidUrnSchema = Pubid::RactorSupport.shareable_value(Pubid::PubidUrn.define("doi") do
       atom "prefix", "prefix"
       atom "suffix", "suffix"
 
       type "pubid:doi:identifier", "id", core: []
       type "pubid:doi:resource", "resource", core: []
-    end
+    end)
   end
 end

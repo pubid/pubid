@@ -27,7 +27,7 @@ module Pubid
 
     # TYPED_STAGES_REGISTRY for native CEN types
     # Covers the CEN PROJEX stage-code table per issue #251.
-    TYPED_STAGES_REGISTRY = [
+    TYPED_STAGES_REGISTRY = Pubid::RactorSupport.shareable_value([
       # === European Norm (EN) lifecycle ===
       # Preliminary (pWI EN): proposal/WI stages
       Pubid::Components::TypedStage.new(
@@ -144,7 +144,7 @@ module Pubid
         abbr: ["ENV"], name: "European Prestandard",
         harmonized_stages: %w[60.00 60.60],
       ),
-    ].freeze
+    ].freeze)
 
     # Default typed stage for when no match is found. The attributes are
     # frozen; the builder hands out a fresh instance every time, because
@@ -160,9 +160,9 @@ module Pubid
       harmonized_stages: %w[60.00 60.60].freeze,
     }.freeze
 
-    DEFAULT_TYPED_STAGE = Pubid::Components::TypedStage.new(
+    DEFAULT_TYPED_STAGE = Pubid::RactorSupport.shareable_value(Pubid::Components::TypedStage.new(
       **DEFAULT_TYPED_STAGE_ATTRIBUTES,
-    ).freeze
+    ).freeze)
 
     def self.default_typed_stage
       Pubid::Components::TypedStage.new(
@@ -188,7 +188,8 @@ module Pubid
     # Auto-discover all identifier types from the Identifiers namespace
     # @return [Array<Class>] identifier classes that define a self.type Hash
     def self.identifier_types
-      @identifier_types ||= Identifiers.constants
+      store = Pubid::RactorSupport.store(self)
+      store[:identifier_types] ||= Identifiers.constants
         .filter_map { |c| begin; Identifiers.const_get(c); rescue NameError; nil; end }
         .select { |c| c.is_a?(Class) && c.singleton_methods(false).include?(:type) }
         .select { |c| c.type.is_a?(Hash) }

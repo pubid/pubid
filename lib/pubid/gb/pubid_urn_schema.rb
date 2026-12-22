@@ -8,7 +8,7 @@ module Pubid
     #
     # The publisher and the mandate letter (`T` of GB/T) are atoms. The
     # current urn:gb:… form of #to_urn is pubid-invented and stays there.
-    PubidUrnSchema = Pubid::PubidUrn.define("gb") do
+    PubidUrnSchema = Pubid::RactorSupport.shareable_value(Pubid::PubidUrn.define("gb") do
       atom "publisher", "pub"
       atom "part", "part"
       atom "year", "year"
@@ -18,6 +18,6 @@ module Pubid
       type "pubid:gb:all-parts", "all", atoms: []
       type "pubid:gb:identifier", "id"
       type "pubid:gb:standard", "std"
-    end
+    end)
   end
 end

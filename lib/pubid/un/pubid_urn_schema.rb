@@ -9,11 +9,11 @@ module Pubid
     # The path segments are the list before the final number; the number is
     # the positional core. The current urn:un:… form of #to_urn is
     # pubid-invented and stays there.
-    PubidUrnSchema = Pubid::PubidUrn.define("un") do
+    PubidUrnSchema = Pubid::RactorSupport.shareable_value(Pubid::PubidUrn.define("un") do
       atom "path", "path", kind: :list
 
       type "pubid:un:document", "document"
       type "pubid:un:identifier", "id"
-    end
+    end)
   end
 end

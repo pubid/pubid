@@ -13,7 +13,7 @@ module Pubid
     # positional core. The archive and subject class (old ids only) and the
     # version can be absent, so they are atoms. arXiv registers no official
     # URN namespace.
-    PubidUrnSchema = Pubid::PubidUrn.define("arxiv") do
+    PubidUrnSchema = Pubid::RactorSupport.shareable_value(Pubid::PubidUrn.define("arxiv") do
       atom "archive", "archive"
       atom "subject_class", "sc"
       atom "version", "v", kind: :int
@@ -21,6 +21,6 @@ module Pubid
       core = [["year", :int], ["month", :int], "number"]
       type "pubid:arxiv:eprint", "eprint", core: core
       type "pubid:arxiv:identifier", "id", core: core
-    end
+    end)
   end
 end

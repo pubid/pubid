@@ -23,7 +23,7 @@ module Pubid
         # Nothing is retyped — the inherited attribute is already a Code.
 
         # TYPED_STAGES for committee documents (draft by default)
-        TYPED_STAGES = [
+        TYPED_STAGES = Pubid::RactorSupport.shareable_value([
           Pubid::Components::TypedStage.new(
             code: :draft_committee,
             stage_code: :draft,
@@ -32,7 +32,7 @@ module Pubid
             name: "Draft Committee Document",
             harmonized_stages: %w[30.00 30.20 30.60 40.00 40.20 40.60],
           ),
-        ].freeze
+        ].freeze)
 
         def self.type
           { key: :committee_document, title: "Committee Document", short: "DC" }

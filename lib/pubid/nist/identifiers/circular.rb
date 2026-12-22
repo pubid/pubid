@@ -8,13 +8,13 @@ module Pubid
       # - "NBS CIRC 13e2revJune1908" = Circular 13, edition 2, revised June 1908
       # - "NBS CIRC 13" = Circular 13
       class Circular < Identifier
-        TYPED_STAGES = [
+        TYPED_STAGES = Pubid::RactorSupport.shareable_value([
           Pubid::Components::TypedStage.new(
             abbr: ["CIRC", "NBS CIRC"],
             stage_code: "published",
             type_code: "circ",
           ),
-        ].freeze
+        ].freeze)
 
         class << self
           def typed_stages

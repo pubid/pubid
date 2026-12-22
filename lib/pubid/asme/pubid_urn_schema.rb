@@ -11,7 +11,7 @@ module Pubid
     # The number is the core; the atoms follow the doc's canonical order.
     # +parenthetical_revision+ and +revision_note+ are the two verbatim
     # bracket notes, case-kept.
-    PubidUrnSchema = Pubid::PubidUrn.define("asme") do
+    PubidUrnSchema = Pubid::RactorSupport.shareable_value(Pubid::PubidUrn.define("asme") do
       atom "publisher", "pub"
       atom "year", "year"
       atom "language", "lang"
@@ -29,6 +29,6 @@ module Pubid
       type "pubid:asme:base", "base"
       type "pubid:asme:identifier", "id"
       type "pubid:asme:standard", "std"
-    end
+    end)
   end
 end

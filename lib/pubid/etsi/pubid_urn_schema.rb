@@ -15,7 +15,7 @@ module Pubid
     # Integer ordinal, so it is an :int core; the document it supplements
     # comes first, along +base+. The official urn:etsi: form (RFC 8515)
     # stays on #to_urn.
-    PubidUrnSchema = Pubid::PubidUrn.define("etsi") do
+    PubidUrnSchema = Pubid::RactorSupport.shareable_value(Pubid::PubidUrn.define("etsi") do
       atom "type", "type"
       atom "parts", "part", kind: :list
       atom "minor", "minor"
@@ -31,6 +31,6 @@ module Pubid
       type "pubid:etsi:etsi-standard", "es"
       type "pubid:etsi:identifier", "id"
       type "pubid:etsi:supplement-identifier", "si", core: supplement
-    end
+    end)
   end
 end

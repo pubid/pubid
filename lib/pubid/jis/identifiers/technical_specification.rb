@@ -7,7 +7,7 @@ module Pubid
       # Format: JIS TS SERIES NUMBER:YEAR
       # Example: JIS TS Z 0030-1:2017
       class TechnicalSpecification < SingleIdentifier
-        TYPED_STAGES = [
+        TYPED_STAGES = Pubid::RactorSupport.shareable_value([
           Pubid::Components::TypedStage.new(
             code: :ts,
             stage_code: :published,
@@ -16,7 +16,7 @@ module Pubid
             name: "Technical Specification",
             harmonized_stages: [],
           ),
-        ].freeze
+        ].freeze)
 
         def self.type
           { key: :ts,

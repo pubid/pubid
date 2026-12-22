@@ -33,7 +33,8 @@ module Pubid
     # Auto-discover identifier types from the Identifiers namespace.
     # @return [Array<Class>]
     def self.identifier_types
-      @identifier_types ||= Identifiers.constants
+      store = Pubid::RactorSupport.store(self)
+      store[:identifier_types] ||= Identifiers.constants
         .filter_map { |c| begin; Identifiers.const_get(c); rescue NameError; nil; end }
         .select { |c| c.is_a?(Class) && c < Pubid::Identifier }
         .reject { |c| c == Identifier }

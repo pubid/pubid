@@ -13,7 +13,7 @@ module Pubid
         include CodeNumber
 
         # TYPED_STAGES for SI standards
-        TYPED_STAGES = [
+        TYPED_STAGES = Pubid::RactorSupport.shareable_value([
           Components::TypedStage.new(
             abbr: ["SI"],
             type_code: "SI",
@@ -24,7 +24,7 @@ module Pubid
             type_code: "SI",
             stage_code: "draft",
           ),
-        ].freeze
+        ].freeze)
 
         # SI standards always have IEEE/ASTM publisher
         # Format: "IEEE/ASTM SI 10-1997" (published)

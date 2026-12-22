@@ -6,9 +6,9 @@ module Pubid
     #
     # Declared from the doc's section: the atom, facet and type tables
     # below are the doc's design, conforming token-for-token.
-    PubidUrnSchema = Pubid::PubidUrn.define("xsf") do
+    PubidUrnSchema = Pubid::RactorSupport.shareable_value(Pubid::PubidUrn.define("xsf") do
       type "pubid:xsf:identifier", "id"
       type "pubid:xsf:xep", "xep"
-    end
+    end)
   end
 end

@@ -42,7 +42,7 @@ module Pubid
         ALL_PREFIXES = (SINGLE_LETTER_PREFIXES + MULTI_LETTER_PREFIXES).freeze
 
         # TYPED_STAGES for aerospace standards (published by default)
-        TYPED_STAGES = [
+        TYPED_STAGES = Pubid::RactorSupport.shareable_value([
           Pubid::Components::TypedStage.new(
             code: :pubas,
             stage_code: :published,
@@ -51,7 +51,7 @@ module Pubid
             name: "Aerospace/Specialized Standard",
             harmonized_stages: %w[60.00 60.60],
           ),
-        ].freeze
+        ].freeze)
 
         def self.type
           { key: :aerospace,

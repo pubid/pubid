@@ -13,7 +13,7 @@ module Pubid
       #   JB/T 13368-2018
       #   T/GZAEPI 001—2018
       class Standard < Identifier
-        TYPED_STAGES = [
+        TYPED_STAGES = Pubid::RactorSupport.shareable_value([
           Pubid::Components::TypedStage.new(
             code: :pubgb,
             stage_code: :published,
@@ -22,7 +22,7 @@ module Pubid
             name: "Chinese Standard",
             harmonized_stages: %w[60.00 60.60],
           ),
-        ].freeze
+        ].freeze)
 
         def self.type
           { key: :gb, web: :chinese_standard, title: "Chinese Standard",

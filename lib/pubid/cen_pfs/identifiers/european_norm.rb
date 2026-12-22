@@ -3,7 +3,7 @@ module Pubid
     module Identifiers
       # Concrete European Norm identifier type (PFS type `european_norm`).
       class EuropeanNorm < Identifier
-          TYPED_STAGES = [
+          TYPED_STAGES = Pubid::RactorSupport.shareable_value([
           ::Pubid::Components::TypedStage.new(
             code: :puben, stage_code: :published,
             type_code: :en, abbr: ["EN"],
@@ -19,7 +19,7 @@ module Pubid
             type_code: :en, abbr: ["FprEN"],
             name: "fpren", harmonized_stages: [],
           ),
-          ].freeze
+          ].freeze)
 
         def self.type
           { key: :en, web: :"european-norm", title: "European Norm", short: "EN" }

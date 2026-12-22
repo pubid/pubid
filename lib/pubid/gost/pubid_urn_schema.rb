@@ -14,7 +14,7 @@ module Pubid
     # (written first) and repeats its number and year, as #to_hash does.
     # The adopted documents are nested with their own flavor's schema
     # (cencenelec, iec, iso, ieee, astm).
-    PubidUrnSchema = Pubid::PubidUrn.define("gost") do
+    PubidUrnSchema = Pubid::RactorSupport.shareable_value(Pubid::PubidUrn.define("gost") do
       atom "publisher", "pub"
       atom "copublisher", "co"
       atom "year", "year"
@@ -29,6 +29,6 @@ module Pubid
       type "pubid:gost:identifier", "id"
       type "pubid:gost:interstate-standard", "is"
       type "pubid:gost:national-standard", "ns"
-    end
+    end)
   end
 end

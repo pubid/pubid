@@ -7,13 +7,13 @@ module Pubid
       # Examples:
       # - "NIST OWMWP 06-13-2018" - Date-based format MM-DD-YYYY
       class Owmwp < Identifier
-        TYPED_STAGES = [
+        TYPED_STAGES = Pubid::RactorSupport.shareable_value([
           Pubid::Components::TypedStage.new(
             abbr: ["OWMWP", "NIST OWMWP"],
             stage_code: "published",
             type_code: "owmwp",
           ),
-        ].freeze
+        ].freeze)
 
         class << self
           def typed_stages

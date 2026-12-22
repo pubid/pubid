@@ -12,13 +12,13 @@ module Pubid
       # - "NBS LC 378r11/1925" - With revision date
       # - "NBS LC 378(sp)" - With language code
       class LetterCircular < Identifier
-        TYPED_STAGES = [
+        TYPED_STAGES = Pubid::RactorSupport.shareable_value([
           Pubid::Components::TypedStage.new(
             abbr: ["LCIRC"], # Single definition of truth
             stage_code: "published",
             type_code: "lc",
           ),
-        ].freeze
+        ].freeze)
 
         class << self
           def typed_stages

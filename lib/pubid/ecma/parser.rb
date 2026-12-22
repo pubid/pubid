@@ -40,7 +40,7 @@ module Pubid
       # a " vol<N>" number is never rewritten — the bare-trailing rule fires
       # only behind a document number's own digit, so "ECMA-269 ed3 vol2"
       # and even the spaced "… vol 2" keep their volume.
-      EDITION_ALIASES = [
+      EDITION_ALIASES = Pubid::RactorSupport.shareable_value([
         # "Edition <N>" starts mid-word, so the replacement carries no space
         # of its own — the space before it is kept as-is.
         [/\bedition[.\s]*(\d+(?:\.\d+)?)\b/i, 'ed\1'],
@@ -57,7 +57,7 @@ module Pubid
         # the space, so a volume number is never rewritten — the grammar's
         # ed-then-vol order is untouched.
         [/(\d) (\d+(?:\.\d+)?)\z/, '\1 ed\2'],
-      ].freeze
+      ].freeze)
 
       # Pre-parse ingestion normalization: map the human edition spellings
       # onto the glued token the grammar reads. Every rule rewrites INTO a

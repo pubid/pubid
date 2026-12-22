@@ -11,7 +11,7 @@ module Pubid
         attribute :section_id, :string # Section identifier (0-7 or B2, C1, D1, etc.)
         attribute :section_format, :string # Preserve ":Section" or " Section" separator
 
-        TYPED_STAGES = [
+        TYPED_STAGES = Pubid::RactorSupport.shareable_value([
           Pubid::Components::TypedStage.new(
             code: :pubsection,
             stage_code: :published,
@@ -20,7 +20,7 @@ module Pubid
             name: "Section",
             harmonized_stages: %w[60.00 60.60],
           ),
-        ].freeze
+        ].freeze)
 
         def self.type
           { key: :section, title: "Section", short: "Section" }

@@ -7,7 +7,7 @@ module Pubid
       class Rfc < Identifier
         include Serialization
 
-        TYPED_STAGES = [
+        TYPED_STAGES = Pubid::RactorSupport.shareable_value([
           Pubid::Components::TypedStage.new(
             code: :rfc,
             stage_code: :published,
@@ -16,7 +16,7 @@ module Pubid
             name: "Request for Comments",
             harmonized_stages: [],
           ),
-        ].freeze
+        ].freeze)
 
         def self.type
           { key: :rfc, web: :rfc, title: "Request for Comments", short: "RFC" }

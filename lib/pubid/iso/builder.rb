@@ -72,7 +72,7 @@ module Pubid
       # ISO/R supplement, dsupp_ on a directive supplement), so each
       # wrapper's fields peel off the flat bound hash by prefix and
       # re-key onto the builder-input names.
-      SUPPLEMENT_LAYERS = [
+      SUPPLEMENT_LAYERS = Pubid::RactorSupport.shareable_value([
         {
           prefix: "supp3_",
           keys: %i[supp3_type_with_stage supp3_number_with_part supp3_stage_iteration
@@ -103,7 +103,7 @@ module Pubid
                    isor_supp_stage_iteration isor_supp_date isor_supp_undated_marker],
           plain_third_part: true,
         },
-      ].freeze
+      ])
       PLAIN_THIRD_PART_KEYS = %i[edition languages all_parts].freeze
 
       # Directive-supplement layer (ISO/IEC DIR 1 ISO SUP): dsupp_* fields
@@ -550,7 +550,7 @@ module Pubid
           typed_stage = locate_typed_stage(normalized_value || "")
 
           # Create a copy with the original abbreviation preserved
-          typed_stage_with_original = typed_stage.dup
+          typed_stage_with_original = typed_stage.mutable_copy
           typed_stage_with_original.original_abbr = original_value.strip
 
           ##

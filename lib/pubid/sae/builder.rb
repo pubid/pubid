@@ -45,7 +45,7 @@ module Pubid
     class Builder < Pubid::Builder::Base
       # One entry per capture the grammar may bind before a mark, in
       # printed order, each with the face it prints.
-      MARKED_SEGMENTS = [
+      MARKED_SEGMENTS = Pubid::RactorSupport.shareable_value([
         [:material_number,
          ->(d) { "_#{d[:material_number]}PT#{d[:material_part]}" }],
         [:appendix, ->(d) { "-APPNDX#{d[:appendix]}" }],
@@ -56,7 +56,7 @@ module Pubid
         [:amendment, ->(d) { "_A#{d[:amendment]}" }],
         [:mark, ->(d) { "_#{d[:mark]}" }],
         [:dot_mark, ->(d) { ".#{d[:dot_mark]}" }],
-      ].freeze
+      ].freeze)
 
       def self.build(parsed_data)
         new.build(parsed_data)

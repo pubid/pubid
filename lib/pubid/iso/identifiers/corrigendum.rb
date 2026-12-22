@@ -5,7 +5,7 @@ module Pubid
     module Identifiers
       class Corrigendum < SupplementIdentifier
 
-        TYPED_STAGES = [
+        TYPED_STAGES = Pubid::RactorSupport.shareable_value([
           ::Pubid::Components::TypedStage.new(
             code: :pwi_cor,
             abbr: ["PWI Cor"],
@@ -96,7 +96,7 @@ module Pubid
             name: "Corrigendum",
             harmonized_stages: %w[60.00 60.60],
           ),
-        ].freeze
+        ].freeze)
 
         def self.type
           { key: :cor,

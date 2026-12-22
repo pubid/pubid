@@ -9,7 +9,7 @@ module Pubid
     # PLATEAU keeps +number+ as an Integer (the one flavor the String retype
     # left out), so it is an :int core. An Annex has no number of its own:
     # its document comes first, along +base+, and its letter is an atom.
-    PubidUrnSchema = Pubid::PubidUrn.define("plateau") do
+    PubidUrnSchema = Pubid::RactorSupport.shareable_value(Pubid::PubidUrn.define("plateau") do
       atom "publisher", "pub"
       atom "edition", "ed"
       atom "annex", "annex", kind: :int
@@ -21,6 +21,6 @@ module Pubid
       type "pubid:plateau:handbook", "hb", core: number
       type "pubid:plateau:identifier", "id", core: number
       type "pubid:plateau:technical-report", "tr", core: number
-    end
+    end)
   end
 end

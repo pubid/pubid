@@ -2,10 +2,10 @@ module Pubid
   module CenPfs
     # Human renderer, generated from the canonical template.
     class Renderer < ::Pubid::Renderers::Base
-      FACE_stage = {
+      FACE_stage = Pubid::RactorSupport.shareable_value({
         "fpren" => "FprEN",
         "pren" => "prEN",
-      }.freeze
+      }.freeze)
       def render(**_opts)
         f = render_fields(@id)
         "#{if f[:stage] && f[:number]; "#{f[:stage]} #{f[:number]}#{("#{f[:part_separator]}#{f[:part]}") if f[:part_separator] && f[:part]}#{(" S#{f[:sheet]}") if f[:sheet]}#{("#{f[:version]}") if f[:version]}#{(":#{f[:year]}") if f[:year]}" elsif f[:publisher] && f[:guide] && f[:number]; "#{f[:publisher]}#{("#{f[:copublishers]}") if f[:copublishers]} #{f[:guide]} #{f[:number]}#{("#{f[:part_separator]}#{f[:part]}") if f[:part_separator] && f[:part]}#{(" S#{f[:sheet]}") if f[:sheet]}#{(":#{f[:year]}") if f[:year]}" elsif f[:publisher] && f[:adopted]; "#{f[:publisher]}#{("#{f[:copublishers]}") if f[:copublishers]} #{f[:adopted]}" elsif f[:publisher] && f[:number]; "#{f[:publisher]}#{("#{f[:copublishers]}") if f[:copublishers]}#{("/#{f[:type]}") if f[:type]} #{f[:number]}#{("#{f[:part_separator]}#{f[:part]}") if f[:part_separator] && f[:part]}#{(" S#{f[:sheet]}") if f[:sheet]}#{("#{f[:version]}") if f[:version]}#{(":#{f[:year]}") if f[:year]}"; end}#{("#{f[:supplements]}#{(" FRAG#{f[:fragment_number]}") if f[:fragment_number]}") if f[:supplements]}#{("#{f[:interpretation_sheet_separator]}IS#{f[:interpretation_sheet]}#{("#{f[:interpretation_sheet_year_separator]}#{f[:interpretation_sheet_year]}") if f[:interpretation_sheet_year_separator] && f[:interpretation_sheet_year]}") if f[:interpretation_sheet_separator] && f[:interpretation_sheet]}#{("#{f[:draft_amendment_separator]}#{f[:draft_amendment_stage]}#{f[:draft_amendment_number]}#{("#{f[:draft_amendment_year_separator]}#{f[:draft_amendment_year]}") if f[:draft_amendment_year_separator] && f[:draft_amendment_year]}") if f[:draft_amendment_separator] && f[:draft_amendment_stage] && f[:draft_amendment_number]}"

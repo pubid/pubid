@@ -5,7 +5,7 @@ module Pubid
     module Identifiers
       class Supplement < SupplementIdentifier
 
-        TYPED_STAGES = [
+        TYPED_STAGES = Pubid::RactorSupport.shareable_value([
           ::Pubid::Components::TypedStage.new(
             code: :pwisuppl,
             stage_code: :pwi,
@@ -78,7 +78,7 @@ module Pubid
             name: "Supplement",
             harmonized_stages: %w[60.00 60.60],
           ),
-        ].freeze
+        ].freeze)
 
         # Override URN type code - Supplement uses 'sup' in URN (RFC 5141)
         def urn_supplement_type

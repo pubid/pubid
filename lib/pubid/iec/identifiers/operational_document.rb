@@ -7,7 +7,7 @@ module Pubid
       # Single Responsibility: Represents IEC OD documents
       class OperationalDocument < Base
         # Operational Documents have OD as type abbreviation
-        TYPED_STAGES = [
+        TYPED_STAGES = Pubid::RactorSupport.shareable_value([
           Pubid::Components::TypedStage.new(
             code: :od,
             stage_code: :published,
@@ -16,7 +16,7 @@ module Pubid
             name: "Operational Document",
             harmonized_stages: %w[60.00 60.60],
           ),
-        ].freeze
+        ].freeze)
 
         def self.type
           { key: :od,

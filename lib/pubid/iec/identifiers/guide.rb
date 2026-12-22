@@ -8,7 +8,7 @@ module Pubid
       class Guide < Base
         # Convert v1 hash-based TYPED_STAGES to v2 object-based
         # From gems/pubid-iec/lib/pubid/iec/identifier/guide.rb
-        TYPED_STAGES = [
+        TYPED_STAGES = Pubid::RactorSupport.shareable_value([
           Pubid::Components::TypedStage.new(
             code: :pwi_guide,
             stage_code: :pwi,
@@ -74,7 +74,7 @@ module Pubid
             harmonized_stages: %w[60.00 60.60 90.20 90.60 90.92 90.93 90.99
                                   95.20 95.60 95.92 95.99],
           ),
-        ].freeze
+        ].freeze)
 
         def self.type
           { key: :guide, title: "Guide", short: %w[Guide GUIDE] }

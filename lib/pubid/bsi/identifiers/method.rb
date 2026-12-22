@@ -14,7 +14,7 @@ module Pubid
         attribute :method_and, :string      # Second method code for "and" format (e.g., "823B")
         attribute :is_plural, :boolean      # Track singular vs plural ("Method" vs "Methods")
 
-        TYPED_STAGES = [
+        TYPED_STAGES = Pubid::RactorSupport.shareable_value([
           Pubid::Components::TypedStage.new(
             code: :pubmethod,
             stage_code: :published,
@@ -23,7 +23,7 @@ module Pubid
             name: "Method",
             harmonized_stages: %w[60.00 60.60],
           ),
-        ].freeze
+        ].freeze)
 
         def self.type
           { key: :method, title: "Method", short: "Method" }

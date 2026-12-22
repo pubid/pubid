@@ -9,7 +9,7 @@ module Pubid
       # which serializes into the `_type` tag and drives from_hash dispatch
       # (see NISO_TYPE_MAP on the base Identifier).
       class Rp < Identifier
-        TYPED_STAGES = [
+        TYPED_STAGES = Pubid::RactorSupport.shareable_value([
           Pubid::Components::TypedStage.new(
             code: :rp,
             stage_code: :published,
@@ -18,7 +18,7 @@ module Pubid
             name: "NISO Recommended Practice",
             harmonized_stages: [],
           ),
-        ].freeze
+        ].freeze)
 
         def self.type
           { key: :rp,

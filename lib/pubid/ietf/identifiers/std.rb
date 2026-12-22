@@ -16,7 +16,7 @@ module Pubid
           SERIES
         end
 
-        TYPED_STAGES = [
+        TYPED_STAGES = Pubid::RactorSupport.shareable_value([
           Pubid::Components::TypedStage.new(
             code: :std,
             stage_code: :published,
@@ -25,7 +25,7 @@ module Pubid
             name: "Internet Standard",
             harmonized_stages: [],
           ),
-        ].freeze
+        ].freeze)
 
         def self.type
           { key: :std, web: :std, title: "Internet Standard", short: "STD" }

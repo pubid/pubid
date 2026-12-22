@@ -3,7 +3,7 @@
       module Identifiers
         # Concrete CalConnect Standard identifier type (PFS type `standard`).
         class Standard < Identifier
-          TYPED_STAGES = [
+          TYPED_STAGES = Pubid::RactorSupport.shareable_value([
             Pubid::Components::TypedStage.new(
               code: :pubcc,
               stage_code: :published,
@@ -12,7 +12,7 @@
               name: "CalConnect Standard",
               harmonized_stages: [],
             ),
-          ].freeze
+          ].freeze)
 
           def self.type
             { key: :cc, web: :standard, title: "CalConnect Standard", short: "CC" }

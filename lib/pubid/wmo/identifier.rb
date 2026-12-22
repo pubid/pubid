@@ -34,11 +34,11 @@ module Pubid
       # slug from this table). The default row stays out of the table:
       # series is nil for WMO-No., so existing rows serialize without
       # the key.
-      SERIES = {
+      SERIES = Pubid::RactorSupport.shareable_value({
         "TD" => { face: "WMO/TD-No.", mrn: "wmo-td" },
         "JCOMM" => { face: "JCOMM Technical Report No.", mrn: "jcomm-tr" },
         "GAW" => { face: "GAW Report No.", mrn: "gaw" },
-      }.freeze
+      }.freeze)
       # The WMO-No. series itself: the face the grammar matches and the
       # MRN slug prefix of the default series (series nil).
       DEFAULT_SERIES = { face: "WMO-No.", mrn: "wmo" }.freeze

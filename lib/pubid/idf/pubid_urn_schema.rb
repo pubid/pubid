@@ -12,7 +12,7 @@ module Pubid
     # field of their components, so each field is its own atom (the NIST
     # ruling): reducing them to one identifying value would change to_hash
     # and need a relaton-data re-crawl — a separate decision.
-    PubidUrnSchema = Pubid::PubidUrn.define("idf") do
+    PubidUrnSchema = Pubid::RactorSupport.shareable_value(Pubid::PubidUrn.define("idf") do
       atom "publisher.body", "pubbody"
       atom "type.abbr", "typeabbr"
       atom "type.name", "typename"
@@ -43,6 +43,6 @@ module Pubid
       type "pubid:idf:identifier", "id"
       type "pubid:idf:international-standard", "is"
       type "pubid:idf:reviewed-method", "rm"
-    end
+    end)
   end
 end

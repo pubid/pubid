@@ -19,10 +19,10 @@ module Pubid
         attribute :type, :string        # pd, wd, prd
 
         # Load stages from data/nist/stages.yaml
-        STAGES = YAML.load_file(
+        STAGES = Pubid::RactorSupport.shareable_value(YAML.load_file(
           File.join(File.dirname(__FILE__),
                     "../../../../data/nist/stages.yaml"),
-        ).freeze
+        ).freeze)
 
         # Render stage in specified format
         # @param format [:short, :mr, :long] The output format

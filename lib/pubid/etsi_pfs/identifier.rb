@@ -3,7 +3,7 @@ module Pubid
     class Identifier < ::Pubid::Identifier
       attribute :publisher, :string, default: -> { "ETSI" }
 
-      PUBLISHER = "ETSI"
+      PUBLISHER = Pubid::RactorSupport.shareable_value("ETSI")
 
       # The scheme's declared publisher token: the internal-form
       # cut (to_s(with_publisher: false)) strips it from the

@@ -6,7 +6,7 @@ module Pubid
       # Technical Report identifier type.
       # Format: ECMA TR/<number>. Example: ECMA TR/101
       class TechnicalReport < Identifier
-        TYPED_STAGES = [
+        TYPED_STAGES = Pubid::RactorSupport.shareable_value([
           Pubid::Components::TypedStage.new(
             code: :tr,
             stage_code: :published,
@@ -15,7 +15,7 @@ module Pubid
             name: "Technical Report",
             harmonized_stages: [],
           ),
-        ].freeze
+        ].freeze)
 
         def self.type
           { key: :tr, web: :technical_report, title: "Technical Report",

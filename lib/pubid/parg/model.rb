@@ -11,9 +11,6 @@ module Pubid
       ALL_PARTS_SUFFIX = "(all parts)"
       ALL_PARTS_PATTERN = /\s*\(all parts\)\s*\z/
 
-      @registered = {}
-      @mutex = Mutex.new
-
       class << self
         # Parse +input+ through the artifact's declared bindings into the
         # builder-ready attribute hash, without materializing a model. For
@@ -65,14 +62,20 @@ module Pubid
            all_parts]
         end
 
+        # The registered formats and the bind mutex live in the per-Ractor
+        # store (pubid#886): a class-level Hash/Mutex cannot be read from
+        # a non-main Ractor (Ractor::IsolationError).
         def register(flavor, model_class, entry)
           format = format_for(flavor)
-          @mutex.synchronize do
-            return if @registered[format] == model_class
+          store = Pubid::RactorSupport.store(self)
+          registered = (store[:registered] ||= {})
+          mutex = (store[:mutex] ||= Mutex.new)
+          mutex.synchronize do
+            return if registered[format] == model_class
 
             ensure_bindings!(flavor, entry)
             bind!(flavor, model_class, format, entry)
-            @registered[format] = model_class
+            registered[format] = model_class
           end
         end
 

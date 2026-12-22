@@ -16,10 +16,10 @@ module Pubid
       attr_reader :flavor
 
       # Wrapper classes to discover per flavor (overlay patterns that wrap base identifiers)
-      WRAPPER_CLASSES = {
+      WRAPPER_CLASSES = Pubid::RactorSupport.shareable_value({
         iec: %i[VapIdentifier],
         bsi: %i[ValueAddedPublication],
-      }.freeze
+      }.freeze)
 
       def initialize(flavor)
         @flavor = flavor

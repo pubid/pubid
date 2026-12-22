@@ -8,7 +8,7 @@ module Pubid
       class DetailedSpecification < SingleIdentifier
         attribute :spec_code, Components::Code
 
-        TYPED_STAGES = [
+        TYPED_STAGES = Pubid::RactorSupport.shareable_value([
           Pubid::Components::TypedStage.new(
             code: :detailed_spec,
             stage_code: :published,
@@ -17,7 +17,7 @@ module Pubid
             name: "Detailed Specification",
             harmonized_stages: %w[60.00 60.60],
           ),
-        ].freeze
+        ].freeze)
 
         def self.type
           {

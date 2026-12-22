@@ -18,9 +18,9 @@ module Pubid
         harmonized_stages: %w[60.00 60.60].freeze,
       }.freeze
 
-      DEFAULT_TYPED_STAGE = Pubid::Components::TypedStage.new(
+      DEFAULT_TYPED_STAGE = Pubid::RactorSupport.shareable_value(Pubid::Components::TypedStage.new(
         **DEFAULT_TYPED_STAGE_ATTRIBUTES,
-      ).freeze
+      ).freeze)
 
       def self.default_typed_stage
         Pubid::Components::TypedStage.new(

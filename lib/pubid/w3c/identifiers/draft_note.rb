@@ -6,7 +6,7 @@ module Pubid
       # Draft W3C Note. Printed token: "DNOTE".
       # Example: "W3C DNOTE-webcodecs-flac-codec-registration-20240419".
       class DraftNote < Identifier
-        TYPED_STAGES = [
+        TYPED_STAGES = Pubid::RactorSupport.shareable_value([
           Pubid::Components::TypedStage.new(
             code: :dnote,
             stage_code: :draft_note,
@@ -15,7 +15,7 @@ module Pubid
             name: "Draft W3C Note",
             harmonized_stages: [],
           ),
-        ].freeze
+        ].freeze)
 
         def self.type
           { key: :dnote, web: :draft_note, title: "Draft W3C Note",

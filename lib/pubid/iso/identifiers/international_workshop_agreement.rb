@@ -11,7 +11,7 @@ module Pubid
           nil
         end
 
-        TYPED_STAGES = [
+        TYPED_STAGES = Pubid::RactorSupport.shareable_value([
           ::Pubid::Components::TypedStage.new(
             code: :pwiiwa,
             stage_code: :pwi,
@@ -77,7 +77,7 @@ module Pubid
             name: "International Workshop Agreement",
             harmonized_stages: %w[60.00 60.60],
           ),
-        ].freeze
+        ].freeze)
 
         def self.type
           { key: :iwa,

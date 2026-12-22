@@ -46,7 +46,7 @@ module Pubid
           base&.publisher
         end
 
-        TYPED_STAGES = [
+        TYPED_STAGES = Pubid::RactorSupport.shareable_value([
           ::Pubid::Components::TypedStage.new(
             code: :pubdirsup,
             stage_code: :published,
@@ -55,7 +55,7 @@ module Pubid
             name: "Directives Supplement",
             harmonized_stages: %w[60.00 60.60],
           ),
-        ].freeze
+        ].freeze)
 
         def self.type
           { key: :"dir-sup",

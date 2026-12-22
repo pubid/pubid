@@ -37,7 +37,7 @@ module Pubid
         ts = self::TYPED_STAGES.find { |t| t.stage_code.to_s == "published" }
         return nil unless ts
 
-        ts = ts.dup
+        ts = ts.mutable_copy
         ts.original_abbr = ts.canonical_abbreviation
         ts
       end
@@ -184,7 +184,7 @@ module Pubid
         # it the supplement renderer falls back to `short_abbr` (e.g. "AMD").
         # Resolving from a code has no surface form, so render the canonical
         # abbreviation (`abbr.first`, e.g. "Amd").
-        ts = ts.dup
+        ts = ts.mutable_copy
         ts.original_abbr = ts.canonical_abbreviation
         model.typed_stage = ts
       end
