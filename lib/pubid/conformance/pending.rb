@@ -40,7 +40,10 @@ module Pubid
 
         def registry
           store = Pubid::RactorSupport.store(self)
-          store[:registry] ||= load_registry
+          registries = (store[:registries] ||= {})
+          # Keyed by PATH: re-pointing the constant (a test stubs it to a
+          # tmpdir file) must not serve the previous file's registry.
+          registries[PATH] ||= load_registry
         end
 
         def load_registry
