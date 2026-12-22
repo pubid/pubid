@@ -10,9 +10,12 @@ RSpec.describe "Ractor safety" do
   before do
     skip "Ractor is required" unless defined?(Ractor) && Ractor.respond_to?(:new)
 
-    # Load the ISO flavor on the main Ractor first: these examples cover
-    # what a worker may read, not autoloading inside a worker.
+    # Load what the worker examples reference on the main Ractor first:
+    # these examples cover what a worker may read, not autoloading inside
+    # a worker (Ruby < 3.4 cannot autoload there).
     Pubid::Iso.identifier_types
+    Pubid::Core::UpdateCodes
+    Pubid::Parg::Artifact
   end
 
   def ractor_value(ractor)
