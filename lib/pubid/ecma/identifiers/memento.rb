@@ -6,7 +6,7 @@ module Pubid
       # Memento identifier type.
       # Format: ECMA MEM/<year>. Example: ECMA MEM/1970
       class Memento < Identifier
-        TYPED_STAGES = [
+        TYPED_STAGES = Pubid::RactorSupport.shareable_value([
           Pubid::Components::TypedStage.new(
             code: :mem,
             stage_code: :published,
@@ -15,7 +15,7 @@ module Pubid
             name: "Memento",
             harmonized_stages: [],
           ),
-        ].freeze
+        ].freeze)
 
         def self.type
           { key: :mem, web: :memento, title: "Memento", short: "MEM" }

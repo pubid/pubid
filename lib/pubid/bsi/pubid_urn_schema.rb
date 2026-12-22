@@ -19,7 +19,7 @@ module Pubid
     #
     # The current urn:bsi:… form of #to_urn is pubid-invented and stays
     # there.
-    PubidUrnSchema = Pubid::PubidUrn.define("bsi") do
+    PubidUrnSchema = Pubid::RactorSupport.shareable_value(Pubid::PubidUrn.define("bsi") do
       atom "publisher.body", "pubbody"
       atom "copublishers", "co", kind: :list
       atom "prefix", "prefix"
@@ -112,6 +112,6 @@ module Pubid
       type "pubid:bsi:technical-specification", "ts"
       type "pubid:bsi:test-method", "tm"
       type "pubid:bsi:value-added-publication", "vap"
-    end
+    end)
   end
 end

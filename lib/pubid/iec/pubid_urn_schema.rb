@@ -26,7 +26,7 @@ module Pubid
     # before `lang-`, per the invariant below, so every landed URN encodes
     # identically. The official RFC 5141-style urn:iec:std: form stays
     # on #to_urn.
-    PubidUrnSchema = Pubid::PubidUrn.define("iec") do
+    PubidUrnSchema = Pubid::RactorSupport.shareable_value(Pubid::PubidUrn.define("iec") do
       atom "publisher", "pub"
       atom "copublishers", "co", kind: :list
       atom "part", "part"
@@ -87,6 +87,6 @@ module Pubid
       type "pubid:iec:vap-identifier", "vi"
       type "pubid:iec:white-paper", "wp"
       type "pubid:iec:working-document", "wd"
-    end
+    end)
   end
 end

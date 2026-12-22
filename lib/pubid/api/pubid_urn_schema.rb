@@ -8,7 +8,7 @@ module Pubid
     #
     # The number is the core of every type; +part+, +section+ and
     # +subsection+ are atoms, in the doc's canonical order.
-    PubidUrnSchema = Pubid::PubidUrn.define("api") do
+    PubidUrnSchema = Pubid::RactorSupport.shareable_value(Pubid::PubidUrn.define("api") do
       atom "part", "part"
       atom "section", "section"
       atom "subsection", "subsection"
@@ -26,6 +26,6 @@ module Pubid
       type "pubid:api:standard", "std"
       type "pubid:api:technical-report", "tr"
       type "pubid:api:typeless-standard", "ts"
-    end
+    end)
   end
 end

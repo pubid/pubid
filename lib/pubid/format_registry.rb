@@ -16,11 +16,32 @@ module Pubid
     def initialize(parent: nil)
       @formats = {}
       @parent = parent
+      @owner = nil
+    end
+
+    # Bind the identifier class that owns this registry: every {register}
+    # republishes the class's shareable snapshot for non-main Ractors.
+    def bind(owner)
+      @owner = owner
+      publish_snapshot
+      self
     end
 
     def register(format, renderer: nil, parser: nil)
       @formats[format.to_sym] = { renderer:, parser: }
       mirror_to_model_registry(format.to_sym, renderer, parser)
+      publish_snapshot
+    end
+
+    # A deep-frozen copy of this registry (with its parent chain) that a
+    # non-main Ractor can read (pubid#886). The entries are renderer and
+    # parser classes, which are shareable.
+    def shareable_snapshot
+      return self unless defined?(::Ractor)
+
+      snapshot = self.class.new(parent: @parent&.shareable_snapshot)
+      @formats.each { |format, entry| snapshot.formats[format] = entry.dup.freeze }
+      ::Ractor.make_shareable(snapshot)
     end
 
     def renderer_for(format)
@@ -50,6 +71,10 @@ module Pubid
     end
 
     private
+
+    def publish_snapshot
+      @owner&.publish_format_registry_snapshot!(shareable_snapshot)
+    end
 
     def mirror_to_model_registry(format, renderer, parser)
       return unless defined?(::Lutaml::Model::FormatRegistry)

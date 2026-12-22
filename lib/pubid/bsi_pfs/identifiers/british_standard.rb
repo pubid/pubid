@@ -3,13 +3,13 @@ module Pubid
     module Identifiers
       # Concrete British Standard identifier type (PFS type `british_standard`).
       class BritishStandard < Identifier
-          TYPED_STAGES = [
+          TYPED_STAGES = Pubid::RactorSupport.shareable_value([
           ::Pubid::Components::TypedStage.new(
             code: :pubbs, stage_code: :published,
             type_code: :bs, abbr: ["BS"],
             name: "British Standard", harmonized_stages: [],
           ),
-          ].freeze
+          ].freeze)
 
         def self.type
           { key: :bs, web: :british_standard, title: "British Standard", short: "BS" }

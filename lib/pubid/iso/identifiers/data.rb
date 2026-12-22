@@ -6,7 +6,7 @@ module Pubid
       # Data Identifier
       class Data < SingleIdentifier
 
-        TYPED_STAGES = [
+        TYPED_STAGES = Pubid::RactorSupport.shareable_value([
           ::Pubid::Components::TypedStage.new(
             code: :npdata,
             stage_code: :np,
@@ -64,7 +64,7 @@ module Pubid
             name: "Data",
             harmonized_stages: %w[60.00 60.60],
           ),
-        ].freeze
+        ].freeze)
 
         def self.type
           { key: :data, title: "Data", short: "PAS" }

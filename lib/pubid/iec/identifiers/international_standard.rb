@@ -8,7 +8,7 @@ module Pubid
       class InternationalStandard < Base
         # International Standards need a TypedStage with empty abbr for published standards
         # From gems/pubid-iec/lib/pubid/iec/identifier/international_standard.rb
-        TYPED_STAGES = [
+        TYPED_STAGES = Pubid::RactorSupport.shareable_value([
           Pubid::Components::TypedStage.new(
             code: :pwi,
             stage_code: :pwi,
@@ -103,11 +103,11 @@ module Pubid
             harmonized_stages: %w[60.00 60.60 90.20 90.60 90.92 90.93 90.99
                                   95.20 95.60 95.92 95.99 99.60],
           ),
-        ].freeze
+        ].freeze)
 
         # Project stages specific to International Standards
         # These are IEC-specific workflow stages
-        PROJECT_STAGES = {
+        PROJECT_STAGES = Pubid::RactorSupport.shareable_value({
           afdis: {
             abbr: "AFDIS",
             name: "Approved for FDIS",
@@ -163,7 +163,7 @@ module Pubid
             name: "Translation of CDV",
             harmonized_stages: %w[40.00],
           },
-        }.freeze
+        }.freeze)
 
         def self.type
           { key: :is,

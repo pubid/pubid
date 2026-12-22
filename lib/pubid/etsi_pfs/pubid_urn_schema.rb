@@ -5,7 +5,7 @@
       # ("etsi") is the scheme's canonical
       # namespace; identifiers carry the scheme's wire tag, so their
       # pubid URNs encode through the scheme's own schema.
-      PubidUrnSchema = Pubid::PubidUrn.define("etsi_pfs") do
+      PubidUrnSchema = Pubid::RactorSupport.shareable_value(Pubid::PubidUrn.define("etsi_pfs") do
         atom "type", "type"
         atom "parts", "part"
         atom "minor", "minor"
@@ -16,6 +16,6 @@
         type "pubid:etsi:amendment", "amd", core: [["number", :int]]
         type "pubid:etsi:corrigendum", "cor", core: [["number", :int]]
         type "pubid:etsi:identifier", "id", core: []
-      end
+      end)
     end
   end

@@ -14,7 +14,7 @@ module Pubid
       # ISO/IEC supplement syntax and is needed to round-trip identifiers like
       # "JCGM 101:2008/Cor 1:2009" (corrigendum to GUM Supplement 1).
       class Corrigendum < SupplementIdentifier
-        TYPED_STAGES = [
+        TYPED_STAGES = Pubid::RactorSupport.shareable_value([
           Pubid::Components::TypedStage.new(
             code: :pubcorr,
             stage_code: :published,
@@ -23,7 +23,7 @@ module Pubid
             name: "Corrigendum",
             harmonized_stages: %w[60.00 60.60],
           ),
-        ].freeze
+        ].freeze)
 
         def self.type
           { key: :corrigendum, title: "Corrigendum", short: "Corr" }

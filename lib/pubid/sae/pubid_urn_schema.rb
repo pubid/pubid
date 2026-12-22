@@ -18,7 +18,7 @@ module Pubid
     # first release emitted; `yearflat-` is the flat year-alone form the
     # corpus round (pubid#669) added. A part is top-level in the hash
     # (AMS-QQ-A-250/4B -> part-4).
-    PubidUrnSchema = Pubid::PubidUrn.define("sae") do
+    PubidUrnSchema = Pubid::RactorSupport.shareable_value(Pubid::PubidUrn.define("sae") do
       atom "type.abbr", "typeabbr"
       atom "revision", "rev"
       atom "amendment", "amd"
@@ -28,6 +28,6 @@ module Pubid
       atom "year", "yearflat"
 
       type "pubid:sae:identifier", "id"
-    end
+    end)
   end
 end

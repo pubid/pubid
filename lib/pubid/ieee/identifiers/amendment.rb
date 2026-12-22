@@ -17,13 +17,13 @@ module Pubid
 
         # TYPED_STAGES for amendment
         # Amendment uses "Amd" abbreviation
-        TYPED_STAGES = [
+        TYPED_STAGES = Pubid::RactorSupport.shareable_value([
           Components::TypedStage.new(
             abbr: ["Amd"],
             type_code: "amendment",
             stage_code: "published",
           ),
-        ].freeze
+        ].freeze)
 
         # MR supplement suffix: `amd.{number}.{year}` (e.g. "/amd.4.2020").
         # The MrString renderer recurses into `base` and appends this so the

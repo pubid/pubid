@@ -6,7 +6,7 @@ module Pubid
       # W3C Working Draft. Printed token: "WD".
       # Example: "W3C WD-charmod-19991129".
       class WorkingDraft < Identifier
-        TYPED_STAGES = [
+        TYPED_STAGES = Pubid::RactorSupport.shareable_value([
           Pubid::Components::TypedStage.new(
             code: :wd,
             stage_code: :working_draft,
@@ -15,7 +15,7 @@ module Pubid
             name: "Working Draft",
             harmonized_stages: [],
           ),
-        ].freeze
+        ].freeze)
 
         def self.type
           { key: :wd, web: :working_draft, title: "Working Draft", short: "WD" }

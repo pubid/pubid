@@ -5,13 +5,13 @@ module Pubid
     module Identifiers
       class Corrigendum < SupplementIdentifier
         # CCSDS Corrigendum typed stage
-        TYPED_STAGES = [
+        TYPED_STAGES = Pubid::RactorSupport.shareable_value([
           Pubid::Components::TypedStage.new(
             abbr: ["Cor", "Corr"],
             stage_code: "published",
             type_code: "cor",
           ),
-        ].freeze
+        ].freeze)
 
         # Type information for this identifier class
         #

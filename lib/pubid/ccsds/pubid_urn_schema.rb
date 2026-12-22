@@ -6,7 +6,7 @@ module Pubid
     #
     # Declared from the doc's section: the atom, facet and type tables
     # below are the doc's design, conforming token-for-token.
-    PubidUrnSchema = Pubid::PubidUrn.define("ccsds") do
+    PubidUrnSchema = Pubid::RactorSupport.shareable_value(Pubid::PubidUrn.define("ccsds") do
       atom "type", "type"
       atom "part", "part"
       atom "edition", "ed"
@@ -17,6 +17,6 @@ module Pubid
       type "pubid:ccsds:base", "base"
       type "pubid:ccsds:corrigendum", "cor"
       type "pubid:ccsds:identifier", "id"
-    end
+    end)
   end
 end

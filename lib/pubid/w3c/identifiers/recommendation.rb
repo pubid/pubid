@@ -6,7 +6,7 @@ module Pubid
       # W3C Recommendation (a published standard). Printed token: "REC".
       # Example: "W3C REC-ATAG10-20000203".
       class Recommendation < Identifier
-        TYPED_STAGES = [
+        TYPED_STAGES = Pubid::RactorSupport.shareable_value([
           Pubid::Components::TypedStage.new(
             code: :rec,
             stage_code: :recommendation,
@@ -15,7 +15,7 @@ module Pubid
             name: "Recommendation",
             harmonized_stages: [],
           ),
-        ].freeze
+        ].freeze)
 
         def self.type
           { key: :rec, web: :recommendation, title: "Recommendation",

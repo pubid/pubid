@@ -10,7 +10,7 @@ module Pubid
       # which is what serializes into the `_type` tag and drives from_hash
       # dispatch (see XSF_TYPE_MAP on the base Identifier).
       class Xep < Identifier
-        TYPED_STAGES = [
+        TYPED_STAGES = Pubid::RactorSupport.shareable_value([
           Pubid::Components::TypedStage.new(
             code: :xep,
             stage_code: :published,
@@ -19,7 +19,7 @@ module Pubid
             name: "XMPP Extension Protocol",
             harmonized_stages: [],
           ),
-        ].freeze
+        ].freeze)
 
         def self.type
           { key: :xep,

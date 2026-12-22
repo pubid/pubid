@@ -10,7 +10,7 @@ module Pubid
     # The number is the core of the only type. The series, the affirmation
     # mark and the publisher group are atoms; the printed separators are
     # spelling facets.
-    PubidUrnSchema = Pubid::PubidUrn.define("nema") do
+    PubidUrnSchema = Pubid::RactorSupport.shareable_value(Pubid::PubidUrn.define("nema") do
       atom "series", "series"
       atom "year", "year"
       atom "affirmation_kind", "affirm"
@@ -24,6 +24,6 @@ module Pubid
 
       type "pubid:nema:standard", "std"
       type "pubid:nema:identifier", "id"
-    end
+    end)
   end
 end

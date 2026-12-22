@@ -79,7 +79,7 @@ module Pubid
       # order the legacy scheme prints them. The Appendix subnumber is
       # handled inline (it hyphen-joins its appendix, one compound
       # segment); the product member rides the name segment.
-      MRN_SEGMENTS = [
+      MRN_SEGMENTS = Pubid::RactorSupport.shareable_value([
         [:year, "year"],
         [:supplement, "sup"], [:supplement_edition, "ed"],
         [:supplement_year, "year"],
@@ -93,7 +93,7 @@ module Pubid
         [:appendix_edition, "ed"], [:appendix_year, "year"],
         [:volume, "vol"], [:issue, "issue"], [:volume_edition, "ed"],
         [:volume_year, "year"]
-      ].freeze
+      ].freeze)
 
       def generate
         generate_mrn(MRN_TYPES.fetch(identifier.class.type[:short].to_s))

@@ -6,7 +6,7 @@ module Pubid
       # DISC (Delivering Information Solutions to Customers) identifier
       # Examples: "DISC PD 2000-2:1997", "DISC PD 3004:1998"
       class Disc < SingleIdentifier
-        TYPED_STAGES = [
+        TYPED_STAGES = Pubid::RactorSupport.shareable_value([
           Pubid::Components::TypedStage.new(
             code: :disc,
             stage_code: :published,
@@ -15,7 +15,7 @@ module Pubid
             name: "DISC",
             harmonized_stages: %w[60.00 60.60],
           ),
-        ].freeze
+        ].freeze)
 
         def self.type
           { key: :disc, title: "DISC", short: "DISC" }

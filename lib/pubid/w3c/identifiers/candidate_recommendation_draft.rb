@@ -6,7 +6,7 @@ module Pubid
       # W3C Candidate Recommendation Draft. Printed token: "CRD".
       # Example: "W3C CRD-accelerometer-20250212".
       class CandidateRecommendationDraft < Identifier
-        TYPED_STAGES = [
+        TYPED_STAGES = Pubid::RactorSupport.shareable_value([
           Pubid::Components::TypedStage.new(
             code: :crd,
             stage_code: :candidate_recommendation_draft,
@@ -15,7 +15,7 @@ module Pubid
             name: "Candidate Recommendation Draft",
             harmonized_stages: [],
           ),
-        ].freeze
+        ].freeze)
 
         def self.type
           { key: :crd, web: :candidate_recommendation_draft,

@@ -14,7 +14,7 @@ module Pubid
         # from the (P-stripped) code after the parent builds code_obj.
         include CodeNumber
 
-        TYPED_STAGES = [
+        TYPED_STAGES = Pubid::RactorSupport.shareable_value([
           Components::TypedStage.new(
             abbr: ["P"],
             stage_code: "draft",
@@ -23,7 +23,7 @@ module Pubid
             approval_status: "unapproved",
             project_status: true,
           ),
-        ].freeze
+        ].freeze)
 
         def self.type
           { key: :P, title: "Project Draft", short: "P" }

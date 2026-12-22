@@ -5,7 +5,7 @@
       # ("bsi") is the scheme's canonical
       # namespace; identifiers carry the scheme's wire tag, so their
       # pubid URNs encode through the scheme's own schema.
-      PubidUrnSchema = Pubid::PubidUrn.define("bsi_pfs") do
+      PubidUrnSchema = Pubid::RactorSupport.shareable_value(Pubid::PubidUrn.define("bsi_pfs") do
         atom "publisher.body", "pubbody"
         atom "part", "part"
         atom "year", "year"
@@ -38,6 +38,6 @@
         type "pubid:bsi:publicly-available-specification", "pas", core: ["number"]
         type "pubid:bsi:standalone-amendment", "sa", core: ["number"]
         type "pubid:bsi:technical-specification", "ts", core: ["number"]
-      end
+      end)
     end
   end

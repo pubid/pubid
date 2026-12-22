@@ -11,7 +11,7 @@ module Pubid
     # resolves AS RESERVED, never invalid.
     module ReservedSpecs
       DATA_PATH =
-        File.expand_path("../../../data/iho/s4-reserved-specs.yaml", __dir__)
+        Pubid::RactorSupport.shareable_value(File.expand_path("../../../data/iho/s4-reserved-specs.yaml", __dir__))
 
       class << self
         # True when the part-lettered spec number is reserved in the
@@ -33,8 +33,8 @@ module Pubid
         # The edition-keyed registry: edition => part letter => spec
         # numbers.
         def registry
-          @registry ||=
-            (YAML.safe_load_file(DATA_PATH) || {}).transform_values do |parts|
+          store = Pubid::RactorSupport.store(self)
+          store[:registry] ||= (YAML.safe_load_file(DATA_PATH) || {}).transform_values do |parts|
               parts.transform_values { |specs| Array(specs) }
             end
         end

@@ -4,9 +4,9 @@
         attribute :prefix, :string
         attribute :suffix, :string
 
-        DOI_TYPE_MAP = {
+        DOI_TYPE_MAP = Pubid::RactorSupport.shareable_value({
           "pubid:doi:resource" => "Pubid::DoiPfs::Identifiers::Resource",
-        }.freeze
+        }.freeze)
 
         key_value do
           map "_type", to: :_type, polymorphic_map: DOI_TYPE_MAP
@@ -14,7 +14,7 @@
           map "suffix", to: :suffix
         end
 
-        PUBLISHER = "DOI"
+        PUBLISHER = Pubid::RactorSupport.shareable_value("DOI")
 
         # The scheme's declared publisher token: the internal-form
         # cut (to_s(with_publisher: false)) strips it from the

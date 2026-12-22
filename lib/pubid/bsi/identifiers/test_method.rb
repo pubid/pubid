@@ -14,7 +14,7 @@ module Pubid
         attribute :test_series, :string     # Test series code (e.g., "B01C")
         attribute :test_id, :string         # Test ID (e.g., "LFS1")
 
-        TYPED_STAGES = [
+        TYPED_STAGES = Pubid::RactorSupport.shareable_value([
           Pubid::Components::TypedStage.new(
             code: :pubtestmethod,
             stage_code: :published,
@@ -23,7 +23,7 @@ module Pubid
             name: "Test Method",
             harmonized_stages: %w[60.00 60.60],
           ),
-        ].freeze
+        ].freeze)
 
         def self.type
           { key: :test_method, title: "Test Method", short: "BS" }

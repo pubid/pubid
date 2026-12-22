@@ -7,7 +7,7 @@ module Pubid
       # Single Responsibility: Represents IEC CS documents
       class ComponentSpecification < Base
         # Component Specifications have CS as type abbreviation
-        TYPED_STAGES = [
+        TYPED_STAGES = Pubid::RactorSupport.shareable_value([
           Pubid::Components::TypedStage.new(
             code: :cs,
             stage_code: :published,
@@ -16,7 +16,7 @@ module Pubid
             name: "Component Specification",
             harmonized_stages: %w[60.00 60.60],
           ),
-        ].freeze
+        ].freeze)
 
         def self.type
           { key: :cs,

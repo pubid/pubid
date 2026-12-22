@@ -11,7 +11,7 @@ module Pubid
         # its class-level default assigned the Symbol `:amd` on the from_hash
         # path where the parse path assigns a Components::Type — so
         # `from_hash(to_hash) != parse` for every amendment.
-        TYPED_STAGES = [
+        TYPED_STAGES = Pubid::RactorSupport.shareable_value([
           Pubid::Components::TypedStage.new(
             code: :pwi_amd,
             stage_code: :pwi,
@@ -119,7 +119,7 @@ module Pubid
             harmonized_stages: %w[60.00 60.60 90.20 90.60 90.92 90.93 90.99
                                   95.20 95.60 95.92 95.99],
           ),
-        ].freeze
+        ].freeze)
 
         def self.type
           { key: :amd,

@@ -8,7 +8,7 @@ module Pubid
       # `number` (Components::Code) holds the meeting ordinal as a clean integer
       # value ("17"); `date` (Components::Date, year-only) holds the year.
       class Meeting < SingleIdentifier
-        TYPED_STAGES = [
+        TYPED_STAGES = Pubid::RactorSupport.shareable_value([
           Pubid::Components::TypedStage.new(
             code: :pubmeeting,
             stage_code: :published,
@@ -17,7 +17,7 @@ module Pubid
             name: "Meeting",
             harmonized_stages: %w[60.00 60.60],
           ),
-        ].freeze
+        ].freeze)
 
         def self.type
           { key: :jcgm_meeting, title: "Meeting" }

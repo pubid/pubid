@@ -9,13 +9,13 @@ module Pubid
     # No positional core: an OMG specification names itself by its acronym.
     # The current urn:omg:… form of #to_urn is pubid-invented and stays
     # there.
-    PubidUrnSchema = Pubid::PubidUrn.define("omg") do
+    PubidUrnSchema = Pubid::RactorSupport.shareable_value(Pubid::PubidUrn.define("omg") do
       atom "part", "part"
       atom "version", "v"
       atom "acronym", "acronym"
 
       type "pubid:omg:identifier", "id", core: []
       type "pubid:omg:specification", "spec", core: []
-    end
+    end)
   end
 end

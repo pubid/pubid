@@ -7,7 +7,7 @@ module Pubid
       # Format: [3GPP ]TR NN.NNN[suffix][-part…][:<release>][/<version>]
       # Example: TR 00.01U:UMTS/3.0.0, or the partial "TR 00.01U".
       class TechnicalReport < Pubid::Tgpp::Identifier
-        TYPED_STAGES = [
+        TYPED_STAGES = Pubid::RactorSupport.shareable_value([
           Pubid::Components::TypedStage.new(
             code: :tr,
             stage_code: :published,
@@ -16,7 +16,7 @@ module Pubid
             name: "Technical Report",
             harmonized_stages: [],
           ),
-        ].freeze
+        ].freeze)
 
         def self.type
           { key: :tr,

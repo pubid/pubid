@@ -7,7 +7,7 @@ module Pubid
       # Single Responsibility: Represents IEC CA documents
       class ConformityAssessment < Base
         # Conformity Assessment has CA as type abbreviation
-        TYPED_STAGES = [
+        TYPED_STAGES = Pubid::RactorSupport.shareable_value([
           Pubid::Components::TypedStage.new(
             code: :ca,
             stage_code: :published,
@@ -16,7 +16,7 @@ module Pubid
             name: "Conformity Assessment",
             harmonized_stages: %w[60.00 60.60],
           ),
-        ].freeze
+        ].freeze)
 
         def self.type
           { key: :ca, title: "Conformity Assessment", short: "CA" }

@@ -7,7 +7,7 @@ module Pubid
       class InternationalStandard < SingleIdentifier
         attribute :type, Components::Type, default: -> { self.class.default_type }
 
-        TYPED_STAGES = [
+        TYPED_STAGES = Pubid::RactorSupport.shareable_value([
           Components::TypedStage.new(
             code: :pwiis,
             stage_code: :pwi,
@@ -112,7 +112,7 @@ module Pubid
             name: "Withdrawal Archived",
             harmonized_stages: %w[95.99],
           ),
-        ].freeze
+        ].freeze)
 
         def self.type
           { key: :is,

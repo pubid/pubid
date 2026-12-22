@@ -32,11 +32,13 @@ module Pubid
         private
 
         def declarations
-          @declarations ||= {}
+          store = Pubid::RactorSupport.store(self)
+          store[:declarations] ||= {}
         end
 
         def joint_prefixes
-          @joint_prefixes ||= load_joint_prefixes
+          store = Pubid::RactorSupport.store(self)
+          store[:joint_prefixes] ||= load_joint_prefixes
         end
 
         def load_joint_prefixes

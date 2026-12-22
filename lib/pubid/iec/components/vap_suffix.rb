@@ -10,11 +10,11 @@ module Pubid
         include ::Pubid::SubsetMatch
 
         # VAP suffix codes as defined by IEC
-        CODES = {
+        CODES = Pubid::RactorSupport.shareable_value({
           "CMV" => "Common Modifications and Variations",
           "RLV" => "Relevant",
           "SER" => "Serial",
-        }.freeze
+        }.freeze)
 
         attribute :code, :string
 

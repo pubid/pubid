@@ -9,7 +9,7 @@ module Pubid
     # The official urn:3gpp: namespace (RFC 5279) stays on #to_urn. The
     # parts ("01.01" splits to part "01" and part "01"…) are the list the
     # flavor models; the release and the version close the URN.
-    PubidUrnSchema = Pubid::PubidUrn.define("3gpp") do
+    PubidUrnSchema = Pubid::RactorSupport.shareable_value(Pubid::PubidUrn.define("3gpp") do
       atom "parts", "part", kind: :list
       atom "version", "v"
       atom "release", "release"
@@ -18,6 +18,6 @@ module Pubid
       type "pubid:3gpp:identifier", "id"
       type "pubid:3gpp:technical-report", "tr"
       type "pubid:3gpp:technical-specification", "ts"
-    end
+    end)
   end
 end

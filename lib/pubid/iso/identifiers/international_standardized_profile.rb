@@ -6,7 +6,7 @@ module Pubid
       # International Standardized Profile Identifier
       class InternationalStandardizedProfile < SingleIdentifier
 
-        TYPED_STAGES = [
+        TYPED_STAGES = Pubid::RactorSupport.shareable_value([
           ::Pubid::Components::TypedStage.new(
             code: :pwiisp,
             stage_code: :pwi,
@@ -81,7 +81,7 @@ module Pubid
             name: "International Standardized Profile",
             harmonized_stages: %w[60.00 60.60],
           ),
-        ].freeze
+        ].freeze)
 
         def self.type
           { key: :isp,

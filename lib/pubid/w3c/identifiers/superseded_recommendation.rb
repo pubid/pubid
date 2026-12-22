@@ -6,7 +6,7 @@ module Pubid
       # Superseded W3C Recommendation. Printed token: "SPSD".
       # Example: "W3C SPSD-2dcontext-20210128".
       class SupersededRecommendation < Identifier
-        TYPED_STAGES = [
+        TYPED_STAGES = Pubid::RactorSupport.shareable_value([
           Pubid::Components::TypedStage.new(
             code: :spsd,
             stage_code: :superseded_recommendation,
@@ -15,7 +15,7 @@ module Pubid
             name: "Superseded Recommendation",
             harmonized_stages: [],
           ),
-        ].freeze
+        ].freeze)
 
         def self.type
           { key: :spsd, web: :superseded_recommendation,

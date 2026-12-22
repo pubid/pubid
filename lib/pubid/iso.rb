@@ -148,7 +148,8 @@ module Pubid
     # Auto-discover all identifier types from the Identifiers namespace
     # @return [Array<Class>] identifier classes that define a self.type Hash
     def self.identifier_types
-      @identifier_types ||= Identifiers.constants
+      store = Pubid::RactorSupport.store(self)
+      store[:identifier_types] ||= Identifiers.constants
         .filter_map { |c| begin; Identifiers.const_get(c); rescue NameError; nil; end }
         .select { |c| c.is_a?(Class) && c.singleton_methods(false).include?(:type) }
         .select { |c| c.type.is_a?(Hash) }
@@ -157,7 +158,8 @@ module Pubid
     # Build typed stage index from identifier types
     # @return [Array<Pubid::Components::TypedStage>] all typed stages
     def self.all_typed_stages
-      @all_typed_stages ||= identifier_types.flat_map do |klass|
+      store = Pubid::RactorSupport.store(self)
+      store[:all_typed_stages] ||= identifier_types.flat_map do |klass|
         if klass.const_defined?(:TYPED_STAGES)
           klass.const_get(:TYPED_STAGES)
         else
@@ -169,7 +171,8 @@ module Pubid
     # Memoized builder instance used by Normalizer / URN parser
     # @return [Pubid::Iso::Builder]
     def self.builder
-      @builder ||= Builder.new
+      store = Pubid::RactorSupport.store(self)
+      store[:builder] ||= Builder.new
     end
 
     # Lookup: type code -> identifier class

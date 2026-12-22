@@ -11,7 +11,7 @@ module Pubid
           "sup"
         end
 
-        TYPED_STAGES = [
+        TYPED_STAGES = Pubid::RactorSupport.shareable_value([
           ::Pubid::Components::TypedStage.new(
             code: :pwi_add,
             abbr: ["PWI Add"],
@@ -95,7 +95,7 @@ module Pubid
             name: "Addendum",
             harmonized_stages: %w[60.00 60.60],
           ),
-        ].freeze
+        ].freeze)
 
         def self.type
           { key: :add,

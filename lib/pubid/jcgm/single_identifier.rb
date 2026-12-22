@@ -55,10 +55,10 @@ module Pubid
         return nil unless const_defined?(:TYPED_STAGES)
 
         ts = self::TYPED_STAGES.find { |t| t.stage_code.to_s == "published" }
-        # dup: locate_stage hands out the shared object from the frozen
-        # TYPED_STAGES array (the array is frozen, its elements are not), so a
-        # future in-place mutation would otherwise leak globally.
-        ts&.dup
+        # A fresh copy: locate_stage hands out the shared element from the
+        # deep-frozen TYPED_STAGES array, so a later in-place mutation
+        # would raise FrozenError (or leak globally if it were unfrozen).
+        ts&.mutable_copy
       end
 
       # type and stage are derived from typed_stage, never stored — so the

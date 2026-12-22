@@ -13,7 +13,7 @@ module Pubid
         attribute :number, :string
         attribute :type, :string, default: "Guideline"
 
-        TYPED_STAGES = [
+        TYPED_STAGES = Pubid::RactorSupport.shareable_value([
           Components::TypedStage.new(
             abbr: ["Guideline", "ASHRAE"],
             type_code: "guideline",
@@ -30,7 +30,7 @@ module Pubid
             type_code: "guideline",
             stage_code: "revision",
           ),
-        ].freeze
+        ].freeze)
 
         def self.type
           { key: :guideline, title: "ASHRAE Guideline", short: "Guideline" }

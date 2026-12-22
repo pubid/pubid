@@ -6,7 +6,7 @@ module Pubid
       # Default ECMA identifier type (no type token).
       # Examples: ECMA-411, ECMA-418-1
       class Standard < Identifier
-        TYPED_STAGES = [
+        TYPED_STAGES = Pubid::RactorSupport.shareable_value([
           Pubid::Components::TypedStage.new(
             code: :standard,
             stage_code: :published,
@@ -15,7 +15,7 @@ module Pubid
             name: "Standard",
             harmonized_stages: [],
           ),
-        ].freeze
+        ].freeze)
 
         def self.type
           { key: :standard, web: :standard, title: "Standard", short: "ECMA" }

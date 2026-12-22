@@ -18,13 +18,13 @@ module Pubid
           250 260 300 400 480 500 700 800 823 960 1190GB 1200 1500 1800 1900 2000 2100
         ].freeze
 
-        TYPED_STAGES = [
+        TYPED_STAGES = Pubid::RactorSupport.shareable_value([
           Pubid::Components::TypedStage.new(
             abbr: ["SP", "NIST SP", "NBS SP"], # Compound series
             stage_code: "published",
             type_code: "sp",
           ),
-        ].freeze
+        ].freeze)
 
         class << self
           def typed_stages

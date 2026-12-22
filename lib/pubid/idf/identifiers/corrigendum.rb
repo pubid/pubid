@@ -6,7 +6,7 @@ module Pubid
       class Corrigendum < SupplementIdentifier
         attribute :type, Components::Type, default: -> { self.class.default_type }
 
-        TYPED_STAGES = [
+        TYPED_STAGES = Pubid::RactorSupport.shareable_value([
           Components::TypedStage.new(
             code: :published,
             abbr: ["COR"],
@@ -16,7 +16,7 @@ module Pubid
             stage_code: :published,
             name: "Corrigendum",
           ),
-        ].freeze
+        ].freeze)
 
         def self.type
           { key: :cor,

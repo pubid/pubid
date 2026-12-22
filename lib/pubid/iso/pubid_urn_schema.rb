@@ -11,7 +11,7 @@ module Pubid
     # core is the document number; every other value is an optional prefixed
     # atom, in the order below. The official urn:iso:std: form stays on
     # #to_urn (Pubid::Iso::UrnGenerator).
-    PubidUrnSchema = Pubid::PubidUrn.define("iso") do
+    PubidUrnSchema = Pubid::RactorSupport.shareable_value(Pubid::PubidUrn.define("iso") do
       atom "publisher", "pub"
       atom "copublishers", "co", kind: :list
       atom "part", "part"
@@ -58,6 +58,6 @@ module Pubid
       type "pubid:iso:all-parts", "all", atoms: [["identifiers", "ids", :ids]]
       type "pubid:iso:bundled-identifier", "bundle",
            atoms: [["supplements", "sups", :ids]]
-    end
+    end)
   end
 end

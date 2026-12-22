@@ -5,7 +5,7 @@ module Pubid
     module Identifiers
       # European Norm (EN) identifier
       class EuropeanNorm < SingleIdentifier
-        TYPED_STAGES = [
+        TYPED_STAGES = Pubid::RactorSupport.shareable_value([
           # Published (puben): 60.00-60.60 + publication milestones (65.xx)
           Components::TypedStage.new(
             code: :puben,
@@ -87,7 +87,7 @@ module Pubid
             name: "Withdrawn EN",
             harmonized_stages: %w[99.60],
           ),
-        ].freeze
+        ].freeze)
 
         def self.type
           { key: :en,

@@ -68,19 +68,33 @@ module Pubid
     # `year` is the one the issue names — it is a READER over `date`, never an
     # attribute, on every date-based flavor, so `new(number: "1000", year: 2023)`
     # used to build an identifier with no year and say nothing.
-    SCALAR_ATTRIBUTE_ALIASES = {
+    SCALAR_ATTRIBUTE_ALIASES = Pubid::RactorSupport.shareable_value({
       year: [:date, :year],
       month: [:date, :month],
       day: [:date, :day],
-    }.freeze
+    }.freeze)
 
 
     class << self
+      # The format registry on the main Ractor; the shareable snapshot the
+      # registry publishes on registration for non-main Ractors (the
+      # registry object itself is process state and not Ractor-readable).
       def format_registry
-        @format_registry || superclass&.format_registry
+        if Pubid::RactorSupport.main_ractor?
+          @format_registry || superclass&.format_registry
+        else
+          @format_registry_snapshot || superclass&.format_registry
+        end
       end
 
-      attr_writer :format_registry
+      def format_registry=(registry)
+        @format_registry = registry
+        registry&.bind(self)
+      end
+
+      def publish_format_registry_snapshot!(snapshot)
+        @format_registry_snapshot = snapshot
+      end
 
       # Polymorphic deserialization shared by every flavor base. lutaml's
       # `key_value` polymorphic_map reads `_type` only to VALIDATE; it does not
@@ -220,8 +234,8 @@ module Pubid
       # Empty for a flavor with no `key_value` block, which serializes
       # attribute names directly.
       def converted_hash_keys
-        @converted_hash_keys ||=
-          begin
+        store = Pubid::RactorSupport.store(self)
+        store[:converted_hash_keys] ||= begin
             rules = mappings[:hash]&.mappings || []
             rules.reject { |rule| rule.custom_methods.nil? || rule.custom_methods.empty? }
                  .map { |rule| rule.name.to_s }
@@ -424,8 +438,8 @@ module Pubid
       # per class. Public so {TypeResolver} can read another flavor's map for
       # cross-flavor polymorphic dispatch.
       def polymorphic_type_map
-        @polymorphic_type_map ||=
-          identifier_registry_classes.each_with_object({}) do |klass, map|
+        store = Pubid::RactorSupport.store(self)
+        store[:polymorphic_type_map] ||= identifier_registry_classes.each_with_object({}) do |klass, map|
             poly = klass.polymorphic_name
             map[poly] ||= klass if poly
           end
@@ -444,11 +458,13 @@ module Pubid
       # Corrigendum). Always the first two name components, so it is stable
       # whether `self` is the base or a concrete subclass.
       def flavor_module
-        @flavor_module ||= Object.const_get(name.split("::")[0, 2].join("::"))
+        store = Pubid::RactorSupport.store(self)
+        store[:flavor_module] ||= Object.const_get(name.split("::")[0, 2].join("::"))
       end
 
       def identifiers_namespace
-        @identifiers_namespace ||= flavor_module.const_get(:Identifiers)
+        store = Pubid::RactorSupport.store(self)
+        store[:identifiers_namespace] ||= flavor_module.const_get(:Identifiers)
       end
 
       def identifier_registry_classes
@@ -864,9 +880,10 @@ module Pubid
     # allocation site in metanorma's bibliography phase. Singleton ivars
     # are not inherited, so each concrete class memoizes its own.
     def self.polymorphic_name
+      store = Pubid::RactorSupport.store(self)
       return nil unless name
 
-      @pubid_polymorphic_name ||= begin
+      store[:pubid_polymorphic_name] ||= begin
         parts = name.split("::")
         flavor = parts[1]&.downcase
         type_kebab = parts.last

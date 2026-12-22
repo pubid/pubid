@@ -10,13 +10,13 @@ module Pubid
       # - "NBS CS 102E-42" - With letter suffix and number
       # - "CS 190-58" - With year
       class CommercialStandard < Identifier
-        TYPED_STAGES = [
+        TYPED_STAGES = Pubid::RactorSupport.shareable_value([
           Pubid::Components::TypedStage.new(
             abbr: ["CS", "NBS CS"],
             stage_code: "published",
             type_code: "cs",
           ),
-        ].freeze
+        ].freeze)
 
         class << self
           def typed_stages

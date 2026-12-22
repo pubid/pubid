@@ -9,13 +9,13 @@ module Pubid
       # - "NSRDS-NBS 1" - With hyphen prefix
       # - "NBS NSRDS 1p1" - With part notation
       class Nsrds < Identifier
-        TYPED_STAGES = [
+        TYPED_STAGES = Pubid::RactorSupport.shareable_value([
           Pubid::Components::TypedStage.new(
             abbr: ["NSRDS", "NBS NSRDS"],
             stage_code: "published",
             type_code: "nsrds",
           ),
-        ].freeze
+        ].freeze)
 
         class << self
           def typed_stages

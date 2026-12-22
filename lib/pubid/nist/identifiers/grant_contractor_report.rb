@@ -8,13 +8,13 @@ module Pubid
       # - "NIST GCR 17-917-45" - Basic 3-part number
       # - "NIST GCR 21-917-48v3B" - With volume and letter suffix
       class GrantContractorReport < Identifier
-        TYPED_STAGES = [
+        TYPED_STAGES = Pubid::RactorSupport.shareable_value([
           Pubid::Components::TypedStage.new(
             abbr: ["GCR", "NIST GCR"],
             stage_code: "published",
             type_code: "gcr",
           ),
-        ].freeze
+        ].freeze)
 
         class << self
           def typed_stages

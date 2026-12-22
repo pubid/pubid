@@ -17,13 +17,13 @@ module Pubid
 
         # TYPED_STAGES for corrigendum
         # Corrigendum uses "Cor" abbreviation
-        TYPED_STAGES = [
+        TYPED_STAGES = Pubid::RactorSupport.shareable_value([
           Components::TypedStage.new(
             abbr: ["Cor"],
             type_code: "corrigendum",
             stage_code: "published",
           ),
-        ].freeze
+        ].freeze)
 
         # MR supplement suffix: `cor.{number}.{year}` (e.g. "/cor.1.2017").
         # The MrString renderer recurses into `base` and appends this so the

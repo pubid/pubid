@@ -10,7 +10,7 @@ module Pubid
       #   ISBN 0-306-40615-2
       #   9783161484100
       class Book < Identifier
-        TYPED_STAGES = [
+        TYPED_STAGES = Pubid::RactorSupport.shareable_value([
           Pubid::Components::TypedStage.new(
             code: :pubisbn,
             stage_code: :published,
@@ -19,7 +19,7 @@ module Pubid
             name: "ISBN",
             harmonized_stages: [],
           ),
-        ].freeze
+        ].freeze)
 
         def self.type
           { key: :isbn, web: :book, title: "ISBN", short: "ISBN" }

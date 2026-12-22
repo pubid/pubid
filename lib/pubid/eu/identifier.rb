@@ -34,11 +34,11 @@ module Pubid
 
       # The subtypes CELLAR gives each ELI type: implementing and delegated
       # acts of every type, and the financial regulation.
-      ELI_SUBTYPES = {
+      ELI_SUBTYPES = Pubid::RactorSupport.shareable_value({
         "reg" => %w[impl del financ],
         "dir" => %w[impl del],
         "dec" => %w[impl del],
-      }.freeze
+      }.freeze)
 
       # The subtype of an ELI input, removed before the baked grammar (which
       # knows only reg/dir/dec), as BSI and IETF strip their prefixes.

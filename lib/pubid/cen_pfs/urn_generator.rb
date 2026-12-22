@@ -8,14 +8,14 @@ module Pubid
     # its declared chain; the consolidated bundle marks each
     # member with the plus marker.
     class UrnGenerator < ::Pubid::UrnGenerator::Base
-      URN_stage = {
+      URN_stage = Pubid::RactorSupport.shareable_value({
         "fpren" => "final_proposal",
         "pren" => "proposal",
-      }.freeze
-      URN_draft_amendment_stage = {
+      }.freeze)
+      URN_draft_amendment_stage = Pubid::RactorSupport.shareable_value({
         "Fpr" => "final_proposal",
         "pr" => "proposal",
-      }.freeze
+      }.freeze)
       def urn_namespace
         "cen"
       end

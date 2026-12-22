@@ -11,13 +11,13 @@ module Pubid
       # - "NIST MONO 1-1F" - Monograph with letter suffix
       # - "NIST MONO 1-2Bv1" - Monograph with letter suffix and volume
       class Monograph < Identifier
-        TYPED_STAGES = [
+        TYPED_STAGES = Pubid::RactorSupport.shareable_value([
           Pubid::Components::TypedStage.new(
             abbr: ["MONO", "NBS MONO", "NIST MONO"],
             stage_code: "published",
             type_code: "mono",
           ),
-        ].freeze
+        ].freeze)
 
         class << self
           def typed_stages

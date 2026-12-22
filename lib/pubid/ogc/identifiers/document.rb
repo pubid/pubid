@@ -6,7 +6,7 @@ module Pubid
       # The sole OGC identifier type. An OGC document is numbered
       # `<yy>-<nnn>[<revision>]` with no publisher token in the printed form.
       class Document < Identifier
-        TYPED_STAGES = [
+        TYPED_STAGES = Pubid::RactorSupport.shareable_value([
           Pubid::Components::TypedStage.new(
             code: :ogc,
             stage_code: :published,
@@ -15,7 +15,7 @@ module Pubid
             name: "OGC Document",
             harmonized_stages: [],
           ),
-        ].freeze
+        ].freeze)
 
         def self.type
           { key: :ogc, web: :document, title: "OGC Document", short: "OGC" }

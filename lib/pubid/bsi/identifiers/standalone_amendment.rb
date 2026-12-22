@@ -19,7 +19,7 @@ module Pubid
         attribute :corrigendum, :boolean, default: false
         attribute :parenthesized, :boolean, default: false
 
-        TYPED_STAGES = [
+        TYPED_STAGES = Pubid::RactorSupport.shareable_value([
           Pubid::Components::TypedStage.new(
             code: :standalone_amendment,
             stage_code: :published,
@@ -28,7 +28,7 @@ module Pubid
             name: "Amendment",
             harmonized_stages: %w[60.00 60.60],
           ),
-        ].freeze
+        ].freeze)
 
         def self.type
           { key: :standalone_amendment, title: "Amendment", short: "AMD" }

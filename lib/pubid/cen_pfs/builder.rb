@@ -3,7 +3,7 @@ module Pubid
     class Builder
       # The type each declared token selects (feature 1); the
       # token-free type is the default class.
-      TYPE_TOKENS = {
+      TYPE_TOKENS = Pubid::RactorSupport.shareable_value({
           "TR" => "TechnicalReport",
           "TS" => "TechnicalSpecification",
           "Guide" => "Guide",
@@ -12,28 +12,28 @@ module Pubid
           "ES" => "EuropeanSpecification",
           "ENV" => "EuropeanPrestandard",
           "HD" => "HarmonizationDocument",
-      }.freeze
+      }.freeze)
 
-      DEFAULT_TYPE = "EuropeanNorm"
+      DEFAULT_TYPE = Pubid::RactorSupport.shareable_value("EuropeanNorm")
 
       # The declared draft stages (feature 2): code → the
       # typed-stage row the trio builds from.
-      STAGES = {
+      STAGES = Pubid::RactorSupport.shareable_value({
         "pren" => { code: :pren, stage_code: :proposal, type_code: :en, abbr: ["prEN"] },
         "fpren" => { code: :fpren, stage_code: :final_proposal, type_code: :en, abbr: ["FprEN"] },
-      }.freeze
+      }.freeze)
 
       # The captured spelling → the serialized stage code.
-      STAGE_MAP = {
+      STAGE_MAP = Pubid::RactorSupport.shareable_value({
           "prEN" => "pren",
           "FprEN" => "fpren",
-      }.freeze
+      }.freeze)
 
       # The model column the adopted document lands on (the vendored
       # hook's wrapper slot) and the declared edition face, if any.
-      ADOPTED_ATTRIBUTE = "adopted"
-      ADOPTED_EDITION_FACE = "ED"
-      ADOPTED_EDITION_KIND = "edition"
+      ADOPTED_ATTRIBUTE = Pubid::RactorSupport.shareable_value("adopted")
+      ADOPTED_EDITION_FACE = Pubid::RactorSupport.shareable_value("ED")
+      ADOPTED_EDITION_KIND = Pubid::RactorSupport.shareable_value("edition")
 
       def self.build(parsed_data)
         new.build(parsed_data)

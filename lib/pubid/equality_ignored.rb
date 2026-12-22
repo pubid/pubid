@@ -35,7 +35,9 @@ module Pubid
       # @param names [Array<Symbol>] attributes of this class
       # @return [Array<Symbol>] the attributes this class itself declares
       def equality_ignored(*names)
-        @equality_ignored_own = equality_ignored_own | names.map(&:to_sym)
+        # Frozen: the declaration runs at class-definition time on the main
+        # Ractor, and a non-main Ractor may read a shareable value back.
+        @equality_ignored_own = (equality_ignored_own | names.map(&:to_sym)).freeze
       end
 
       # @return [Array<Symbol>] this class's declarations and every one it
@@ -52,7 +54,7 @@ module Pubid
       private
 
       def equality_ignored_own
-        @equality_ignored_own ||= []
+        @equality_ignored_own || []
       end
     end
 

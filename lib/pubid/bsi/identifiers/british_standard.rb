@@ -5,7 +5,7 @@ module Pubid
     module Identifiers
       # British Standard (BS) identifier
       class BritishStandard < SingleIdentifier
-        TYPED_STAGES = [
+        TYPED_STAGES = Pubid::RactorSupport.shareable_value([
           Pubid::Components::TypedStage.new(
             code: :pubbs,
             stage_code: :published,
@@ -22,7 +22,7 @@ module Pubid
             name: "Draft British Standard",
             harmonized_stages: %w[30.00 30.20 30.60 40.00 40.20 40.60],
           ),
-        ].freeze
+        ].freeze)
 
         def self.type
           { key: :bs,

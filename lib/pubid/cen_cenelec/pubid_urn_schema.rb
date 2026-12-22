@@ -17,7 +17,7 @@ module Pubid
     # adopted document goes along +base+ and keeps its own flavor's schema;
     # a consolidated identifier has only its `identifiers`
     # (`urn:pubid:cencenelec:consol:ids-(cencenelec:en:14988:year-2017),…`).
-    PubidUrnSchema = Pubid::PubidUrn.define("cencenelec") do
+    PubidUrnSchema = Pubid::RactorSupport.shareable_value(Pubid::PubidUrn.define("cencenelec") do
       atom "publisher", "pub"
       atom "copublishers", "co", kind: :list
       atom "part", "part"
@@ -80,6 +80,6 @@ module Pubid
       type "pubid:cencenelec:identifier", "id"
       type "pubid:cencenelec:technical-report", "tr"
       type "pubid:cencenelec:technical-specification", "ts"
-    end
+    end)
   end
 end

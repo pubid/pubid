@@ -5,7 +5,7 @@ module Pubid
     module Identifiers
       class Guide < SingleIdentifier
 
-        TYPED_STAGES = [
+        TYPED_STAGES = Pubid::RactorSupport.shareable_value([
           ::Pubid::Components::TypedStage.new(
             code: :pwiis,
             stage_code: :pwi,
@@ -82,7 +82,7 @@ module Pubid
             name: "Published Guide",
             harmonized_stages: %w[60.00 60.60],
           ),
-        ].freeze
+        ].freeze)
 
         def self.type
           { key: :guide, title: "Guide", short: "GUIDE" }

@@ -80,7 +80,9 @@ module Pubid
       # @param names [Array<Symbol>] the attributes of this class
       # @return [Array<Symbol>] the attributes this class itself declares
       def subset_strict(*names)
-        @subset_strict_own = subset_strict_own | names.map(&:to_sym)
+        # Frozen: the declaration runs at class-definition time on the main
+        # Ractor, and a non-main Ractor may read a shareable value back.
+        @subset_strict_own = (subset_strict_own | names.map(&:to_sym)).freeze
       end
 
       # @return [Array<Symbol>] the attributes that `===` compares exactly,
@@ -102,7 +104,7 @@ module Pubid
       private
 
       def subset_strict_own
-        @subset_strict_own ||= []
+        @subset_strict_own || []
       end
     end
 

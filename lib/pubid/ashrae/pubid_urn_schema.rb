@@ -12,7 +12,7 @@ module Pubid
     # identity in the base chain). The atoms follow the doc's canonical
     # order; the date internals stay placed until the Components::Code
     # reduction lands (docs/URN-SCHEMES.adoc, ashrae finding).
-    PubidUrnSchema = Pubid::PubidUrn.define("ashrae") do
+    PubidUrnSchema = Pubid::RactorSupport.shareable_value(Pubid::PubidUrn.define("ashrae") do
       atom "copublisher", "co"
       atom "year", "year"
       atom "date.day", "dateday"
@@ -32,6 +32,6 @@ module Pubid
       type "pubid:ashrae:identifier", "id"
       type "pubid:ashrae:interpretation", "interp"
       type "pubid:ashrae:standard", "std"
-    end
+    end)
   end
 end

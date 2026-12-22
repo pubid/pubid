@@ -9,7 +9,7 @@ module Pubid
         attribute :type, Components::Type, default: -> { self.class.default_type }
         attribute :adopted, Pubid::Identifier, polymorphic: true
 
-        TYPED_STAGES = [
+        TYPED_STAGES = Pubid::RactorSupport.shareable_value([
           Components::TypedStage.new(
             code: :pubenv,
             stage_code: :published,
@@ -18,7 +18,7 @@ module Pubid
             name: "European Prestandard",
             harmonized_stages: %w[60.00 60.60],
           ),
-        ].freeze
+        ].freeze)
 
         def self.type
           { key: :env,

@@ -7,7 +7,7 @@ module Pubid
       # lives in the inherited `number` attribute (serialized as `number: "6"`);
       # `_type: pubid:jcgm:gum-guide` disambiguates it from a plain guide.
       class GumGuide < SingleIdentifier
-        TYPED_STAGES = [
+        TYPED_STAGES = Pubid::RactorSupport.shareable_value([
           Pubid::Components::TypedStage.new(
             code: :pubgumguide,
             stage_code: :published,
@@ -16,7 +16,7 @@ module Pubid
             name: "GUM Guide",
             harmonized_stages: %w[60.00 60.60],
           ),
-        ].freeze
+        ].freeze)
 
         def self.type
           { key: :gum_guide, title: "GUM Guide", short: "GUM" }

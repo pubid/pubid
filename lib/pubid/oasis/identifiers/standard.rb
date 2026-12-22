@@ -8,7 +8,7 @@ module Pubid
       # approval stage lives in the `stage` component field, not in the class.
       # Example: "OASIS OSLC-CoreShapes-3.0-PS01-Pt8".
       class Standard < Identifier
-        TYPED_STAGES = [
+        TYPED_STAGES = Pubid::RactorSupport.shareable_value([
           Pubid::Components::TypedStage.new(
             code: :oasis,
             stage_code: :published,
@@ -17,7 +17,7 @@ module Pubid
             name: "OASIS Standard",
             harmonized_stages: [],
           ),
-        ].freeze
+        ].freeze)
 
         def self.type
           { key: :oasis, web: :standard, title: "OASIS Standard",

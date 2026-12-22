@@ -6,7 +6,7 @@ module Pubid
     #
     # Declared from the doc's section: the atom, facet and type tables
     # below are the doc's design, conforming token-for-token.
-    PubidUrnSchema = Pubid::PubidUrn.define("iala") do
+    PubidUrnSchema = Pubid::RactorSupport.shareable_value(Pubid::PubidUrn.define("iala") do
       atom "edition", "ed"
       atom "language", "lang"
       atom "annex_form", "annexform"
@@ -26,6 +26,6 @@ module Pubid
       type "pubid:iala:report", "rpt"
       type "pubid:iala:resolution", "r"
       type "pubid:iala:standard", "std"
-    end
+    end)
   end
 end

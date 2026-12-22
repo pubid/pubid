@@ -41,7 +41,7 @@ module Pubid
         end
 
         # TRF has type abbreviation for parsing
-        TYPED_STAGES = [
+        TYPED_STAGES = Pubid::RactorSupport.shareable_value([
           Pubid::Components::TypedStage.new(
             code: :trf,
             stage_code: :published,
@@ -50,7 +50,7 @@ module Pubid
             name: "Test Report Form",
             harmonized_stages: %w[60.00 60.60],
           ),
-        ].freeze
+        ].freeze)
 
         def self.type
           { key: :trf,

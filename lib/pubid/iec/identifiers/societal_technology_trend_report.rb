@@ -7,7 +7,7 @@ module Pubid
       # Single Responsibility: Represents IEC STTR documents
       class SocietalTechnologyTrendReport < Base
         # Societal Technology Trend Reports have full phrase as type abbreviation
-        TYPED_STAGES = [
+        TYPED_STAGES = Pubid::RactorSupport.shareable_value([
           Pubid::Components::TypedStage.new(
             code: :sttr,
             stage_code: :published,
@@ -16,7 +16,7 @@ module Pubid
             name: "Societal and Technology Trend Report",
             harmonized_stages: %w[60.00 60.60],
           ),
-        ].freeze
+        ].freeze)
 
         def self.type
           { key: :sttr,

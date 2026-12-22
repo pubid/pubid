@@ -26,6 +26,24 @@ module Pubid
       # `from_hash` rebuilds the canonical one, and the two ids must be ==.
       equality_ignored :original_abbr
 
+      # A fresh mutable copy of this typed stage. The TYPED_STAGES arrays
+      # are deep-frozen to be Ractor-shareable (pubid#886), so Object#dup
+      # would share the frozen internal state and any later attribute
+      # write (e.g. original_abbr=) would raise FrozenError.
+      def mutable_copy
+        self.class.new(
+          name: name,
+          code: code,
+          type_code: type_code,
+          stage_code: stage_code,
+          abbr: abbr,
+          harmonized_stages: harmonized_stages,
+          original_abbr: original_abbr,
+          short_abbr: short_abbr,
+          long_abbr: long_abbr,
+        )
+      end
+
       def to_stage
         Stage.new(
           name: name,

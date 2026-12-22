@@ -12,7 +12,7 @@ module Pubid
     #
     # For joint development with ISO/IEC, both IEEE and ISO stages may appear
     module TypedStages
-      TYPED_STAGES = [
+      TYPED_STAGES = Pubid::RactorSupport.shareable_value([
         # Published Standards (no P prefix, no draft notation)
         Components::TypedStage.new(
           abbr: ["Std"],
@@ -169,10 +169,10 @@ module Pubid
           approval_status: "unapproved",
           project_status: true,
         ),
-      ].freeze
+      ].freeze)
 
       # Default typed stage for published standards
-      DEFAULT_TYPED_STAGE = TYPED_STAGES.first
+      DEFAULT_TYPED_STAGE = Pubid::RactorSupport.shareable_value(TYPED_STAGES.first)
     end
 
     # Backward compatibility aliases at module level

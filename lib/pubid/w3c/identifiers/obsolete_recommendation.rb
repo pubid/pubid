@@ -6,7 +6,7 @@ module Pubid
       # Obsolete W3C Recommendation. Printed token: "OBSL".
       # Example: "W3C OBSL-widgets-apis-20181011".
       class ObsoleteRecommendation < Identifier
-        TYPED_STAGES = [
+        TYPED_STAGES = Pubid::RactorSupport.shareable_value([
           Pubid::Components::TypedStage.new(
             code: :obsl,
             stage_code: :obsolete_recommendation,
@@ -15,7 +15,7 @@ module Pubid
             name: "Obsolete Recommendation",
             harmonized_stages: [],
           ),
-        ].freeze
+        ].freeze)
 
         def self.type
           { key: :obsl, web: :obsolete_recommendation,

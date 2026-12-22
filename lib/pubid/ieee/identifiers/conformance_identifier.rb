@@ -16,13 +16,13 @@ module Pubid
 
         # TYPED_STAGES for conformance
         # Conformance uses "Conformance" abbreviation
-        TYPED_STAGES = [
+        TYPED_STAGES = Pubid::RactorSupport.shareable_value([
           Components::TypedStage.new(
             abbr: ["Conformance"],
             type_code: "conformance",
             stage_code: "published",
           ),
-        ].freeze
+        ].freeze)
       end
     end
   end

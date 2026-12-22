@@ -19,13 +19,13 @@ module Pubid
           "interp"
         end
 
-        TYPED_STAGES = [
+        TYPED_STAGES = Pubid::RactorSupport.shareable_value([
           Components::TypedStage.new(
             abbr: ["Interpretations"],
             type_code: "interpretation",
             stage_code: "published",
           ),
-        ].freeze
+        ].freeze)
 
         def self.type
           { key: :interpretation, title: "ASHRAE Interpretations",

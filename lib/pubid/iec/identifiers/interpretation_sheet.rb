@@ -9,7 +9,7 @@ module Pubid
       class InterpretationSheet < SupplementIdentifier
         # Convert v1 hash-based TYPED_STAGES to v2 object-based
         # From gems/pubid-iec/lib/pubid/iec/identifier/interpretation_sheet.rb
-        TYPED_STAGES = [
+        TYPED_STAGES = Pubid::RactorSupport.shareable_value([
           Pubid::Components::TypedStage.new(
             code: :pwi_ish,
             stage_code: :pwi,
@@ -69,10 +69,10 @@ module Pubid
             harmonized_stages: %w[60.00 60.60 90.20 90.60 90.92 90.93 90.99
                                   95.20 95.60 95.92 95.99],
           ),
-        ].freeze
+        ].freeze)
 
         # Project stages specific to Interpretation Sheets
-        PROJECT_STAGES = {
+        PROJECT_STAGES = Pubid::RactorSupport.shareable_value({
           decdish: {
             abbr: "DECDISH",
             name: "DISH at editing check",
@@ -93,7 +93,7 @@ module Pubid
             name: "Translation of DISH",
             harmonized_stages: %w[50.00],
           },
-        }.freeze
+        }.freeze)
 
         def self.type
           { key: :ish,

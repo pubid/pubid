@@ -10,7 +10,7 @@ module Pubid
       #   BS 185 Supplementary Index:1965
       class SupplementaryIndex < SingleIdentifier
         # TYPED_STAGES for supplementary index (published by default)
-        TYPED_STAGES = [
+        TYPED_STAGES = Pubid::RactorSupport.shareable_value([
           Pubid::Components::TypedStage.new(
             code: :pubsupplementaryindex,
             stage_code: :published,
@@ -19,7 +19,7 @@ module Pubid
             name: "Supplementary Index",
             harmonized_stages: %w[60.00 60.60],
           ),
-        ].freeze
+        ].freeze)
 
         def self.type
           {

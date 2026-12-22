@@ -8,13 +8,13 @@ module Pubid
       # - "NIST TN 1234" = Technical Note 1234
       # - "NBS TN 567" = NBS Technical Note 567
       class TechnicalNote < Identifier
-        TYPED_STAGES = [
+        TYPED_STAGES = Pubid::RactorSupport.shareable_value([
           Pubid::Components::TypedStage.new(
             abbr: ["TN", "NIST TN", "NBS TN"],
             stage_code: "published",
             type_code: "tn",
           ),
-        ].freeze
+        ].freeze)
 
         class << self
           def typed_stages

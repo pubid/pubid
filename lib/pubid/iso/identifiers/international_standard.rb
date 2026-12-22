@@ -9,7 +9,7 @@ module Pubid
 
         # Note: type attribute uses shared Components::Type from Pubid namespace
 
-        TYPED_STAGES = [
+        TYPED_STAGES = Pubid::RactorSupport.shareable_value([
           ::Pubid::Components::TypedStage.new(
             code: :isdp,
             stage_code: :dp,
@@ -140,7 +140,7 @@ module Pubid
             name: "Withdrawal Archived",
             harmonized_stages: %w[95.99],
           ),
-        ].freeze
+        ].freeze)
 
         def self.type
           { key: :is,

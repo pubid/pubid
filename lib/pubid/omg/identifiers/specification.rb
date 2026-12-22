@@ -11,7 +11,7 @@ module Pubid
       #   OMG DDS 5 beta 3
       #   OMG CORBA
       class Specification < Identifier
-        TYPED_STAGES = [
+        TYPED_STAGES = Pubid::RactorSupport.shareable_value([
           Pubid::Components::TypedStage.new(
             code: :pubomg,
             stage_code: :published,
@@ -20,7 +20,7 @@ module Pubid
             name: "OMG Specification",
             harmonized_stages: %w[60.00 60.60],
           ),
-        ].freeze
+        ].freeze)
 
         def self.type
           { key: :omg, web: :specification, title: "OMG Specification",

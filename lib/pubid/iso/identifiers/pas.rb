@@ -6,7 +6,7 @@ module Pubid
       # Publicly Available Specification", Identifier
       class Pas < SingleIdentifier
 
-        TYPED_STAGES = [
+        TYPED_STAGES = Pubid::RactorSupport.shareable_value([
           ::Pubid::Components::TypedStage.new(
             code: :pwipas,
             stage_code: :pwi,
@@ -81,7 +81,7 @@ module Pubid
             name: "Publicly Available Specification",
             harmonized_stages: %w[60.00 60.60],
           ),
-        ].freeze
+        ].freeze)
 
         def self.type
           { key: :pas,

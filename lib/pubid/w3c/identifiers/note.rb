@@ -6,7 +6,7 @@ module Pubid
       # W3C Note (formerly Working Group / Interest Group Note).
       # Printed token: "NOTE". Example: "W3C NOTE-xml-names".
       class Note < Identifier
-        TYPED_STAGES = [
+        TYPED_STAGES = Pubid::RactorSupport.shareable_value([
           Pubid::Components::TypedStage.new(
             code: :note,
             stage_code: :note,
@@ -15,7 +15,7 @@ module Pubid
             name: "W3C Note",
             harmonized_stages: [],
           ),
-        ].freeze
+        ].freeze)
 
         def self.type
           { key: :note, web: :note, title: "W3C Note", short: "NOTE" }

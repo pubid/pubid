@@ -17,7 +17,7 @@ module Pubid
     # "pending satisfied - remove the marker" alarm; entries without a ref
     # are rejected at load.
     class Pending
-      PATH = File.expand_path("../../../conformance/pending.yaml", __dir__)
+      PATH = Pubid::RactorSupport.shareable_value(File.expand_path("../../../conformance/pending.yaml", __dir__))
 
       class << self
         def for(case_id)
@@ -39,7 +39,8 @@ module Pubid
         private
 
         def registry
-          @registry ||= load_registry
+          store = Pubid::RactorSupport.store(self)
+          store[:registry] ||= load_registry
         end
 
         def load_registry

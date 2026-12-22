@@ -22,7 +22,12 @@ module Pubid
     # Regex patterns are wrapped in /.../ slashes with optional trailing flags
     # (i = IGNORECASE, m = MULTILINE, x = EXTENDED) and applied via gsub.
     class UpdateCodes
-      DATA_DIR = Pathname.new(__dir__).join("../../../data").expand_path
+      # Ractor boundary: a constant read from a non-main Ractor must be
+      # shareable — the Pathname is deep-frozen (its path string included)
+      # so every Ractor can read it.
+      DATA_DIR = Ractor.make_shareable(
+        Pathname.new(__dir__).join("../../../data").expand_path
+      )
 
       # Regex literal: /body/flags  where flags is optional (i, m, x).
       REGEX_LITERAL = %r{\A/(.*)/([imx]*)\z}m
@@ -48,21 +53,29 @@ module Pubid
           code
         end
 
-        # Get the loaded update_codes hash for a flavor (cached).
+        # The lazy caches live in the CURRENT Ractor's local storage
+        # (Ractor.current[...]): a class-level instance-variable write from a
+        # non-main Ractor raises Ractor::IsolationError, and a class-level
+        # Hash populated on the main Ractor is not shareable anyway. Every
+        # Ractor — the main one included — memoizes its own copy.
+        CACHE_SLOT = :pubid_update_codes_cache
+        FLAVORS_SLOT = :pubid_update_codes_flavors
+
+        # Get the loaded update_codes hash for a flavor (cached per Ractor).
         #
         # @param flavor [Symbol, String] flavor name
         # @return [Hash, nil] the YAML hash, or nil if file doesn't exist
         def for_flavor(flavor)
-          @cache ||= {}
+          cache = (Ractor.current[CACHE_SLOT] ||= {})
           flavor_key = flavor.to_s.to_sym
-          @cache[flavor_key] ||= load_yaml(flavor_key)
+          cache[flavor_key] ||= load_yaml(flavor_key)
         end
 
-        # Available flavors that have update_codes files.
+        # Available flavors that have update_codes files (cached per Ractor).
         #
         # @return [Array<Symbol>] flavors with data/{flavor}/update_codes.yaml
         def flavors
-          @flavors ||= DATA_DIR.children.select(&:directory?).map do |dir|
+          Ractor.current[FLAVORS_SLOT] ||= DATA_DIR.children.select(&:directory?).map do |dir|
             dir.basename.to_s.to_sym
           end.select { |f| (DATA_DIR / f.to_s / "update_codes.yaml").exist? }
         end

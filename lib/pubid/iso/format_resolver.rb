@@ -4,7 +4,7 @@ module Pubid
   module Iso
     # Resolves format symbols to rendering options
     class FormatResolver
-      FORMATS = {
+      FORMATS = Pubid::RactorSupport.shareable_value({
         ref_num_short: {
           with_language_code: :single,      # 1-char: E, F, R, A, S, D
           stage_format_long: false,         # Short: DAM, COR, FDAM
@@ -35,7 +35,7 @@ module Pubid
           stage_format_long: true,
           with_date: false,
         },
-      }.freeze
+      }.freeze)
 
       def self.resolve(format)
         FORMATS[format] || raise(ArgumentError, "Unknown format: #{format}")

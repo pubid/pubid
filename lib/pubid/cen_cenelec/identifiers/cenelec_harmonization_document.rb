@@ -8,7 +8,7 @@ module Pubid
       class CenelecHarmonizationDocument < SingleIdentifier
         attribute :type, Components::Type, default: -> { self.class.default_type }
 
-        TYPED_STAGES = [
+        TYPED_STAGES = Pubid::RactorSupport.shareable_value([
           Components::TypedStage.new(
             code: :pubhd,
             stage_code: :published,
@@ -17,7 +17,7 @@ module Pubid
             name: "CENELEC Harmonization Document",
             harmonized_stages: %w[60.00 60.60],
           ),
-        ].freeze
+        ].freeze)
 
         # Its own key: CenCenelec.locate_type returns the first class with
         # a matching key, and HarmonizationDocument owns :hd ("HD 123:2020").

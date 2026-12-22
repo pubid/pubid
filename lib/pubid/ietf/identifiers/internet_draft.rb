@@ -24,7 +24,7 @@ module Pubid
           map "version", to: :version
         end
 
-        TYPED_STAGES = [
+        TYPED_STAGES = Pubid::RactorSupport.shareable_value([
           Pubid::Components::TypedStage.new(
             code: :internet_draft,
             stage_code: :draft,
@@ -33,7 +33,7 @@ module Pubid
             name: "Internet-Draft",
             harmonized_stages: [],
           ),
-        ].freeze
+        ].freeze)
 
         def self.type
           { key: :internet_draft, web: :internet_draft,

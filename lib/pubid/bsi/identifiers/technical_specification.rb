@@ -12,7 +12,7 @@ module Pubid
       #   TS 1:1995
       class TechnicalSpecification < SingleIdentifier
         # TYPED_STAGES for technical specifications (published by default)
-        TYPED_STAGES = [
+        TYPED_STAGES = Pubid::RactorSupport.shareable_value([
           Pubid::Components::TypedStage.new(
             code: :pubts,
             stage_code: :published,
@@ -21,7 +21,7 @@ module Pubid
             name: "Technical Specification",
             harmonized_stages: %w[60.00 60.60],
           ),
-        ].freeze
+        ].freeze)
 
         def self.type
           { key: :ts,

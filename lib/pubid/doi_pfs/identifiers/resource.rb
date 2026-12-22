@@ -3,7 +3,7 @@
       module Identifiers
         # Concrete DOI identifier type (PFS type `resource`).
         class Resource < Identifier
-          TYPED_STAGES = [
+          TYPED_STAGES = Pubid::RactorSupport.shareable_value([
             Pubid::Components::TypedStage.new(
               code: :pubdoi,
               stage_code: :published,
@@ -12,7 +12,7 @@
               name: "DOI",
               harmonized_stages: [],
             ),
-          ].freeze
+          ].freeze)
 
           def self.type
             { key: :doi, web: :doi, title: "DOI", short: "DOI" }

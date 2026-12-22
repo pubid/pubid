@@ -34,13 +34,13 @@ module Pubid
           [date.year, date.month, date.day].compact.join("-")
         end
 
-        TYPED_STAGES = [
+        TYPED_STAGES = Pubid::RactorSupport.shareable_value([
           Components::TypedStage.new(
             abbr: ["Errata"],
             type_code: "errata",
             stage_code: "published",
           ),
-        ].freeze
+        ].freeze)
 
         def self.type
           { key: :errata, title: "ASHRAE Errata", short: "Errata" }

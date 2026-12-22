@@ -8,7 +8,7 @@ module Pubid
     #
     # The current urn:jis:… form of #to_urn is pubid-invented and stays
     # there.
-    PubidUrnSchema = Pubid::PubidUrn.define("jis") do
+    PubidUrnSchema = Pubid::RactorSupport.shareable_value(Pubid::PubidUrn.define("jis") do
       atom "series", "series"
       atom "parts", "part", kind: :list
       atom "year", "year", kind: :int
@@ -35,6 +35,6 @@ module Pubid
       type "pubid:jis:welding-engineering-standard", "wes"
       type "pubid:jis:welding-engineering-technical-report", "westr"
       type "pubid:jis:welding-engineering-technical-specification", "wests"
-    end
+    end)
   end
 end

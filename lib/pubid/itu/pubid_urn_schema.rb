@@ -21,7 +21,7 @@ module Pubid
     # Not placed, so #to_pubid_urn raises rather than drop it: the +parts+ of
     # a combined designation ("G.780-1/Y.1351-2"), a list inside a list. No
     # pass fixture has one.
-    PubidUrnSchema = Pubid::PubidUrn.define("itu") do
+    PubidUrnSchema = Pubid::RactorSupport.shareable_value(Pubid::PubidUrn.define("itu") do
       atom "sector", "sector"
       atom "series", "series"
       atom "series_word", "seriesword", kind: :bool
@@ -78,6 +78,6 @@ module Pubid
       type "pubid:itu:corrigendum", "cor"
       type "pubid:itu:addendum", "add"
       type "pubid:itu:errata", "err"
-    end
+    end)
   end
 end

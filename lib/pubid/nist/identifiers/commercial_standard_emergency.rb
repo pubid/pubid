@@ -7,13 +7,13 @@ module Pubid
       # Format: NBS CS eNNN-YY where NNN is edition number, YY is 2-digit year
       # Example: "NBS CS e104-43" = Commercial Standard Emergency edition 104, year 1943
       class CommercialStandardEmergency < Identifier
-        TYPED_STAGES = [
+        TYPED_STAGES = Pubid::RactorSupport.shareable_value([
           Pubid::Components::TypedStage.new(
             abbr: ["CS-E", "NBS CS-E"],
             stage_code: "published",
             type_code: "cse",
           ),
-        ].freeze
+        ].freeze)
 
         class << self
           def typed_stages

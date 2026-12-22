@@ -143,7 +143,8 @@ module Pubid
       # writes the renamed `polymorphic_name`. Removable once
       # relaton-data-iho is re-crawled.
       def self.polymorphic_type_map
-        @polymorphic_type_map ||= super.merge(
+        store = Pubid::RactorSupport.store(self)
+        store[:polymorphic_type_map] ||= super.merge(
           "pubid:iho:bibliographic" => Pubid::Iho::Identifiers::Bathymetric,
           "pubid:iho:circular-letter" =>
             Pubid::Iho::Identifiers::CapacityBuilding,

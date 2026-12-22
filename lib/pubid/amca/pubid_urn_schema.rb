@@ -9,7 +9,7 @@ module Pubid
     #
     # The current urn:amca:… form of #to_urn is pubid-invented and stays
     # there.
-    PubidUrnSchema = Pubid::PubidUrn.define("amca") do
+    PubidUrnSchema = Pubid::RactorSupport.shareable_value(Pubid::PubidUrn.define("amca") do
       atom "copublisher", "co"
       atom "year", "year"
       atom "revision", "rev"
@@ -20,6 +20,6 @@ module Pubid
       type "pubid:amca:interpretation", "interp"
       type "pubid:amca:publication", "pub"
       type "pubid:amca:standard", "std"
-    end
+    end)
   end
 end

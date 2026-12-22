@@ -12,13 +12,13 @@ module Pubid
       # abstract root Pubid::Ccsds::Identifier; this concrete type only carries
       # its typed stage and rendering.
       class Base < Pubid::Ccsds::Identifier
-        TYPED_STAGES = [
+        TYPED_STAGES = Pubid::RactorSupport.shareable_value([
           Pubid::Components::TypedStage.new(
             abbr: [""],
             stage_code: "published",
             type_code: "base",
           ),
-        ].freeze
+        ].freeze)
 
         def self.type
           { key: :base, web: :base, title: "Base Standard", short: nil }

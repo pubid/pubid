@@ -5,7 +5,7 @@ module Pubid
     module Identifiers
       class Recommendation < SingleIdentifier
 
-        TYPED_STAGES = [
+        TYPED_STAGES = Pubid::RactorSupport.shareable_value([
           ::Pubid::Components::TypedStage.new(
             code: :dp,
             stage_code: :np,
@@ -28,7 +28,7 @@ module Pubid
             name: "Recommendation",
             harmonized_stages: %w[60.00 60.60],
           ),
-        ].freeze
+        ].freeze)
 
         def self.type
           { key: :rec,

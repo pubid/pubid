@@ -8,13 +8,13 @@ module Pubid
       # - "NIST HB 130" = Handbook 130
       # - "NBS HB 133" = NBS Handbook 133
       class Handbook < Identifier
-        TYPED_STAGES = [
+        TYPED_STAGES = Pubid::RactorSupport.shareable_value([
           Pubid::Components::TypedStage.new(
             abbr: ["HB", "NIST HB", "NBS HB"],
             stage_code: "published",
             type_code: "hb",
           ),
-        ].freeze
+        ].freeze)
 
         class << self
           def typed_stages

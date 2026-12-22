@@ -10,7 +10,7 @@ module Pubid
     # The number is the core of every type; the year, the month/day of a
     # dated meeting or amendment and the languages are atoms, in the
     # doc's canonical order. The original language code is a facet.
-    PubidUrnSchema = Pubid::PubidUrn.define("jcgm") do
+    PubidUrnSchema = Pubid::RactorSupport.shareable_value(Pubid::PubidUrn.define("jcgm") do
       atom "year", "year"
       atom "month", "month"
       atom "day", "day"
@@ -24,6 +24,6 @@ module Pubid
       type "pubid:jcgm:gum-guide", "gumguide"
       type "pubid:jcgm:identifier", "id"
       type "pubid:jcgm:meeting", "meeting"
-    end
+    end)
   end
 end

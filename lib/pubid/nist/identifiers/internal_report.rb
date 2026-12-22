@@ -9,13 +9,13 @@ module Pubid
       # - "NIST IR 8115r1" = Interagency Report 8115 revision 1
       # - "NBS IR 73-197" = NBS Interagency Report 73-197
       class InteragencyReport < Identifier
-        TYPED_STAGES = [
+        TYPED_STAGES = Pubid::RactorSupport.shareable_value([
           Pubid::Components::TypedStage.new(
             abbr: ["IR", "NIST IR", "NBS IR"],
             stage_code: "published",
             type_code: "ir",
           ),
-        ].freeze
+        ].freeze)
 
         class << self
           def typed_stages

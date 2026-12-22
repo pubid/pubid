@@ -15,7 +15,7 @@ module Pubid
     # atom. A combined identifier carries its members in `identifiers`, a
     # bundled one in `bundled_with` (both bracketed lists); the adopted
     # document goes along +base+ and keeps its own flavor's schema.
-    PubidUrnSchema = Pubid::PubidUrn.define("csa") do
+    PubidUrnSchema = Pubid::RactorSupport.shareable_value(Pubid::PubidUrn.define("csa") do
       atom "publisher", "pub"
       atom "part", "part"
       atom "subpart", "subpart"
@@ -56,6 +56,6 @@ module Pubid
       type "pubid:csa:package", "package"
       type "pubid:csa:series", "series"
       type "pubid:csa:standard", "std"
-    end
+    end)
   end
 end

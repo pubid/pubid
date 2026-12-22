@@ -20,7 +20,7 @@ module Pubid
     # Facets: +parsed_format+ (the input was an MR string), the printed
     # prefix of a revision (" Rev. " against "r") and the bracketed
     # +translation+ ("(spa)"), whose code is the +lang+ atom.
-    PubidUrnSchema = Pubid::PubidUrn.define("nist") do
+    PubidUrnSchema = Pubid::RactorSupport.shareable_value(Pubid::PubidUrn.define("nist") do
       atom "publisher", "pub"
       atom "series", "series"
       atom "subseries", "subseries"
@@ -103,6 +103,6 @@ module Pubid
       type "pubid:nist:special-publication", "sp"
       type "pubid:nist:technical-note", "tn"
       type "pubid:nist:supplement-identifier", "sup"
-    end
+    end)
   end
 end

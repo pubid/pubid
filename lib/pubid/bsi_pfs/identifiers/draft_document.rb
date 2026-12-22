@@ -3,13 +3,13 @@ module Pubid
     module Identifiers
       # Concrete Draft Document identifier type (PFS type `draft_document`).
       class DraftDocument < Identifier
-          TYPED_STAGES = [
+          TYPED_STAGES = Pubid::RactorSupport.shareable_value([
           ::Pubid::Components::TypedStage.new(
             code: :pubdd, stage_code: :published,
             type_code: :dd, abbr: ["DD"],
             name: "Draft Document", harmonized_stages: ["60.00", "60.60"],
           ),
-          ].freeze
+          ].freeze)
 
         def self.type
           { key: :dd, web: :draft_document, title: "Draft Document", short: "DD" }

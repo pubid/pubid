@@ -31,7 +31,8 @@ module Pubid
     # Auto-discover all identifier types from the Identifiers namespace.
     # @return [Array<Class>] identifier classes (Pubid::Identifier subclasses)
     def self.identifier_types
-      @identifier_types ||= Identifiers.constants
+      store = Pubid::RactorSupport.store(self)
+      store[:identifier_types] ||= Identifiers.constants
         .filter_map { |c| begin; Identifiers.const_get(c); rescue NameError; nil; end }
         .select { |c| c.is_a?(Class) && c < Pubid::Identifier }
         .reject { |c| c == Identifier }
@@ -40,7 +41,8 @@ module Pubid
     # Build typed stage index from identifier types
     # @return [Array<Pubid::Components::TypedStage>]
     def self.all_typed_stages
-      @all_typed_stages ||= identifier_types.flat_map do |klass|
+      store = Pubid::RactorSupport.store(self)
+      store[:all_typed_stages] ||= identifier_types.flat_map do |klass|
         klass.const_defined?(:TYPED_STAGES) ? klass.const_get(:TYPED_STAGES) : []
       end
     end
@@ -67,11 +69,12 @@ module Pubid
     # @param letter [String]
     # @return [Class<Identifier>]
     def self.identifier_klass_for_type_letter(letter)
-      @by_letter ||= identifier_types.flat_map do |klass|
+      store = Pubid::RactorSupport.store(self)
+      store[:by_letter] ||= identifier_types.flat_map do |klass|
         ([klass.type[:short]] + Array(klass.type_letter_aliases))
           .compact.map { |l| [l, klass] }
       end.to_h
-      @by_letter.fetch(letter.to_s.upcase)
+      store[:by_letter].fetch(letter.to_s.upcase)
     end
   end
 end

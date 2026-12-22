@@ -9,7 +9,7 @@ module Pubid
     # The number is the core of every type except the dual-published (no
     # core; its two nested identifiers ride +first-/second-). The atoms
     # follow the doc's canonical order; details in docs/URN-SCHEMES.adoc.
-    PubidUrnSchema = Pubid::PubidUrn.define("oiml") do
+    PubidUrnSchema = Pubid::RactorSupport.shareable_value(Pubid::PubidUrn.define("oiml") do
       atom "publisher", "pub"
       atom "part", "part"
       atom "year", "year"
@@ -41,6 +41,6 @@ module Pubid
       type "pubid:oiml:recommendation", "rec"
       type "pubid:oiml:seminar-report", "sr"
       type "pubid:oiml:vocabulary", "v"
-    end
+    end)
   end
 end

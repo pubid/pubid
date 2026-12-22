@@ -16,7 +16,7 @@ module Pubid
           SERIES
         end
 
-        TYPED_STAGES = [
+        TYPED_STAGES = Pubid::RactorSupport.shareable_value([
           Pubid::Components::TypedStage.new(
             code: :bcp,
             stage_code: :published,
@@ -25,7 +25,7 @@ module Pubid
             name: "Best Current Practice",
             harmonized_stages: [],
           ),
-        ].freeze
+        ].freeze)
 
         def self.type
           { key: :bcp, web: :bcp, title: "Best Current Practice", short: "BCP" }

@@ -7,7 +7,7 @@ module Pubid
       class TechnicalReport < SingleIdentifier
         attribute :type, Components::Type, default: -> { self.class.default_type }
 
-        TYPED_STAGES = [
+        TYPED_STAGES = Pubid::RactorSupport.shareable_value([
           Components::TypedStage.new(
             code: :pubtr,
             stage_code: :published,
@@ -16,7 +16,7 @@ module Pubid
             name: "Technical Report",
             harmonized_stages: %w[60.00 60.60],
           ),
-        ].freeze
+        ].freeze)
 
         def self.type
           { key: :tr,

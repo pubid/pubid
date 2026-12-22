@@ -3,13 +3,13 @@ module Pubid
     module Identifiers
       # Concrete Technical Specification identifier type (PFS type `technical_specification`).
       class TechnicalSpecification < Identifier
-          TYPED_STAGES = [
+          TYPED_STAGES = Pubid::RactorSupport.shareable_value([
           ::Pubid::Components::TypedStage.new(
             code: :pubts, stage_code: :published,
             type_code: :ts, abbr: ["TS"],
             name: "Technical Specification", harmonized_stages: ["60.00", "60.60"],
           ),
-          ].freeze
+          ].freeze)
 
         def self.type
           { key: :ts, web: :technical_specification, title: "Technical Specification", short: "TS" }

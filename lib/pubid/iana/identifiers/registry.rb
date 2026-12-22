@@ -49,7 +49,7 @@ module Pubid
 
         # IANA registries carry no revision/stage lifecycle; a single published
         # typed stage keeps parity with the other flavors' type registries.
-        TYPED_STAGES = [
+        TYPED_STAGES = Pubid::RactorSupport.shareable_value([
           Pubid::Components::TypedStage.new(
             code: :pubiana,
             stage_code: :published,
@@ -58,7 +58,7 @@ module Pubid
             name: "IANA Registry",
             harmonized_stages: [],
           ),
-        ].freeze
+        ].freeze)
 
         def self.type
           { key: :iana, web: :registry, title: "IANA Registry", short: "IANA" }

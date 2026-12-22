@@ -92,7 +92,8 @@ module Pubid
     # Get the configuration instance
     # @return [Configuration] the configuration instance
     def self.configuration
-      @configuration ||= Configuration.new
+      store = Pubid::RactorSupport.store(self)
+      store[:configuration] ||= Configuration.new
     end
 
     # Per-flavor format registry: inherits global formats, overrides :human
@@ -112,7 +113,8 @@ module Pubid
     # as the fallback for unmapped series.
     # @return [Array<Pubid::Components::TypedStage>] all typed stages
     def self.all_typed_stages
-      @all_typed_stages ||= identifier_types
+      store = Pubid::RactorSupport.store(self)
+      store[:all_typed_stages] ||= identifier_types
         .reject { |klass| klass == Identifier }
         .flat_map(&:typed_stages)
         .freeze

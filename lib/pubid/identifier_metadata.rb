@@ -93,19 +93,21 @@ module Pubid
         # Extract class name (e.g., "Pubid::Iso::Identifiers::Foo" -> "Foo")
         identifier_class = name.to_s.split("::")&.last
 
-        @metadata = Metadata.new(
+        # Frozen/shareable: declared at class-definition time on the main
+        # Ractor, and a non-main Ractor may read the value back.
+        @metadata = Pubid::RactorSupport.shareable_value(Metadata.new(
           flavor: flavor,
           identifier_class: identifier_class,
           **attrs,
-        )
+        ))
       end
 
       # Get the metadata for this class
       # @return [Metadata, nil]
       def metadata
-        @metadata ||= if superclass.is_a?(Class) && superclass.ancestors.include?(Pubid::IdentifierMetadata)
-                        superclass.metadata
-                      end
+        @metadata || if superclass.is_a?(Class) && superclass.ancestors.include?(Pubid::IdentifierMetadata)
+                       superclass.metadata
+                     end
       end
 
       # Get the type key from metadata
