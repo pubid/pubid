@@ -175,7 +175,9 @@ RSpec.describe "Ractor safety" do
   it "reads the IEEE compaction table from the published snapshot in a non-main Ractor" do
     expected = Pubid::Ieee::Compaction.sub_hash_for("Std")
 
-    result = ractor_value(Ractor.new { Pubid::Ieee::Compaction.sub_hash_for("Std") })
+    result = ractor_value(Ractor.new do
+      Pubid::Ieee::Compaction.sub_hash_for("Std")
+    end)
 
     expect(result).to eq(expected)
   end
@@ -189,7 +191,9 @@ RSpec.describe "Ractor safety" do
     end
     expected = compaction.build_sub_hash_map["Std"]
 
-    result = ractor_value(Ractor.new { Pubid::Ieee::Compaction.sub_hash_for("Std") })
+    result = ractor_value(Ractor.new do
+      Pubid::Ieee::Compaction.sub_hash_for("Std")
+    end)
 
     expect(result).to eq(expected)
   end
@@ -238,7 +242,8 @@ RSpec.describe "Ractor safety" do
     results = ractor_value(Ractor.new(flavor_samples) do |samples|
       samples.to_h do |name, sample|
         parsed = Pubid::Registry.get(name).parse(sample)
-        [name, parsed.is_a?(Pubid::Identifier) ? parsed.to_s : parsed.class.name]
+        [name,
+         parsed.is_a?(Pubid::Identifier) ? parsed.to_s : parsed.class.name]
       end
     end)
 

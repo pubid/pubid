@@ -233,7 +233,9 @@ module Pubid
 
       def schema_constant(flavor)
         mod = TypeResolver.flavor_module(flavor)
-        mod.const_get(:PubidUrnSchema) if mod&.const_defined?(:PubidUrnSchema, false)
+        return nil unless mod&.const_defined?(:PubidUrnSchema, false)
+
+        mod.const_get(:PubidUrnSchema)
       end
 
       def check_input!(string)
