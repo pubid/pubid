@@ -32,9 +32,23 @@ module Pubid
 
       # abbr => canonical serialized typed_stage sub-hash, mirroring what the
       # parent serializer + canonicalizer emit (nils dropped, and a default
-      # `project_status: false` dropped). Memoized.
+      # `project_status: false` dropped).
+      #
+      # GLOBAL READ-ONLY (issue #899): a pure derivation of the TypedStages
+      # registry, built once on the main Ractor and published as a shareable
+      # snapshot every Ractor reads. A worker that arrives before the snapshot
+      # exists builds its own copy in its Ractor-local CONTEXT store — never
+      # the module ivar, which a non-main Ractor may not write.
       def sub_hash_for(abbr)
-        (@sub_hash_for ||= build_sub_hash_map)[abbr]
+        sub_hash_table[abbr]
+      end
+
+      def sub_hash_table
+        if Pubid::RactorSupport.main_ractor?
+          @sub_hash_snapshot ||= Pubid::RactorSupport.shareable_value(build_sub_hash_map)
+        else
+          Pubid::RactorSupport.store(self)[:sub_hash] ||= @sub_hash_snapshot || build_sub_hash_map
+        end
       end
 
       def build_sub_hash_map

@@ -1,15 +1,24 @@
 # frozen_string_literal: true
 
 module Pubid
-  # Ractor-isolation support for the gem's process-level state (pubid#886).
+  # Ractor-isolation support for the gem's process-level state (pubid#886,
+  # #899), after a two-tier Context architecture:
+  #
+  # * GLOBAL READ-ONLY content can be shared. A table derived from immutable
+  #   content (registries, schema tables, lookup maps) is built on the main
+  #   Ractor and published as a shareable snapshot ({shareable_value}); every
+  #   Ractor reads the same object.
+  # * CONTEXT information is likely not to be shared unless explicitly
+  #   useful and safe. A lazy memo lives per Ractor ({store}): on the main
+  #   Ractor in an ivar of the owning module (collected with it), in a worker
+  #   Ractor in that Ractor's local storage (Ractor.current[...]). A worker
+  #   that arrives before a snapshot exists builds its own copy there.
   #
   # Ruby forbids a non-main Ractor from setting a class/module instance
   # variable (Ractor::IsolationError), and a class-level Hash populated on
   # the main Ractor is not shareable — reading it from another Ractor
-  # raises too. The gem's lazy memos therefore live per Ractor: on the
-  # main Ractor in an ivar of the owning module (collected with it); in a
-  # worker Ractor in that Ractor's local storage (Ractor.current[...]).
-  # The gem's shared constants are deep-frozen with {shareable_value}.
+  # raises too. The gem's shared constants are deep-frozen with
+  # {shareable_value}.
   module RactorSupport
     # Ractor-local slot holding the worker Ractors' per-owner memo bags.
     STORE_SLOT = :pubid_ractor_local
