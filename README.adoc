@@ -1,9 +1,9 @@
 = PubID: Interoperable identifiers for information resources
 
 image:https://img.shields.io/gem/v/pubid.svg["pubid Gem Version", link="https://rubygems.org/gems/pubid"]
-image:https://github.com/metanorma/pubid/actions/workflows/rake.yml/badge.svg["Build Status", link="https://github.com/metanorma/pubid/actions/workflows/rake.yml"]
-image:https://img.shields.io/github/issues-pr-raw/metanorma/pubid.svg["Pull Requests", link="https://github.com/metanorma/pubid/pulls"]
-image:https://img.shields.io/github/commits-since/metanorma/pubid/latest.svg["Commits since latest",link="https://github.com/metanorma/pubid/releases"]
+image:https://github.com/pubid/pubid/actions/workflows/rake.yml/badge.svg["Build Status", link="https://github.com/pubid/pubid/actions/workflows/rake.yml"]
+image:https://img.shields.io/github/issues-pr-raw/pubid/pubid.svg["Pull Requests", link="https://github.com/pubid/pubid/pulls"]
+image:https://img.shields.io/github/commits-since/pubid/pubid/latest.svg["Commits since latest",link="https://github.com/pubid/pubid/releases"]
 
 == Quick Start
 

@@ -47,8 +47,8 @@ middle layer:
    - Rust `pubid-rs`, serving the same contract as CLI (`pubid-cli`), an MCP
      tool server (`pubid-mcp`, six tools, pubid-rs#33, merged), and a Web
      Assembly build (`pubid-wasm`) that powers the interactive playground on
-     <https://pubid.github.io>. The resolution service (HTTP) is in flight
-     (pubid-rs#31, open).
+     <https://www.pubid.com>. The resolution service (HTTP) is live:
+     <https://pubid-resolver.crimson-ribose.workers.dev> (pubid-rs#31, merged).
    The artifacts are envelope-loaded and checksum-verified at first use
    (`pubid-rs/pins.yaml`; the gem's vendored twins in `data/parg/`).
 
@@ -66,11 +66,10 @@ middle layer:
 
 4. **A versioned attested corpus.** `pubid/pubid-testsuite` is the
    language-neutral, YAML-readable conformance library every implementation
-   must pass. Current coverage (coverage-matrix.json, generated 2026-11-30):
-   **126,024 canonical cases plus 11,896 recorded non-normalized alias
-   spellings and 851 pinned negatives across 52 flavors** (128,859 cases in
-   the matrix; a further 1,984 ground-truth rows sit visibly in `_debt.yaml`
-   where the reference cannot yet parse them — visible, never dropped). Every
+   must pass. Current coverage (coverage-matrix.json, generated 2026-12-20):
+   **53 flavors, 131,092 cases — 128,579 canonical identifiers and 559 pinned
+   negatives**; a further 1,954 ground-truth rows sit visibly in `_debt.yaml`
+   where the reference cannot yet parse them — visible, never dropped. Every
    corpus round carries a provenance manifest
    (`tests/provenance.yaml`): the oracle gem commit, the grammar commit, and
    a per-flavor artifact SHA-256 — the attestation is reproducible, not
@@ -140,11 +139,11 @@ The body can adopt the grammar as its own maintained artifact. What transfers:
 
 | receipt | artifact | status |
 |---|---|---|
-| Resolution service (identifier → parse + canonical URL + live chain, Workers) | pubid-rs#31 | in flight (open issue) |
+| Resolution service (identifier → parse + canonical URL + live chain, Workers) | pubid-rs#31 | live: https://pubid-resolver.crimson-ribose.workers.dev |
 | MCP server — the six tools (`pubid_parse`, `pubid_urn`, `pubid_detect`, `pubid_resolve`, `pubid_flavors`, `pubid_validate`) over rmcp, stdio transport | pubid-rs#33, `crates/pubid-mcp` | merged |
 | IANA `urn:pubid:` NID groundwork — the RFC 8141 Appendix A template, authored from the codec as source of truth | `docs/IANA-URN-NID-draft.md` (issue pubid#789, credibility pillar pubid#790) | pre-submission draft |
 | Telemetry intake contract — the consumer miss format (`pubid-grammar-miss/v1`) and the loop miss → triage → round → corpus row → release → consumer re-verdict | `pubid-grammar/docs/TELEMETRY-INTAKE.md` (pubid-grammar#150) | shipped |
-| Attestation flywheel — nightly harvest of real-world docidentifier strings from the relaton-data-* datasets into the corpus review queue | pubid-testsuite#131 | in flight |
+| Attestation flywheel — nightly harvest of real-world docidentifier strings from the relaton-data-* datasets into the corpus review queue | pubid-testsuite#131 | live (nightly) |
 | Lossless URN contract over the full corpus | `spec/pubid/pubid_urn_contract_spec.rb` (emit / round-trip / injective / path-safe / facet-cut) | shipped; 101,917 unique pass-corpus identifiers attested at the NID draft's revision |
 
 ## What this is not
