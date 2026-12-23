@@ -20,8 +20,7 @@ module Pubid
         # before parsing, marked on the hash for the builder's AllPartsWrap.
         def bound(flavor, input, entry: "identifier")
           ensure_bindings!(flavor, entry)
-          all_parts = input.end_with?(ALL_PARTS_SUFFIX)
-          source = all_parts ? input.sub(ALL_PARTS_PATTERN, "") : input
+          source, all_parts = split_all_parts(input)
           hash = Artifact.for(flavor).parse_and_bind(entry, source)
           all_parts ? Backend.mark_all_parts(hash) : hash
         rescue *ENGINE_ERRORS => e
@@ -31,9 +30,21 @@ module Pubid
         # Parse +input+ into +model_class+ through the artifact's declared
         # bindings. The "(all parts)" suffix is stripped before parsing and
         # re-applied to the model, exactly as the tree backend does.
+        #
+        # The lutaml format registration is main-Ractor seeding: bind!
+        # defines class-level state (the from_<format> singleton method and
+        # the lutaml format-registry entry), which a non-main Ractor may not
+        # write — Ruby 4.1 forbids modifying a class created by another
+        # Ractor. A worker builds the model straight from the artifact
+        # bindings, the same construction from_<format> performs (#899).
         def parse(flavor, model_class, input, entry: "identifier")
-          register(flavor, model_class, entry)
-          model, all_parts = materialize(flavor, model_class, input)
+          model, all_parts =
+            if Pubid::RactorSupport.main_ractor?
+              register(flavor, model_class, entry)
+              materialize(flavor, model_class, input)
+            else
+              materialize_bound(flavor, model_class, input, entry)
+            end
           all_parts ? model.to_all_parts : model
         rescue *ENGINE_ERRORS => e
           parse_error(e, input, flavor)
@@ -56,10 +67,22 @@ module Pubid
         end
 
         def materialize(flavor, model_class, input)
-          all_parts = input.end_with?(ALL_PARTS_SUFFIX)
-          source = all_parts ? input.sub(ALL_PARTS_PATTERN, "") : input
+          source, all_parts = split_all_parts(input)
           [model_class.public_send(:"from_#{format_for(flavor)}", source),
            all_parts]
+        end
+
+        # The non-main-Ractor counterpart of {materialize}: build the model
+        # from the artifact bindings without registering a lutaml format.
+        def materialize_bound(flavor, model_class, input, entry)
+          source, all_parts = split_all_parts(input)
+          [model_class.new(Artifact.for(flavor).parse_and_bind(entry, source)),
+           all_parts]
+        end
+
+        def split_all_parts(input)
+          all_parts = input.end_with?(ALL_PARTS_SUFFIX)
+          [all_parts ? input.sub(ALL_PARTS_PATTERN, "") : input, all_parts]
         end
 
         # The registered formats and the bind mutex live in the per-Ractor
