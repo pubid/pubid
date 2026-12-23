@@ -33,8 +33,11 @@ module Pubid
 
         # DSL: declare additional type letters that route to this class.
         # The legacy A-session letter resolves here as well.
+        #
+        # GLOBAL READ-ONLY (issue #899): declared at load and read by every
+        # Ractor's builder path, so the value is published shareable.
         def self.type_letter_aliases(*letters)
-          @type_letter_aliases = letters if letters.any?
+          @type_letter_aliases = Pubid::RactorSupport.shareable_value(letters) if letters.any?
           @type_letter_aliases || []
         end
 

@@ -58,7 +58,15 @@ module Pubid
     # ReDoS barrier.
     MAX_LENGTH = 16 * Pubid::MAX_INPUT_LENGTH
 
+    # The schema table, written by {define}, and its shareable snapshot for
+    # non-main Ractors (a class-level Hash cannot be read there —
+    # Ractor::IsolationError). GLOBAL READ-ONLY (issue #899): the snapshot
+    # is republished on every main-Ractor registration; a non-main Ractor
+    # reads it (plus its own registrations in its Ractor-local CONTEXT
+    # store, {SCHEMAS_SLOT}).
     @schemas = {}
+    @schemas_snapshot = {}.freeze
+    SCHEMAS_SLOT = :pubid_pubid_urn_schemas
 
     class << self
       # Declare the schema of a flavor. +flavor+ is the flavor segment of
@@ -69,7 +77,9 @@ module Pubid
       def define(flavor, &)
         schema = FlavorSchema.new(flavor)
         schema.instance_eval(&)
-        @schemas[flavor] = schema
+        writable_schemas_table[flavor] = schema
+        publish_schemas_snapshot! if Pubid::RactorSupport.main_ractor?
+        schema
       end
 
       # @param identifier [Pubid::Identifier]
@@ -148,13 +158,14 @@ module Pubid
 
       # @return [FlavorSchema, nil]
       def flavor_schema(flavor)
-        return @schemas[flavor] if @schemas.key?(flavor)
+        table = schemas_table
+        return table[flavor] if table.key?(flavor)
 
         mod = TypeResolver.flavor_module(flavor)
         if mod&.const_defined?(:PubidUrnSchema, false)
           mod.const_get(:PubidUrnSchema)
         end
-        @schemas[flavor]
+        schemas_table[flavor]
       end
 
       # @return [TypeSchema]
@@ -218,6 +229,25 @@ module Pubid
       end
 
       private
+
+      # The schema table this Ractor reads: the live table on the main
+      # Ractor; elsewhere the shareable snapshot (plus any registration this
+      # Ractor made itself, in its Ractor-local store).
+      def schemas_table
+        return @schemas if Pubid::RactorSupport.main_ractor?
+
+        ::Ractor.current[SCHEMAS_SLOT] || @schemas_snapshot
+      end
+
+      def writable_schemas_table
+        return @schemas if Pubid::RactorSupport.main_ractor?
+
+        ::Ractor.current[SCHEMAS_SLOT] ||= @schemas_snapshot.dup
+      end
+
+      def publish_schemas_snapshot!
+        @schemas_snapshot = Pubid::RactorSupport.shareable_value(@schemas.dup)
+      end
 
       def check_input!(string)
         unless string.is_a?(String)
