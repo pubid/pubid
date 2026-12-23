@@ -58,15 +58,11 @@ module Pubid
     # ReDoS barrier.
     MAX_LENGTH = 16 * Pubid::MAX_INPUT_LENGTH
 
-    # The schema table, written by {define}, and its shareable snapshot for
-    # non-main Ractors (a class-level Hash cannot be read there —
-    # Ractor::IsolationError). GLOBAL READ-ONLY (issue #899): the snapshot
-    # is republished on every main-Ractor registration; a non-main Ractor
-    # reads it (plus its own registrations in its Ractor-local CONTEXT
-    # store, {SCHEMAS_SLOT}).
+    # The schema table, written by {define} on the main Ractor at gem load
+    # time. It is main-Ractor state: a non-main Ractor resolves a flavor's
+    # schema through the shareable PubidUrnSchema constant instead (see
+    # {flavor_schema}, issue #899).
     @schemas = {}
-    @schemas_snapshot = {}.freeze
-    SCHEMAS_SLOT = :pubid_pubid_urn_schemas
 
     class << self
       # Declare the schema of a flavor. +flavor+ is the flavor segment of
@@ -77,9 +73,7 @@ module Pubid
       def define(flavor, &)
         schema = FlavorSchema.new(flavor)
         schema.instance_eval(&)
-        writable_schemas_table[flavor] = schema
-        publish_schemas_snapshot! if Pubid::RactorSupport.main_ractor?
-        schema
+        @schemas[flavor] = schema
       end
 
       # @param identifier [Pubid::Identifier]
@@ -158,14 +152,13 @@ module Pubid
 
       # @return [FlavorSchema, nil]
       def flavor_schema(flavor)
-        table = schemas_table
-        return table[flavor] if table.key?(flavor)
+        return main_flavor_schema(flavor) if Pubid::RactorSupport.main_ractor?
 
-        mod = TypeResolver.flavor_module(flavor)
-        if mod&.const_defined?(:PubidUrnSchema, false)
-          mod.const_get(:PubidUrnSchema)
-        end
-        schemas_table[flavor]
+        # GLOBAL READ-ONLY tier (issue #899): the schema table is main-Ractor
+        # state, but every schema file also binds its schema to the flavor's
+        # PubidUrnSchema constant with shareable_value, so a non-main Ractor
+        # resolves through that shareable constant.
+        schema_constant(flavor)
       end
 
       # @return [TypeSchema]
@@ -230,23 +223,17 @@ module Pubid
 
       private
 
-      # The schema table this Ractor reads: the live table on the main
-      # Ractor; elsewhere the shareable snapshot (plus any registration this
-      # Ractor made itself, in its Ractor-local store).
-      def schemas_table
-        return @schemas if Pubid::RactorSupport.main_ractor?
+      def main_flavor_schema(flavor)
+        return @schemas[flavor] if @schemas.key?(flavor)
 
-        ::Ractor.current[SCHEMAS_SLOT] || @schemas_snapshot
+        # Force-load the flavor's schema file (its define registers the schema).
+        schema_constant(flavor)
+        @schemas[flavor]
       end
 
-      def writable_schemas_table
-        return @schemas if Pubid::RactorSupport.main_ractor?
-
-        ::Ractor.current[SCHEMAS_SLOT] ||= @schemas_snapshot.dup
-      end
-
-      def publish_schemas_snapshot!
-        @schemas_snapshot = Pubid::RactorSupport.shareable_value(@schemas.dup)
+      def schema_constant(flavor)
+        mod = TypeResolver.flavor_module(flavor)
+        mod.const_get(:PubidUrnSchema) if mod&.const_defined?(:PubidUrnSchema, false)
       end
 
       def check_input!(string)
