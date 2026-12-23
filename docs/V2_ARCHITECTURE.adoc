@@ -287,6 +287,14 @@ Harmonized stage codes follow ISO/IEC harmonized stage numbering:
 | 95.xx | Withdrawal
 |===
 
+== Ractor safety
+
+Ractor isolation follows a two-tier Context architecture: GLOBAL READ-ONLY
+content (registries, schema tables, derived lookup maps, frozen constants) is
+published as shareable snapshots that every Ractor reads; CONTEXT memos live
+per Ractor through `Pubid::RactorSupport.store`. See link:RACTOR.md[RACTOR.md]
+for the state taxonomy, the sites in each tier, and the rules for new state.
+
 == Testing
 
 Tests are organized per-flavor under `spec/pubid/{flavor}/`:
