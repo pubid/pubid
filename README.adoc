@@ -103,6 +103,12 @@ harmonized codes.
 |link:docs/URN-GENERATION-GUIDE.adoc[URN Generation Guide]
 |`#to_urn` and `#to_pubid_urn`, RFC 5141-bis.
 
+|link:docs/RACTOR.md[Ractor safety: the Context architecture]
+|The two-tier Context architecture — GLOBAL READ-ONLY content shared as
+shareable snapshots and constants, CONTEXT memos per Ractor through
+`Pubid::RactorSupport.store` — the sites in each tier, and the rules for
+new state.
+
 |link:docs/sdo/PROPOSAL.md[SDO adoption: your identifiers, implemented]
 |The offer to a standards body — the declarative grammar, the
 multi-engine stack, the attested corpus, the co-maintenance mechanics

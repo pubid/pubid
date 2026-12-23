@@ -28,21 +28,6 @@ RSpec.describe "Ractor safety" do
     ractor.respond_to?(:value) ? ractor.value : ractor.take
   end
 
-  # The full parse path also needs two dependency fixes, not yet in every
-  # released dependency: lutaml's implicit-collection-default Ractor
-  # metadata snapshot (lutaml/lutaml#1797) and parsanol's PARG preprocess
-  # Ractor dispatch (parsanol/parsanol-ruby#691). The parse examples
-  # activate as soon as the resolved dependencies carry them.
-  def require_ractor_parse_dependencies
-    unless Lutaml::Model::Attribute.method_defined?(:implicit_collection_default?)
-      skip "requires lutaml with implicit collection default snapshots (lutaml#1797)"
-    end
-    Parsanol::PARG::Preprocess
-    unless Parsanol::PARG::Preprocess.const_defined?(:BUILTIN)
-      skip "requires parsanol with Ractor-safe PARG preprocess (parsanol-ruby#691)"
-    end
-  end
-
   # One canonical human identifier per registered flavor, each verified to
   # parse through its own flavor module. A flavor registered without a
   # sample fails the coverage assertion below, so adding a flavor means
@@ -220,11 +205,12 @@ RSpec.describe "Ractor safety" do
     expect(result).to eq([["A"], "Pubid::Iala::Identifiers::GeneralAssembly"])
   end
 
-  # Full parse path, dependency-gated (see require_ractor_parse_dependencies).
+  # Full parse path. The dependency gates this example was born behind
+  # (lutaml#1797 implicit-collection-default metadata snapshot, parsanol#691
+  # PARG preprocess dispatch) are released — lutaml 0.12.39 and parsanol
+  # 1.8.20.7 — so the examples run unconditionally (issue #893).
 
   it "parses an ISO identifier in a non-main Ractor" do
-    require_ractor_parse_dependencies
-
     result = ractor_value(Ractor.new { Pubid::Iso.parse("ISO 123").to_s })
 
     expect(result).to eq("ISO 123")
@@ -237,8 +223,6 @@ RSpec.describe "Ractor safety" do
   end
 
   it "parses every registered flavor in a non-main Ractor" do
-    require_ractor_parse_dependencies
-
     results = ractor_value(Ractor.new(flavor_samples) do |samples|
       samples.to_h do |name, sample|
         parsed = Pubid::Registry.get(name).parse(sample)
