@@ -29,6 +29,7 @@ jobs:
     permissions:
       contents: write
       id-token: write
+      pull-requests: write
 
     steps:
     - uses: actions/checkout@v7
@@ -132,11 +133,27 @@ jobs:
           exit 1
         fi
 
-    - name: Push branch and tag
+    # main is protected (required check cla/ribose never runs on a direct
+    # push), so the bump commit cannot land by pushing main — it is only
+    # reachable through the tag. Push the tag (the release is created from
+    # it) and open the version-sync PR separately.
+    - name: Push tag
       if: ${{ !inputs.dry_run && inputs.next_version != 'skip' }}
       run: |
-        git push origin "HEAD:${{ github.ref_name }}"
         git push origin "v${{ steps.version.outputs.value }}"
+
+    - name: Open version sync PR
+      if: ${{ !inputs.dry_run && inputs.next_version != 'skip' }}
+      env:
+        GH_TOKEN: ${{ secrets.METANORMA_CI_PAT_TOKEN || secrets.GITHUB_TOKEN }}
+      run: |
+        VERSION="${{ steps.version.outputs.value }}"
+        BRANCH="release/sync-version-v$VERSION"
+        git checkout -b "$BRANCH"
+        git push origin "$BRANCH"
+        gh pr create --head "$BRANCH" --base "${{ github.ref_name }}" \
+          --title "Sync version file to the released $VERSION" \
+          --body "Release workflow bump commits cannot push directly to protected main, so the version file stayed at the previous value while $VERSION was published. Sync it to the latest released $VERSION."
 
     - name: Create GitHub Release
       if: ${{ !inputs.dry_run && inputs.next_version != 'skip' }}

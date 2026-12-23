@@ -5,7 +5,7 @@ Thank you for your interest in contributing to PubID! This guide covers setting 
 ## Development Setup
 
 ```bash
-git clone https://github.com/metanorma/pubid.git
+git clone https://github.com/pubid/pubid.git
 cd pubid
 bundle install
 bundle exec rake          # run all tests + lint
