@@ -121,8 +121,13 @@ jobs:
       if: ${{ !inputs.dry_run }}
       uses: rubygems/configure-rubygems-credentials@dc5a8d8553e6ee01fc26761a49e99e733d17954a # v2.1.0
 
+    # Ruby 4.1's json rejects the keywords sigstore -> protobug passes to
+    # JSON.parse, which breaks the gem attestation (pubid#892). The
+    # preloaded script routes those calls to Yeptris::JSON.
     - name: Push gem to RubyGems
       if: ${{ !inputs.dry_run }}
+      env:
+        RUBYOPT: "-r${{ github.workspace }}/script/release_json_compat.rb"
       run: |
         if ! gem push "pubid-${{ steps.version.outputs.value }}.gem"; then
           echo "::error::gem push failed. Pushes authenticate via the RubyGems trusted publisher"
