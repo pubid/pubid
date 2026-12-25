@@ -21,6 +21,12 @@ module Pubid
         attribute :separator, :string, default: -> {
           ":"
         } # Separator before Supplement (":" or " ")
+        # pubid#912 — the word BSI prints in place of "Supplement" for a
+        # division-level document ("BS 2782 Introduction:1975",
+        # "BS 1000:Auxiliaries:1974", "BS 5012 Division XVII:1923",
+        # "BS 4657:Test Chart 2"). The free-text ordinal
+        # ("Auxiliaries I(e)-1", "Test Chart 2") rides `supplement_number`.
+        attribute :supplement_word, :string
 
         def publisher
           base&.publisher

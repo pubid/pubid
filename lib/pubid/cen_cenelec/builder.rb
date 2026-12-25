@@ -107,6 +107,11 @@ module Pubid
       def guard_hd_faces!(data)
         return if data[:publisher].to_s == "HD"
 
+        # pubid#912 — a CEN technical specification may carry a dotted part
+        # ("DD CEN/TS 13001-3.1:2004"): 13001-3.1 is a real designation and
+        # the dot is that TS's own part face, not a harmonization document's.
+        return if data[:type].to_s == "TS"
+
         if data[:sheet]
           raise Pubid::Errors::ParseError,
                 "\"#{data[:publisher]}\" cannot carry a sheet: the sheet column " \

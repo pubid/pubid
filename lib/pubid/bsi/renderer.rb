@@ -126,11 +126,21 @@ module Pubid
             number_str += "/#{second_val}"
           end
 
+          # pubid#912 — the revision marker sits inside the number
+          # (BS 1048-(1R):1942, BS 866-(1R)-1:1940).
+          number_str += "#{id.revision_sep || '-'}(#{id.revision})" if id.revision
+
           space_separated = id.space_separated_part
           if id.part
             part_val = id.part
             part_str = part_val.to_s.strip
-            separator = space_separated ? " " : "-"
+            separator = if space_separated
+                          " "
+                        elsif id.dotted_part
+                          "."
+                        else
+                          "-"
+                        end
             number_str += "#{separator}#{part_str}"
           end
           if id.subpart
@@ -143,10 +153,20 @@ module Pubid
             number_str += "[#{id.iteration}]"
           end
 
+          # pubid#912 — the slash test-method / supplement code
+          # (BS 1374/K:1972, BS 2011-2.1Z/AD:1977).
+          number_str += "/#{id.supplement_code}" if id.supplement_code
+
           parts << number_str
         end
 
         result = parts.join(" ")
+
+        # pubid#912 — the print / edition code before the date
+        # (BS 1006:B02:1985, BS 4114 CI:1967).
+        if id.print_code
+          result += "#{id.print_code_sep || ':'}#{id.print_code}"
+        end
 
         if id.date
           year_val = id.date.render(context: @context)
@@ -161,6 +181,10 @@ module Pubid
         elsif id.translation_upper
           result += " (#{id.translation_upper})"
         end
+
+        # pubid#912 — the reaffirmation marker after the date
+        # (BS 499-2C:1999 (R12), BS 381C SET:1996 (R2002)).
+        result += " (R#{id.reaffirmation_year})" if id.reaffirmation_year
 
         result
       end
@@ -261,7 +285,10 @@ module Pubid
 
           if id.part
             part_val = id.part
-            number_str += "-#{part_val}"
+            # pubid#912 — the CECC two-number series prints the second number
+            # after a space (BS CECC 30201 001:1981).
+            separator = id.space_separated_part ? " " : "-"
+            number_str += "#{separator}#{part_val}"
           end
           if id.subpart
             subpart_val = id.subpart
@@ -275,6 +302,12 @@ module Pubid
 
         if id.edition&.match?(/^[a-zA-Z]$/)
           result += id.edition
+        end
+
+        # pubid#912 — the print / edition code before the date
+        # (BS AU 159 CV:1974).
+        if id.print_code
+          result += "#{id.print_code_sep || ':'}#{id.print_code}"
         end
 
         if id.date
@@ -292,6 +325,10 @@ module Pubid
         elsif id.translation_upper
           result += " (#{id.translation_upper})"
         end
+
+        # pubid#912 — the reaffirmation marker after the date
+        # (BS 381C SET:1996 (R2002)).
+        result += " (R#{id.reaffirmation_year})" if id.reaffirmation_year
 
         result
       end
@@ -326,17 +363,21 @@ module Pubid
 
         if id.bundle_type
           base_id = id.identifiers.first
-          parts_list = id.identifiers[1..].map do |idd|
+          # pubid#912: the word-form part expression joins with the word the
+          # catalogue printed ("Parts 1 to 3", "Parts 1 & 2", "Parts 1 and 2"),
+          # which the builder stores in `separators`; " and " is the default.
+          parts_list = id.identifiers[1..].each_with_index.map do |idd, i|
             part_val = idd.class.attributes.key?(:part) ? idd.part : nil
-            if part_val
-              # A bundle member may be a foreign identifier (ISO, CEN/CENELEC),
-              # whose `part` is still a Components::Code, so read through
-              # whichever shape it holds.
-              component_str(part_val)
-            else
-              idd.to_s
-            end
-          end.join(" and ")
+            token = if part_val
+                      # A bundle member may be a foreign identifier (ISO, CEN/CENELEC),
+                      # whose `part` is still a Components::Code, so read through
+                      # whichever shape it holds.
+                      component_str(part_val)
+                    else
+                      idd.to_s
+                    end
+            i.zero? ? token : "#{id.separators.to_a[i - 1] || ' and '}#{token}"
+          end.join
 
           result = "#{base_id.to_s.sub(/:.*$/, '')}:#{id.bundle_type} #{parts_list}"
           result += ":#{id.common_year.render(context: @context)}" if id.common_year
@@ -909,6 +950,20 @@ module Pubid
       def render_supplement_document(id)
         base_str = id.base.to_s
 
+        # pubid#912 — the word-form division supplement
+        # ("BS 2782 Introduction:1975", "BS 1000:Auxiliaries:1974",
+        # "BS 5012 Division XVII:1923", "BS 4657:Test Chart 2",
+        # "BS 1000:Aux 1e [71+73]:2001"). The ordinal, the iteration bracket
+        # and the year are each optional, and the separator is the printed
+        # ":" or " ".
+        if id.supplement_word && !id.supplement_word.to_s.empty?
+          str = "#{base_str}#{id.separator}#{id.supplement_word}"
+          str += " #{id.supplement_number}" if id.supplement_number && !id.supplement_number.to_s.empty?
+          str += " [#{id.iteration}]" if id.iteration && !id.iteration.to_s.empty?
+          str += ":#{id.supplement_year}" if id.supplement_year
+          return str
+        end
+
         if id.reverse_format
           supplement_str = if id.supplement_type == "No."
                              "Supplement No. #{id.supplement_number} (#{id.supplement_year})"
@@ -917,12 +972,12 @@ module Pubid
                            end
           "#{supplement_str} to #{base_str}"
         else
-          supplement_str = if id.supplement_type == "No."
-                             "#{id.separator}Supplement No. #{id.supplement_number}:#{id.supplement_year}"
-                           else
-                             "#{id.separator}Supplement #{id.supplement_number}:#{id.supplement_year}"
-                           end
-          "#{base_str}#{supplement_str}"
+          # pubid#912: the number-less Supplement face
+          # (BS 499-1:Supplement:1992) prints no ordinal at all.
+          ordinal = id.supplement_number.to_s
+          word = id.supplement_type == "No." ? "Supplement No." : "Supplement"
+          head = ordinal.empty? ? word : "#{word} #{ordinal}"
+          "#{base_str}#{id.separator}#{head}:#{id.supplement_year}"
         end
       end
 

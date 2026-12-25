@@ -50,6 +50,17 @@ module Pubid
       atom "common_year.year", "cyear"
       atom "supplement_number", "sup"
       atom "supplement_year", "supyear", kind: :int
+      # pubid#912 — the printed facets the withdrawn catalogue carries
+      # (BS 1374/K, BS 1006:B02, BS 2782 Introduction, BS 1048-(1R),
+      # BS 6002.2, the reaffirmation "(R12)").
+      atom "supplement_code", "supcode"
+      atom "supplement_word", "supword"
+      atom "print_code", "pcode"
+      atom "print_code_sep", "psep"
+      atom "revision", "rev"
+      atom "revision_sep", "revsep"
+      atom "dotted_part", "dotpart", kind: :bool
+      atom "reaffirmation_year", "reaffirm"
       atom "addendum_number", "addn"
       atom "addendum_year", "addy", kind: :int
       atom "method_code", "mcode"

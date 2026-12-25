@@ -107,6 +107,11 @@ module Pubid
           return build_aerospace_identifier(data[:aerospace_identifier])
         end
 
+        # Check for the word-form division supplements (pubid#912)
+        if data[:word_supplement_identifier]
+          return build_word_supplement(data)
+        end
+
         # Check for SupplementDocument first
         if data[:supplement_document]
           return build_supplement_document(data[:supplement_document])
@@ -386,6 +391,9 @@ module Pubid
         # ":Part 1"); the id keeps the leading zeros and letter ordinals the
         # catalogue prints ("Part 02.01", "Part A8").
         attrs[:part] = part_suffix[:part_id].to_s
+        # pubid#912 — the slash code rides the word-form part too
+        # (BS 2011:Part 2.1Z/ABDM:1968).
+        attrs[:supplement_code] = data[:supplement_code].to_s if data[:supplement_code]
 
         # "BS 142:Part 1:Section 1.4:1983" — the word-form part under the
         # section word is a Section like the section_identifier branch is,
@@ -526,12 +534,16 @@ module Pubid
       def build_bundled_identifier(data)
         if data[:bundled_parts]
           # Parts/Sections format: "BS 4048:Parts 1 and 2:1966"
+          # pubid#912: the word-form part expression may be a single range
+          # (BS 1748:Parts 1-5:1961) or a pair joined by any of the bundle
+          # separators (BS 1133:Sections 1 to 3:1989, BS 903:Parts B1 to B5).
           parts_data = data[:bundled_parts]
           base_number = parts_data[:number].to_s
           bundle_type = parts_data[:bundle_type].to_s
           part1 = parts_data[:part1].to_s
-          part2 = parts_data[:part2].to_s
+          part2 = parts_data[:part2]&.to_s
           year_val = parts_data[:year].to_i if parts_data[:year]
+          sep = bundle_word_separator(data)
 
           # Build base identifier
           base_id = SingleIdentifier.new(
@@ -546,17 +558,25 @@ module Pubid
             part: part1,
           )
 
-          id2 = SingleIdentifier.new(
-            publisher: Components::Publisher.new(body: "BS"),
-            number: base_number,
-            part: part2,
-          )
+          members = [base_id, id1]
+          if part2 && !part2.empty?
+            members << SingleIdentifier.new(
+              publisher: Components::Publisher.new(body: "BS"),
+              number: base_number,
+              part: part2,
+            )
+          end
 
-          Identifiers::BundledIdentifier.new(
-            identifiers: [base_id, id1, id2],
+          # The default joining word " and " is not stored — the renderer
+          # and the URN schema both already print it, so an unchanged
+          # "BS 4048:Parts 1 and 2:1966" keeps its identity.
+          attrs = {
+            identifiers: members,
             bundle_type: bundle_type,
             common_year: year_val ? Components::Date.new(year: year_val) : nil,
-          )
+          }
+          attrs[:separators] = [sep] if part2 && !part2.empty? && sep != " and "
+          Identifiers::BundledIdentifier.new(attrs)
 
         elsif data[:bundled_list]
           # List format: "BS SP 10 & 11:1949" or "BS 2SP 68 to BS 2SP 71:1973"
@@ -596,7 +616,10 @@ module Pubid
                     elsif elem[:sep_semicolon]
                       "; "
                     elsif elem[:sep_comma]
-                      ","
+                      # pubid#912: the grammar captures the comma WITH the
+                      # space the catalogue printed after it (", " in
+                      # "BS 602, 1085:1956", "," in "BS 2521,2522,2523").
+                      elem[:sep_comma].to_s
                     else
                       " and "
                     end
@@ -625,6 +648,21 @@ module Pubid
           else
             bundled
           end
+        end
+      end
+
+      # The joining word of a word-form part expression, as the catalogue
+      # printed it (pubid#912): "Parts 1 to 3", "Parts 1 & 2", "Parts 1 and 2".
+      def bundle_word_separator(data)
+        if data[:sep_to]
+          to_case = data[:sep_to].is_a?(Hash) ? data[:sep_to][:to_case]&.to_s : nil
+          to_case == "TO" ? " TO " : " to "
+        elsif data[:sep_ampersand]
+          " & "
+        elsif data[:sep_comma]
+          data[:sep_comma].to_s
+        else
+          " and "
         end
       end
 
@@ -731,8 +769,17 @@ module Pubid
         id.explicit_prefix = has_explicit_publisher || has_explicit_prefix
         id.explicit_publisher = has_explicit_publisher
 
-        # Handle dash-separated parts (from parts array)
-        if parts_val.is_a?(Hash) && parts_val[:parts].is_a?(Array)
+        # Handle dash-separated parts (from parts array). The typed binding
+        # delivers the raw tree's `parts` as an Array of {part: …} hashes, the
+        # legacy Parslet path as a {parts: […]}; both shapes are read
+        # (pubid#912 — the dashed number lists, BS 1035-40, 1172-74, …).
+        if parts_val.is_a?(Array)
+          unless parts_val.empty?
+            first = parts_val.first
+            val = first.is_a?(Hash) ? first[:part] : first
+            id.part = val.to_s if val && !val.to_s.empty?
+          end
+        elsif parts_val.is_a?(Hash) && parts_val[:parts].is_a?(Array)
           parts_array = parts_val[:parts]
           if parts_array.any?
             part_str = parts_array.first[:part].to_s
@@ -774,6 +821,35 @@ module Pubid
           base: base_id,
           format: format,
           topic: topic,
+        )
+      end
+
+      # pubid#912 — the word-form division supplements: the keyword BSI
+      # printed in place of "Supplement", with an optional free-text ordinal
+      # and, for the bracket notation, an iteration span
+      # ("BS 1000:Aux 1e [71+73]:2001"). The base is built from the same
+      # publisher/prefix/number the plain path reads, so an aerospace series
+      # ("BS AU 143c:Extract:1984") keeps its series.
+      def build_word_supplement(data)
+        base_data = {
+          publisher: data[:publisher],
+          prefix: data[:prefix],
+          number: data[:number],
+        }
+        base_id = build(base_data)
+
+        iteration_val = if data[:iteration].is_a?(Hash) && data[:iteration][:iteration]
+                          data[:iteration][:iteration].to_s
+                        end
+        iteration_val = nil if iteration_val.to_s.empty?
+
+        Identifiers::SupplementDocument.new(
+          base: base_id,
+          supplement_word: data[:supplement_word]&.to_s,
+          supplement_number: data[:supplement_label]&.to_s,
+          supplement_year: data[:year]&.to_i,
+          separator: data[:supp_sep].to_s,
+          iteration: iteration_val,
         )
       end
 
@@ -1097,7 +1173,16 @@ module Pubid
           end
 
         when :part
-          value[:part].to_s if value.is_a?(Hash)
+          # A plain part arrives as the flat `part` string (BS 499-2C, and the
+          # dotted-part face BS 6002.2 / BS 3L.65 whose part is captured by
+          # dotted_part_suffix); the `parts` array form arrives as a Hash.
+          value.is_a?(Hash) ? value[:part].to_s : value.to_s
+
+        when :space_sep_part
+          # pubid#912 — the space-separated second number of the CECC series
+          # (BS CECC 30201 001:1981); the attribute is the flag the renderer
+          # reads to print the space instead of the dash.
+          { space_separated_part: true }
 
         when :subpart
           value.to_s
@@ -1235,6 +1320,27 @@ module Pubid
           # Don't cast, handled by build_standalone_amendment
           nil
 
+        # pubid#912 — the printed facets the withdrawn catalogue carries
+        # between the number and the date. They are spellings, not
+        # components, so they pass through verbatim.
+        when :supplement_code, :print_code, :print_code_sep,
+             :revision, :revision_sep
+          value.to_s
+
+        when :reaffirmed
+          # The grammar's `reaffirmed` capture holds the printed digits
+          # ("12" for (R12), "2002" for (R2002)); the model calls it
+          # `reaffirmation_year`, shared with the adoption wrappers.
+          { reaffirmation_year: value.to_s }
+
+        when :dotted_part
+          # The capture is the "." itself; the attribute is the flag.
+          true
+
+        when :supplement_word, :supplement_label
+          # Handled by build_word_supplement / build_supplement_document.
+          nil
+
         else
           value
         end
@@ -1351,13 +1457,38 @@ module Pubid
         # NEW: Extract reaffirmation notation like (R2004) before parsing
         # This is used for documents that have been reaffirmed
         # Example: "DD ISO/IEC 11177-1:1995 (R2004)"
-        if adopted_str_clean.match?(/\s+\(R(\d{4})\)\s*$/)
-          reaffirmation_match = adopted_str_clean.match(/\s+\(R(\d{4})\)\s*$/)
+        # pubid#912 — the catalogue also prints the two-digit reaffirmation
+        # year ("BS ISO 12640:1997 (R03)", "BS ISO/IEC 10918-1:1994 (R01)").
+        if adopted_str_clean.match?(/\s+\(R(\d{2}|\d{4})\)\s*$/)
+          reaffirmation_match = adopted_str_clean.match(/\s+\(R(\d{2}|\d{4})\)\s*$/)
           if reaffirmation_match
             data[:reaffirmation_year] = reaffirmation_match[1]
-            adopted_str_clean = adopted_str_clean.sub(/\s+\(R\d{4}\)\s*$/, "")
+            adopted_str_clean = adopted_str_clean.sub(/\s+\(R(\d{2}|\d{4})\)\s*$/, "")
           end
         end
+
+        # pubid#912 — the BSI printing variants of the adopted body, folded to
+        # the spelling the ISO/IEC/CEN grammars read:
+        #   * the month-name date ("BS EN ISO 10993-1:June 2009" -> 2009-06);
+        #   * the space-separated parent chain ("BS ISO IEC IEEE 8802-22:2022",
+        #     "BS ISO/IEC IEEE 24765:2010" -> ISO/IEC/IEEE);
+        #   * the parenthesised IEC part ("BS IEC 60050(111):1996",
+        #     "BS IEC 50(481):1996" -> 60050-111);
+        #   * the ISP profile series without its ISO/IEC parent
+        #     ("BS EN ISP 10611-4:1996");
+        #   * the IWA workshop agreement ("PD IWA 18:2016").
+        adopted_str_clean = adopted_str_clean.sub(
+          /:(January|February|March|April|May|June|July|August|September|October|November|December)\s+(\d{4})\b/,
+        ) do
+          months = %w[January February March April May June July August September
+                      October November December]
+          ":#{Regexp.last_match(2)}-#{format('%02d', months.index(Regexp.last_match(1)) + 1)}"
+        end
+        adopted_str_clean = adopted_str_clean
+                            .sub(/\AISO\s+IEC\s+IEEE\b/, "ISO/IEC/IEEE")
+                            .sub(/\AISO\/IEC\s+IEEE\b/, "ISO/IEC/IEEE")
+                            .sub(/(\d)\((\d{1,3})\)/, '\1-\2')
+                            .sub(/\AEN\s+ISP\b/, "EN ISO/IEC ISP")
 
         # NEW: Extract BSI-style supplements from adopted_string before delegating to ISO/IEC
         # BSI uses +A1:2020 format, but ISO/IEC parsers can't handle this
@@ -1366,6 +1497,10 @@ module Pubid
         # Match patterns like: +A1:2020, +A11:2021, +AMD1:2001, +C1:2020, +COR1:2020,
         # and the year-less compact forms +A2 / +C1 (the ":YYYY" is optional).
         # Must be at end of string or followed by space (not colon, which is part of date)
+        # pubid#912 — the plus form also matches mid-string; the ISO slash
+        # amendment spelling ("BS ISO 5593:1997/A1:2007") is matched only at
+        # the END of the string: a mid-string "/AMD1 FRAG2-6" is the CEN
+        # fragment form and must reach the CEN parser untouched.
         adopted_str_clean = adopted_str_clean.gsub(/([+])(A(\d+)|AMD(\d+)|C(\d+)|COR(\d+))(?::(\d{4}))?(?:\s|$)/) do |_match|
           separator = $1 # "+" or "/"
           type_code = $2 || $3 || $4 || $5 || $6
@@ -1395,6 +1530,33 @@ module Pubid
             amd_suffix_form: false,
           }
 
+          "" # Remove from adopted_string
+        end.strip
+
+        # pubid#912 — the ISO slash amendment spelling ("BS ISO 5593:1997/A1:2007").
+        # END-anchored on purpose: a mid-string "/AMD1 FRAG2-6" is the CEN
+        # fragment form ("BS EN IEC 60335-1/AMD1 FRAG2-6") and has to reach
+        # the CEN parser untouched.
+        adopted_str_clean = adopted_str_clean.gsub(/\/(A(\d+)|AMD(\d+)|C(\d+)|COR(\d+))(?::(\d{4}))?\z/) do |_match|
+          type_code = $1 || $2 || $3 || $4
+          year = $6
+          supp_type = if type_code.start_with?("A", "AMD")
+                        :amendment
+                      else
+                        :corrigendum
+                      end
+          supp_number = if type_code.start_with?("AMD")
+                          type_code.sub("AMD", "")
+                        else
+                          type_code.sub(/^[AC]/, "")
+                        end
+          extracted_supplements << {
+            type: supp_type,
+            number: supp_number,
+            year: year,
+            separator: "/",
+            amd_suffix_form: false,
+          }
           "" # Remove from adopted_string
         end.strip
 
@@ -1462,6 +1624,10 @@ module Pubid
         elsif adopted_str_clean.start_with?("ISO/IEC") || adopted_str_clean.include?("ISO/IEC")
           adopted_id = Pubid::Iso.parse(adopted_str_clean)
         elsif adopted_str_clean.start_with?("ISO")
+          adopted_id = Pubid::Iso.parse(adopted_str_clean)
+        # pubid#912 — the IWA workshop agreements are an ISO series
+        # ("PD IWA 18:2016" wraps ISO IWA 18:2016).
+        elsif adopted_str_clean.start_with?("IWA")
           adopted_id = Pubid::Iso.parse(adopted_str_clean)
         elsif adopted_str_clean.start_with?("IEC")
           adopted_id = Pubid::Iec.parse(adopted_str_clean)
