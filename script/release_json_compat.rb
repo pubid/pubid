@@ -1,15 +1,16 @@
 # frozen_string_literal: true
 
 # RubyGems' `gem push` creates the gem attestation through sigstore 0.3.0 ->
-# protobug 0.2.0, whose JSON decoder calls
+# protobug 0.2.0, whose JSON codec calls
 #
 #   JSON.parse(json, allow_blank: false, create_additions: false,
-#              allow_nan: false, allow_infinity: false)
+#              allow_nan: false, allow_infinity: false)          # decode
+#   JSON.generate(obj, allow_infinity: true)                     # encode
 #
 # Ruby 4.1's json gem rejects those keywords (ArgumentError: unknown
-# keywords), so the attestation fails and the gem pushes unsigned
-# (pubid#892). Route those calls to Yeptris::JSON.load — the project's
-# JSON engine — instead of the stdlib json parser.
+# keyword), so the attestation fails and the gem pushes unsigned
+# (pubid#892). Route those calls to Yeptris::JSON.load / .dump — the
+# project's JSON engine — instead of the stdlib json codec.
 #
 # Loaded through RUBYOPT for the push step only (see release.yml). The
 # gem/sigstore-cli process does not see the project's bundle on its load
@@ -36,7 +37,9 @@ end
 require "json"
 
 module Pubid
-  # The Ruby 4.1 JSON.parse keyword compatibility for the release job.
+  # The Ruby 4.1 JSON.parse / JSON.generate keyword compatibility for the
+  # release job: protobug decodes with the legacy keywords above and
+  # encodes with `JSON.generate(obj, allow_infinity: true)`.
   module ReleaseJsonCompat
     # The keywords protobug passes that Ruby 4.1's json no longer accepts.
     LEGACY_KEYWORDS = %i[
@@ -44,11 +47,23 @@ module Pubid
     ].freeze
 
     def parse(source, *args, **kwargs)
-      legacy = kwargs.each_key.any? { |key| LEGACY_KEYWORDS.include?(key) }
-      return super unless legacy
+      return super unless legacy?(kwargs)
       return ::Yeptris::JSON.load(source) if defined?(::Yeptris::JSON)
 
       super(source)
+    end
+
+    def generate(obj, *args, **kwargs)
+      return super unless legacy?(kwargs)
+      return ::Yeptris::JSON.dump(obj) if defined?(::Yeptris::JSON)
+
+      super(obj)
+    end
+
+    private
+
+    def legacy?(kwargs)
+      kwargs.each_key.any? { |key| LEGACY_KEYWORDS.include?(key) }
     end
   end
 end
