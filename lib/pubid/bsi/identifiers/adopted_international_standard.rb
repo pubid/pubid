@@ -16,13 +16,11 @@ module Pubid
         attribute :translation_lang, :string
         attribute :translation_upper, :string
         attribute :translation_suffix_type, :string # "version" or "Translation"
-        attribute :reaffirmation_year, :string # For "(R2004)" notation
+        # `reaffirmation_year` and `reaffirmation_attributes` are declared on
+        # the BSI base (pubid#912) so the plain BS series carries the same
+        # "(Rnn)" marker; the wrapper inherits both.
         attribute :expert_commentary, :boolean
         attribute :expert_commentary_topic, :string
-
-        def self.reaffirmation_attributes
-          %i[reaffirmation_year]
-        end
 
         # Override self.type to return nil so this polymorphic wrapper is not
         # registered as a base type. Inherits `:bs` from BritishStandard which

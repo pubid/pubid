@@ -1,40 +1,40 @@
 Flavor: BSI
-Classified: 2026-12-15 14:07:47
+Classified: 2026-12-25 20:24:13
 ======================================================================
 
 OVERALL STATISTICS
 ----------------------------------------------------------------------
-Total: 1579
-Pass: 1505 (95.31%)
-Fail: 74 (4.69%)
+Total: 1671
+Pass: 1623 (97.13%)
+Fail: 48 (2.87%)
 
 BY CLASS
 ----------------------------------------------------------------------
 addendum_document                        Pass: 22/22 (100.0%)
-adopted_european_norm                    Pass: 270/270 (100.0%)
-adopted_international_standard           Pass: 82/82 (100.0%)
-aerospace_standard                       Pass: 339/339 (100.0%)
-british_standard                         Pass: 346/346 (100.0%)
-bundled_identifier                       Pass: 27/27 (100.0%)
+adopted_european_norm                    Pass: 277/277 (100.0%)
+adopted_international_standard           Pass: 91/91 (100.0%)
+aerospace_standard                       Pass: 356/356 (100.0%)
+british_standard                         Pass: 379/379 (100.0%)
+bundled_identifier                       Pass: 38/38 (100.0%)
 committee_document                       Pass: 6/6 (100.0%)
-consolidated_identifier                  Pass: 99/99 (100.0%)
+consolidated_identifier                  Pass: 115/115 (100.0%)
 detailed_specification                   Pass: 16/16 (100.0%)
 disc                                     Pass: 9/9 (100.0%)
 draft_document                           Pass: 13/13 (100.0%)
 expert_commentary                        Pass: 25/25 (100.0%)
 explanatory_supplement                   Pass: 1/1 (100.0%)
-flex                                     Pass: 23/23 (100.0%)
+flex                                     Pass: 32/32 (100.0%)
 index                                    Pass: 13/13 (100.0%)
 method                                   Pass: 14/14 (100.0%)
 national_annex                           Pass: 18/18 (100.0%)
 publicly_available_specification         Pass: 56/56 (100.0%)
-published_document                       Pass: 76/76 (100.0%)
+published_document                       Pass: 77/77 (100.0%)
 section                                  Pass: 11/11 (100.0%)
 set                                      Pass: 1/1 (100.0%)
 standalone_amendment                     Pass: 4/4 (100.0%)
-supplement_document                      Pass: 18/18 (100.0%)
+supplement_document                      Pass: 33/33 (100.0%)
 supplementary_index                      Pass: 1/1 (100.0%)
 technical_specification                  Pass: 3/3 (100.0%)
 test_method                              Pass: 6/6 (100.0%)
-unknown                                  Pass: 0/74 (0.0%)
+unknown                                  Pass: 0/48 (0.0%)
 value_added_publication                  Pass: 6/6 (100.0%)

@@ -116,6 +116,25 @@ module Pubid
       attribute :explicit_prefix, :boolean, default: -> { false }
       attribute :explicit_publisher, :boolean, default: -> { false }
       attribute :space_separated_part, :boolean, default: -> { false }
+      # pubid#912 — the facets the withdrawn catalogue prints between the
+      # number and the date. All are printed spellings the grammar captures
+      # verbatim and the renderers replay; none is an identity-bearing
+      # component (see the renderer for the exact faces).
+      attribute :supplement_code, :string # BS 1374/K:1972 -> "K"
+      attribute :print_code, :string # BS 1006:B02:1985 -> "B02", BS 4114 CI:1967 -> "CI"
+      attribute :print_code_sep, :string # ":" or " "
+      attribute :reaffirmed, :string # BS 499-2C:1999 (R12) -> "12"
+      attribute :revision, :string # BS 1048-(1R):1942 -> "1R"
+      attribute :revision_sep, :string # "-" or " "
+      attribute :dotted_part, :boolean, default: -> { false } # BS 6002.2:2007
+      # The reaffirmation marker "(R2004)"/"(R12)" — the printed digits,
+      # kept verbatim. Declared here because the plain BS series carries it
+      # too (pubid#912); the adoption wrappers read the same attribute.
+      attribute :reaffirmation_year, :string
+
+      def self.reaffirmation_attributes
+        %i[reaffirmation_year]
+      end
 
       def <=>(other)
         return nil unless other.is_a?(Pubid::Bsi::Identifier)
