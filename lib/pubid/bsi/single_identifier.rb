@@ -30,7 +30,7 @@ module Pubid
           return Pubid::Iec.parse(string)
         end
 
-        parsed = Pubid::Parg::Model.bound(:bsi, strip_bsi_prefix(string))
+        parsed = Pubid::Parg::Model.bound(:bsi, preparse(string))
         Builder.build(parsed)
       end
 
@@ -55,6 +55,34 @@ module Pubid
       # grammar runs, and `to_s(with_publisher: true)` puts it back.
       def self.strip_bsi_prefix(string)
         string.sub(BSI_PREFIX, "")
+      end
+
+      # Everything Ruby does to the input before the baked grammar runs
+      # (pubid#912 Tranche A): the prefix strip above, then the spelling
+      # variants the grammar does not model. Each is the same document
+      # printed another way, so the identity is unchanged and `to_s`
+      # renders the canonical spelling.
+      #
+      # - `Bs 434:1931`: the lower-case series spelling of `BS`
+      # - `BS ENISO 14951-10:1999`: the glued `EN ISO` copublisher tokens
+      # - `NA TO BS EN 1990-2:2026`: the upper-case `TO` of the national
+      #   annex form (the grammar spells it `NA to BS EN …`)
+      # - `BS EN 13445‐3:2021`: a typographic hyphen (U+2010 …) in a part
+      #   separator
+      # - `BS 236 1929`: the year separated by a space, no colon
+      LOWER_CASE_SERIES = /\ABs\s+(?=\d)/
+      GLUED_EN_ISO = /\ABS ENISO\s+(?=\d)/
+      UPPER_CASE_NA_TO = /\ANA TO\s+(?=BS\b)/
+      TYPOGRAPHIC_HYPHENS = "‐‑‒–−"
+      SPACE_SEPARATED_YEAR = /\A(BS\s+\d+)\s+(\d{4})\z/
+
+      def self.preparse(string)
+        string = strip_bsi_prefix(string)
+        string = string.sub(LOWER_CASE_SERIES, "BS ")
+        string = string.sub(GLUED_EN_ISO, "BS EN ISO ")
+        string = string.sub(UPPER_CASE_NA_TO, "NA to ")
+        string = string.tr(TYPOGRAPHIC_HYPHENS, "-----")
+        string.sub(SPACE_SEPARATED_YEAR, "\\1:\\2")
       end
 
       # `with_publisher: false` drops only a real `BSI` prefix
