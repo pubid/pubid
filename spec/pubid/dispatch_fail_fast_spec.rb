@@ -34,18 +34,34 @@ RSpec.describe "Pubid.parse sound flavor-dispatch prune (#803)" do
   end
 
   # Install the counting spy on every registered flavor's module-level
-  # parse, recording into +counts+.
+  # parse, recording into +counts+. Only the dispatch loop's own calls
+  # count: a flavor's internal delegation to another flavor's parse (BSI
+  # hands an adopted form to ISO, say) nests inside a counted call and is
+  # not a dispatch attempt.
   def install_counting_spies(counts)
-    spied = {}
-    Pubid::Registry.flavor_names.each do |name|
-      mod = Pubid::Registry.get(name)
-      next if spied.key?(mod)
+    nesting = [false]
+    Pubid::Registry.flavor_names.map { |name| Pubid::Registry.get(name) }
+      .uniq.each { |mod| spy_dispatch(counts, nesting, mod) }
+  end
 
-      spied[mod] = true
-      allow(mod).to receive(:parse).and_wrap_original do |orig, *a, **k, &b|
-        counts[mod] += 1
-        orig.call(*a, **k, &b)
-      end
+  # The spy on one flavor's module-level parse: a dispatch attempt counts,
+  # a nested delegation (another flavor's parse running inside a counted
+  # call) does not.
+  def spy_dispatch(counts, nesting, mod)
+    allow(mod).to receive(:parse).and_wrap_original do |orig, *a, **k, &b|
+      count_dispatch(counts, nesting, mod) { orig.call(*a, **k, &b) }
+    end
+  end
+
+  def count_dispatch(counts, nesting, mod)
+    return yield if nesting.first
+
+    counts[mod] += 1
+    nesting[0] = true
+    begin
+      yield
+    ensure
+      nesting[0] = false
     end
   end
 
@@ -80,7 +96,9 @@ RSpec.describe "Pubid.parse sound flavor-dispatch prune (#803)" do
   # The flavors measured to accept a bare form (each probe shape's coverage
   # is recorded on Pubid::BARE_FORM_PROBES' comment). Reads the memo only —
   # any calibration parse here would run under the installed spies, so
-  # {warm_calibration} must have run first (dispatch_counts does).
+  # {warm_calibration} must have run first (dispatch_counts does). `bsi`
+  # joined with the Tranche A dotted-part round (pubid#912): the `TS 1.1`
+  # probe parses as a TechnicalSpecification (`TS 1-1` always did).
   def bare_accepting_flavors
     @bare_accepting_flavors ||=
       Pubid::Registry.flavor_names.filter_map do |name|
@@ -95,8 +113,8 @@ RSpec.describe "Pubid.parse sound flavor-dispatch prune (#803)" do
     it "matches the measured set exactly" do
       warm_calibration
       expect(bare_accepting_flavors.map(&:prefix_flavor_key)).to eq(
-        %i[3gpp adobe ashrae astm doi doi_pfs gb iana iec ieee isbn iso nist
-           ogc un],
+        %i[3gpp adobe ashrae astm bsi doi doi_pfs gb iana iec ieee isbn iso
+           nist ogc un],
       )
     end
   end
