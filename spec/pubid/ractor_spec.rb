@@ -79,6 +79,8 @@ RSpec.describe "Ractor safety" do
       "jcgm" => "JCGM 200:2012",
       "jis" => "JIS B 0001",
       "nema" => "NEMA 250",
+      "aami" => "AAMI TIR30:2011 (2016)",
+      "ul" => "UL 62368-1:2020",
       "niso" => "NISO RP-7-2012",
       "nist" => "NIST SP 800-53",
       "oasis" => "OASIS amqp-core-v1.0",
