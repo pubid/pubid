@@ -1,12 +1,12 @@
 Flavor: ASTM
-Classified: 2026-12-26 15:53:14
+Classified: 2026-12-27 03:00:34
 ======================================================================
 
 OVERALL STATISTICS
 ----------------------------------------------------------------------
-Total: 319
-Pass: 316 (99.06%)
-Fail: 3 (0.94%)
+Total: 324
+Pass: 320 (98.77%)
+Fail: 4 (1.23%)
 
 BY CLASS
 ----------------------------------------------------------------------
@@ -16,6 +16,6 @@ iso_dual_published                       Pass: 25/25 (100.0%)
 manual                                   Pass: 74/74 (100.0%)
 monograph                                Pass: 11/11 (100.0%)
 research_report                          Pass: 59/59 (100.0%)
-standard                                 Pass: 95/98 (96.94%)
+standard                                 Pass: 99/103 (96.12%)
 technical_report                         Pass: 12/12 (100.0%)
 work_in_progress                         Pass: 3/3 (100.0%)

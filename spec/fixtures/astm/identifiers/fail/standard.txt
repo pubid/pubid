@@ -4,3 +4,4 @@
 #ASTM UOP - 13# Pubid::Errors::ParseError: "Failed to match: expected one of [[\\x30-\\x39]] at line 1 char 9."
 #ASTM ISO/ASTM - 21# Pubid::Errors::ParseError: "Failed to match: expected one of [[\\x41-\\x47], 'UOP', 'SI', [\\x30-\\x39]] at line 1 char 15."
 #ASTM D4175 - 2a# Pubid::Errors::ParseError: "Failed to match: expected one of [[\\x30-\\x39]] at line 1 char 15."
+#ASTM B117-19(R)# Pubid::Errors::ParseError: "Failed to match: expected one of [[\\x30-\\x39]] at line 1 char 15."
