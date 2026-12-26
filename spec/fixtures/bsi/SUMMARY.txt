@@ -1,18 +1,18 @@
 Flavor: BSI
-Classified: 2026-12-26 11:28:16
+Classified: 2026-12-26 19:42:54
 ======================================================================
 
 OVERALL STATISTICS
 ----------------------------------------------------------------------
-Total: 1688
-Pass: 1640 (97.16%)
-Fail: 48 (2.84%)
+Total: 1696
+Pass: 1647 (97.11%)
+Fail: 49 (2.89%)
 
 BY CLASS
 ----------------------------------------------------------------------
 addendum_document                        Pass: 22/22 (100.0%)
-adopted_european_norm                    Pass: 277/277 (100.0%)
-adopted_international_standard           Pass: 91/91 (100.0%)
+adopted_european_norm                    Pass: 280/280 (100.0%)
+adopted_international_standard           Pass: 95/95 (100.0%)
 aerospace_standard                       Pass: 373/373 (100.0%)
 british_standard                         Pass: 379/379 (100.0%)
 bundled_identifier                       Pass: 38/38 (100.0%)
@@ -36,5 +36,5 @@ supplement_document                      Pass: 33/33 (100.0%)
 supplementary_index                      Pass: 1/1 (100.0%)
 technical_specification                  Pass: 3/3 (100.0%)
 test_method                              Pass: 6/6 (100.0%)
-unknown                                  Pass: 0/48 (0.0%)
+unknown                                  Pass: 0/49 (0.0%)
 value_added_publication                  Pass: 6/6 (100.0%)

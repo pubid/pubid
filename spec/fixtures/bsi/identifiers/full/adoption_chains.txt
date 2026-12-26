@@ -1,0 +1,12 @@
+# BSI adoption chains (pubid#934): the space-separated copublisher chains the
+# catalogue prints, which the adopted body's grammar reads with the slash.
+
+BS ISO IEC 80079-34:2020
+BS EN IEC IEEE 60534-1:2016
+BS ISO IEC IEEE 70098-1:2016
+BS ISO/IEC 27001:2022
+BS EN IEC 60364-4-41:2009
+BS EN ISO 9001:2015
+BS ISO 9001:2015
+# negative: a chain whose adopted body has no such document face
+BS ISO IEC IEEE CISPR 1:2020
