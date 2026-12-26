@@ -1,0 +1,19 @@
+# BSI catalogue wave 1 (pubid#914): the storefront's spaced designation
+# dash and reaffirmation, typographic dashes, uppercase sub-year and
+# edition letters, underscore dual-unit, metric M.
+ASTM D4175 - 23a
+ASTM A204/A204M-17 (2022)
+ASTM D4585/D4585M -25
+ASTM D396 − 18
+ASTM B941 – 24
+ASTM A182/A182M- 11
+ASTM D6499 -18
+ASTM A706/A706M - 08A
+ASTM D4175 - 08bE1
+ASTM A842 - 11A (2022) e1
+ASTM C1433M - 22
+ASTM D5982_D5982M - 24
+ASTM F2194 - 16E1
+ASTM B698/B698M - 10(2016)E1
+ASTM C31/C31M - 08A
+ASTM D2887 - 06A

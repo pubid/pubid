@@ -23,6 +23,7 @@ module Pubid
       atom "joint_publisher", "jointpublisher"
       atom "parenthetical_revision", "parentheticalrevision"
       atom "ptc_suffix", "ptcsuffix"
+      atom "reaffirmation", "reaff"
       atom "revision_note", "revisionnote"
       atom "second_publisher", "secondpublisher"
 

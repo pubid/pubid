@@ -57,8 +57,14 @@ module Pubid
         # Handbook-2019" are different documents — so it has to reach the slug
         # too. CLAUDE.md's rule: a marker that only reaches `==` still lets two
         # documents share a filename.
+        #
+        # `reaffirmation` is identity-bearing for the same reason: the
+        # catalogue carries both "ASME B1.25-2019" and "ASME B1.25-2019
+        # (R2024)" as two documents, so the reaffirmed edition carries its
+        # `r####` segment (the ASHRAE `ra` precedent).
         def mr_number_with_part
-          mr_join(mr_sanitize(number), (handbook ? "handbook" : nil))
+          mr_join(mr_sanitize(number), (handbook ? "handbook" : nil),
+                  mr_sanitize(reaffirmation))
         end
 
         # ASME keeps its edition in a plain `year` string, not the inherited
