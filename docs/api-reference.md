@@ -52,6 +52,20 @@ Lookup: type code -> identifier class
 ### `parse(identifier)`
 
 Parse a 3GPP identifier string
+## `Pubid::Aami`
+
+### `all_typed_stages`
+
+Build typed stage index from identifier types
+### `locate_stage(abbr)`
+
+Lookup: abbreviation -> typed stage
+### `locate_type(code)`
+
+Lookup: type code -> identifier class
+### `parse(identifier)`
+
+Parse an AAMI identifier string
 ## `Pubid::Adobe`
 
 ### `locate_type(code)`
@@ -662,6 +676,20 @@ Lookup: abbreviation -> typed stage
 
 Lookup: type code -> identifier class
 ### `parse(input)`
+## `Pubid::Ul`
+
+### `all_typed_stages`
+
+Build typed stage index from identifier types
+### `locate_stage(abbr)`
+
+Lookup: abbreviation -> typed stage
+### `locate_type(code)`
+
+Lookup: type code -> identifier class
+### `parse(identifier)`
+
+Parse a UL identifier string
 ## `Pubid::Un`
 
 ### `all_typed_stages`
