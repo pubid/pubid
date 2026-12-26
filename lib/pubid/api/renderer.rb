@@ -80,13 +80,14 @@ module Pubid
         # Add code/number
         parts << code_portion(id) if code_portion(id)
 
-        # Add year
-        parts << "-#{id.year}" if id.year
+        # The year joins the designation with no space ("API 510-2014"): it
+        # used to ride the " "-joined array, which printed "API 510 -2014" —
+        # a string the grammar cannot read back (pubid#937's stray space).
+        result = parts.join(" ")
+        result += "-#{id.year}" if id.year
+        result += " (R#{id.reaffirmation})" if id.reaffirmation
 
-        # Add reaffirmation
-        parts << " (R#{id.reaffirmation})" if id.reaffirmation
-
-        parts.join(" ") + product_tail(id)
+        result + product_tail(id)
       end
 
       # The document number plus its part, as one token.

@@ -70,3 +70,11 @@ API MPMS CH.19.3, PART A:1997
 API MPMS CH.
 API STD 520, PART
 API MPMS CH.11.3.3.2:
+
+# The apiwebstore's own faces (pubid#937).
+
+API MPMS Ch. 11.1:2013
+API Recommended Practice 14E
+API Spec 5L 46th Edition
+# negative: the spelled-out type with no number
+API Recommended Practice
