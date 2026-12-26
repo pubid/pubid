@@ -19,7 +19,15 @@ Official URN: none registered; `to_urn` emits a pubid-invented form
 
 Atoms, canonical order: `series-` (`series`), `year-` (`year`),
 `reaff-` (`reaffirmation`), `ps-` (`ps_marker`), `co-`
-(`copublishers.*.body`, list), `pub-` (`publisher.body`).
+(`copublishers.*.body`, list), `acc-` (`accreditors.*.body`, list), `pub-`
+(`publisher.body`), `amdkind-` (`amendments.*.kind`, list), `amd-`
+(`amendments.*.number`, list), `amdyear-` (`amendments.*.year`, list),
+`amdreaff-` (`amendments.*.reaffirmation`, list), `variant-` (`variant`),
+`corrig-` (`corrigendum`).
+
+Facets (spelling only, in the trailing `f` group): `amdsep-`
+(`amendments.*.separator`, list), `adoption-` (`adoption`), `amdnote-`
+(`amendments_note`), `hist-` (`historical`).
 
 Examples:
 
@@ -28,4 +36,7 @@ AAMI TIR30:2011 (2016)                 → urn:pubid:aami:std:30:series-TIR:year
 AAMI/IEC TIR80001-2-7:2014             → urn:pubid:aami:std:80001-2-7:series-TIR:year-2014:co-IEC
 AAMI/ISO/IEC Guide 63:2019             → urn:pubid:aami:std:63:series-Guide:year-2019:co-ISO,IEC
 AAMI HIT1000-4(PS):2020                → urn:pubid:aami:std:1000-4:series-HIT:year-2020:ps-PS
+ANSI/AAMI ST72:2019                    → urn:pubid:aami:std:72:series-ST:year-2019:acc-ANSI
+ANSI/AAMI/ISO 80369-3:2016/A1:2019     → urn:pubid:aami:std:80369-3:year-2016:co-ISO:acc-ANSI:amdkind-A:amd-1:amdyear-2019:f:0.amdsep-~2F
+ANSI/AAMI ST91:2021 (PRINT)            → urn:pubid:aami:std:91:series-ST:year-2021:acc-ANSI:variant-PRINT
 ----

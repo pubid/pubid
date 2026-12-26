@@ -22,6 +22,16 @@ module Pubid
         result << "(#{id.ps_marker})" if id.ps_marker
         result << ":#{id.year}" if id.year
         result << " (#{id.reaffirmation})" if id.reaffirmation
+        # The tails, in the order the store prints them: the amendment chain
+        # (each component carries its own separator), the printing variant,
+        # the adoption note, a named corrigendum, the prose amendment
+        # annotation and the register's currency tag.
+        Array(id.amendments).each { |amendment| result << amendment.to_s }
+        result << " (#{id.variant})" if id.variant
+        result << " (#{id.adoption})" if id.adoption
+        result << " #{id.corrigendum}" if id.corrigendum
+        result << " #{id.amendments_note}" if id.amendments_note
+        result << " [#{id.historical}]" if id.historical
         result
       end
 
