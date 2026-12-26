@@ -1,0 +1,14 @@
+# IEC consolidated editions with the abbreviated supplement type (pubid#933):
+# the IEC webstore's and BSI's catalogue spelling, beside the spelled-out
+# one. CISPR is IEC's own standards and rides the same grammar.
+
+IEC 61000-4-2:2004+A1:2009
+IEC 61000-4-2:2004+AMD1:2009
+CISPR 14-1:2020+A1:2021
+CISPR 10:2009+A1:2010
+CISPR 25:2021
+CISPR 16-1-1:2019
+CISPR TR 16-4-1:2018
+# negatives: no type token, and a type token with no supplement number
+IEC 61000-4-2:2004+1:2009
+IEC 61000-4-2:2004+A:2009

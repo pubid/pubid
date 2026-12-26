@@ -508,7 +508,10 @@ module Pubid
           # Only create Date component if year is present
           date_component = year ? Pubid::Components::Date.new(year: year.to_s) : nil
 
-          if type == "AMD"
+          # The consolidated tail prints the type in full ("+AMD1:2009") or
+          # abbreviated ("+A1:2009", the IEC webstore's and BSI's spelling);
+          # both build an Amendment (pubid#933).
+          if %w[AMD A].include?(type)
             Identifiers::Amendment.new(
               number: number,
               date: date_component,

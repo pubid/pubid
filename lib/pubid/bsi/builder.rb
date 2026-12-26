@@ -1484,9 +1484,14 @@ module Pubid
                       October November December]
           ":#{Regexp.last_match(2)}-#{format('%02d', months.index(Regexp.last_match(1)) + 1)}"
         end
+        # pubid#934 — the two-publisher chains the catalogue prints with
+        # spaces ("BS ISO IEC 80079-34:2020", "BS EN IEC IEEE 60534-1:2016"),
+        # which the ISO and CEN/CENELEC grammars read with the slash.
         adopted_str_clean = adopted_str_clean
                             .sub(/\AISO\s+IEC\s+IEEE\b/, "ISO/IEC/IEEE")
                             .sub(/\AISO\/IEC\s+IEEE\b/, "ISO/IEC/IEEE")
+                            .sub(/\AISO\s+IEC\b/, "ISO/IEC")
+                            .sub(/\AEN\s+IEC\s+IEEE\b/, "EN IEC/IEEE")
                             .sub(/(\d)\((\d{1,3})\)/, '\1-\2')
                             .sub(/\AEN\s+ISP\b/, "EN ISO/IEC ISP")
 
