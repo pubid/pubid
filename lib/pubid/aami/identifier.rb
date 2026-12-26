@@ -32,8 +32,14 @@ module Pubid
       # "(PS)" ("AAMI HIT1000-4(PS):2020").
       attribute :ps_marker, :string
 
+      # The ANSI accreditation chain before the mark ("ANSI/AAMI ...",
+      # "ANSI/AAMI/IEC ..."). A collection of its own, not a copublisher: the
+      # chain prints BEFORE the publisher while AAMI's partners print after it
+      # ("AAMI/IEC TIR80001-2-7:2014"), and one list cannot carry both orders.
+      attribute :accreditors, Components::Publisher, collection: true
+
       # The publisher is always AAMI; the partners of a joint publication
-      # (IEC, ISO) ride the inherited `copublishers` collection.
+      # (IEC, ISO, UL) ride the inherited `copublishers` collection.
       attribute :publisher, Components::Publisher, default: -> {
         Components::Publisher.new(body: "AAMI")
       }
@@ -83,7 +89,8 @@ module Pubid
       # The publisher group, joined as the printed face writes it and made
       # filename-safe: "aami" or "aami-iec".
       def mr_publisher
-        group = Array(copublishers).map { |c| c.to_s.downcase.tr("/", "-") }
+        group = Array(accreditors).map { |c| c.to_s.downcase.tr("/", "-") }
+        group += Array(copublishers).map { |c| c.to_s.downcase.tr("/", "-") }
         group << publisher.to_s.downcase
         group.reject(&:empty?).join("-")
       end

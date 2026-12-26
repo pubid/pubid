@@ -23,6 +23,11 @@ module Pubid
             body = entry.is_a?(Hash) ? entry[:copublisher] : entry
             Components::Publisher.new(body: body.to_s)
           end
+        when :accreditors
+          Array(value).map do |entry|
+            body = entry.is_a?(Hash) ? entry[:accreditor] : entry
+            Components::Publisher.new(body: body.to_s)
+          end
         when :series, :number, :year, :reaffirmation
           value.to_s
         # The grammar captures the printed "(PS)"; the mark itself is "PS",

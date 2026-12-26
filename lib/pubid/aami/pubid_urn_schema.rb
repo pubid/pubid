@@ -17,6 +17,7 @@ module Pubid
       atom "reaffirmation", "reaff"
       atom "ps_marker", "ps"
       atom "copublishers.*.body", "co"
+      atom "accreditors.*.body", "acc"
       atom "publisher.body", "pub"
 
       type "pubid:aami:standard", "std"
