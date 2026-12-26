@@ -1,0 +1,18 @@
+Flavor: ASD_STAN
+Classified: 2026-12-26 15:55:42
+======================================================================
+
+OVERALL STATISTICS
+----------------------------------------------------------------------
+Total: 142
+Pass: 142 (100.0%)
+Fail: 0 (0.0%)
+
+BY CLASS
+----------------------------------------------------------------------
+european_standard                        Pass: 6/6 (100.0%)
+ips_specification                        Pass: 14/14 (100.0%)
+proposed_european_standard               Pass: 111/111 (100.0%)
+safety_management_standard               Pass: 4/4 (100.0%)
+simplified_technical_english             Pass: 3/3 (100.0%)
+technical_report                         Pass: 4/4 (100.0%)

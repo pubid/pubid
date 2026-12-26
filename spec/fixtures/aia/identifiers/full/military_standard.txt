@@ -1,0 +1,8 @@
+# AIA designations (pubid#936)
+#
+# Harvested from the monthly NAS/NASM mailing memoranda and the
+# aia-aerospace.org standards pages, plus the faces the grammar pins. The
+# S-Series IPS codes the site also lists belong to the asd_stan flavor.
+MS 24665
+MS 24665 Rev A
+MS 24665RevA

@@ -60,6 +60,20 @@ Lookup: type key → identifier class
 ### `parse(identifier)`
 
 Parse an Adobe identifier string into an identifier object.
+## `Pubid::Aia`
+
+### `all_typed_stages`
+
+Build typed stage index from identifier types
+### `locate_stage(abbr)`
+
+Lookup: abbreviation -> typed stage
+### `locate_type(code)`
+
+Lookup: type code -> identifier class
+### `parse(identifier)`
+
+Parse an AIA identifier string
 ## `Pubid::Amca`
 
 ### `all_typed_stages`
@@ -106,6 +120,34 @@ Lookup: type code -> identifier class
 ### `locate_stage(abbr)`
 ### `locate_type(code)`
 ### `parse(identifier)`
+## `Pubid::AsdStan`
+
+### `all_typed_stages`
+
+Build typed stage index from identifier types
+### `locate_stage(abbr)`
+
+Lookup: abbreviation -> typed stage
+### `locate_type(code)`
+
+Lookup: type code -> identifier class
+### `parse(identifier)`
+
+Parse an ASD-STAN identifier string
+## `Pubid::AsdStan`
+
+### `all_typed_stages`
+
+Build typed stage index from identifier types
+### `locate_stage(abbr)`
+
+Lookup: abbreviation -> typed stage
+### `locate_type(code)`
+
+Lookup: type code -> identifier class
+### `parse(identifier)`
+
+Parse an ASD-STAN identifier string
 ## `Pubid::Ashrae`
 
 ### `all_typed_stages`
