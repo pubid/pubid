@@ -28,22 +28,20 @@ module Pubid
         attribute :reaffirmation, :string
 
         def to_s(**_opts)
-          result = +"#{separator}#{kind}#{number}"
-          result << ":#{year}" if year
-          result << "/(R)#{reaffirmation}" if reaffirmation
+          result = "#{separator}#{kind}#{number}"
+          result += ":#{year}" if year
+          result += "/(R)#{reaffirmation}" if reaffirmation
           result
         end
 
         def hash
-          [separator, kind, number, year, reaffirmation].hash
+          to_s.hash
         end
 
         def eql?(other)
           return false unless other.is_a?(self.class)
 
-          separator == other.separator && kind == other.kind &&
-            number == other.number && year == other.year &&
-            reaffirmation == other.reaffirmation
+          to_s == other.to_s
         end
       end
     end
