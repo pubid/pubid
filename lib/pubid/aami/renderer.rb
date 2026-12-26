@@ -27,9 +27,11 @@ module Pubid
 
       private
 
-      # "AAMI", "AAMI/IEC", "AAMI/ISO/IEC".
+      # "AAMI", "AAMI/IEC", "AAMI/ISO/IEC" — and the ANSI accreditation chain
+      # before the mark: "ANSI/AAMI/IEC".
       def publisher_group(id)
-        group = [id.publisher ? id.publisher.to_s : "AAMI"]
+        group = Array(id.accreditors).map(&:to_s)
+        group << (id.publisher ? id.publisher.to_s : "AAMI")
         Array(id.copublishers).each { |c| group << c.to_s }
         group.reject(&:empty?).join("/")
       end

@@ -45,3 +45,17 @@ AAMI TIR
 AAMI TIR30:
 AAMI TIR30:2011 (R
 AAMI TIR:2011
+
+# The ANSI accreditation chain (pubid#921): relaton's AAMI flavour parses its
+# text straight through Pubid::Aami, so these read here and not only on ansi.
+
+ANSI/AAMI ST72:2019
+ANSI/AAMI/IEC TIR80001-2-2:2012
+ANSI/AAMI/IEC TIR80001-2-5:2014
+ANSI/AAMI/ISO 14117:2019
+ANSI/AAMI/ISO 13408-1:2008
+ANSI/AAMI/ISO 27185:2012/(R)2017
+ANSI/AAMI/UL 2800-1-3:2022
+ANSI/AAMI BE83:2006 (2011)
+# negative: the chain with no designation
+ANSI/AAMI
