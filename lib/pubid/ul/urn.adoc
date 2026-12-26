@@ -1,0 +1,27 @@
+[[urn-ul]]
+= UL URN schemes
+
+This file is the single home of the UL (`ul`) flavor's URN documentation —
+the per-flavor split of the former `docs/URN-SCHEMES.adoc`. The index that
+links every flavor's file is `docs/URN-SCHEMES.adoc`.
+
+Namespace: `urn:pubid:ul:` (the `_type` flavor segment).
+
+Official URN: none registered; `to_urn` emits a pubid-invented form
+(`urn:ul:62368-1:2020:standard`).
+
+[cols="3,1,1,4",options="header"]
+|===
+| `_type` | token | core | example
+| `pubid:ul:identifier` | `id` | number | —
+| `pubid:ul:standard` | `std` | number | `UL 62368-1:2020`
+|===
+
+Atoms, canonical order: `year-` (`year`), `pub-` (`publisher.body`).
+
+Examples:
+
+----
+UL 62368-1                     → urn:pubid:ul:std:62368-1
+UL 62368-1:2020                → urn:pubid:ul:std:62368-1:year-2020
+----

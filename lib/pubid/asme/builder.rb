@@ -62,15 +62,31 @@ module Pubid
           identifier.language = parsed_hash[:lang_suffix].to_s
         end
 
-        # Set CSA number (for ASME/CSA format)
+        # Set CSA number (for ASME/CSA format). The dual designation prints
+        # the CSA member's own year inside its number ("ASME A112.19.1/CSA
+        # B45.2-2018", "ASME A17.1/CSA B44-16", "ASME A17.1/CSA B44 HANDBOOK
+        # -2022"). That year is the edition year of the pair, so when the ASME
+        # side printed none it is lifted into `year`; the CSA number keeps the
+        # rest of its printed face.
         if parsed_hash[:csa_number]
-          identifier.csa_number = parsed_hash[:csa_number].to_s
+          csa_number, csa_year = split_csa_year(parsed_hash[:csa_number].to_s)
+          identifier.csa_number = csa_number
+          identifier.year ||= csa_year if csa_year
         end
 
         # Set handbook flag
         if parsed_hash[:handbook]
           identifier.handbook = true
         end
+
+        # The storefront's product qualifier and its supplemental / errata
+        # tails (pubid#916): "ASME 10:2025 (Digital)", "ASME B31.1 Addenda
+        # (06/08)", "ASME B5.35:1983 (+ Errata)". The qualifier and each
+        # tail name a different product of the standard, so they are
+        # identity, not spelling.
+        identifier.qualifier = parsed_hash[:qualifier].to_s if parsed_hash[:qualifier]
+        identifier.addendum = parsed_hash[:addendum].to_s if parsed_hash[:addendum]
+        identifier.errata = parsed_hash[:errata].to_s if parsed_hash[:errata]
 
         # Set revision note
         if parsed_hash[:revision_note]
@@ -92,6 +108,16 @@ module Pubid
       end
 
       private
+
+      # "B45.2-2018" -> ["B45.2", "2018"]; "B44-16" -> ["B44", "16"];
+      # "B45.15-11:2011" -> ["B45.15-11", "2011"]; a designation with no year
+      # at all comes back unchanged.
+      def split_csa_year(number)
+        match = number.match(/\A(.*?)\s*[-:]\s*(\d{4}|\d{2})\z/)
+        return [number, nil] unless match
+
+        [match[1], match[2]]
+      end
 
       def reaffirmation_year(parsed_hash)
         value = parsed_hash[:reaffirmation]
@@ -163,6 +189,14 @@ module Pubid
 
         # Normalize "V V" to "V&V"
         designator_str = "V&V" if designator_str == "V V"
+
+        # The code-case binders and the PVHO programme print their
+        # designator in either case ("ASME NUC CODE CASES:2019" / "ASME NUC
+        # Code Cases:2019", "ASME PVHO-1:2007" / "ASME PvHO-1:2007"). One
+        # canonical spelling keeps the two faces of one document one record —
+        # and one filename.
+        designator_str = designator_str.upcase if designator_str.casecmp("PvHO").zero?
+        designator_str = designator_str.upcase if designator_str =~ /code cases/i
 
         # Existing code for non-BPVC designators
         code = Components::Code.new

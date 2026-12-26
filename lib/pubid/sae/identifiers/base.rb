@@ -36,6 +36,12 @@ module Pubid
       # The amendment of a revision: AS5259/7A_A1 -> "1".
       attribute :amendment, :string
       attribute :date, Sae::Components::Date
+      # The reaffirmation mark ("SAE AMS 4676F:2017 (R2022)", "SAE AIR
+      # 1569A:1993 (R07)") and the supersession mark ("SAE AS7222B:1998
+      # (S2024)"). Each names another edition of the record, so each is
+      # identity.
+      attribute :reaffirmation, :string
+      attribute :supersession, :string
 
       # A part (J2337/2) and an amendment (_A1) are other documents: a
       # reference without one names the document that has none.
@@ -47,6 +53,10 @@ module Pubid
 
       def year
         date&.year
+      end
+
+      def self.reaffirmation_attributes
+        %i[reaffirmation]
       end
 
       # SAE encodes the document class (AS, ARP, AMS, AIR, J, …) in `type.abbr`,

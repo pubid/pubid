@@ -26,6 +26,8 @@ module Pubid
       atom "date.year", "year", kind: :int
       atom "date.month", "month", kind: :int
       atom "year", "yearflat"
+      atom "reaffirmation", "reaff"
+      atom "supersession", "supersession"
 
       type "pubid:sae:identifier", "id"
     end)

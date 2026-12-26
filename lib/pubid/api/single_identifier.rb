@@ -20,6 +20,15 @@ module Pubid
       attribute :year, :string
       attribute :reaffirmation, :string
 
+      # The two tails API's catalogue prints after a date: an addendum
+      # ("API SPEC 20E:2024 ADDENDUM 1 (11/26)", whose "+" face carries the
+      # addendum's own year) and an errata ("API Std 594 Errata 1 (10/2026)").
+      # Each names a different document, so each is identity. The edition tail
+      # ("API RP 591:2026 ED7") is read by the grammar and not modelled yet —
+      # pubid#937 owns that decision.
+      attribute :addendum, :string
+      attribute :errata, :string
+
       def self.reaffirmation_attributes
         %i[reaffirmation]
       end

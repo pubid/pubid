@@ -14,6 +14,8 @@ module Pubid
       atom "subsection", "subsection"
       # typeless standards date themselves ("API 650:2020")
       atom "year", "year"
+      atom "addendum", "addendum"
+      atom "errata", "errata"
 
       type "pubid:api:base", "base"
       type "pubid:api:bulletin", "bulletin"

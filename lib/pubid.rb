@@ -321,6 +321,8 @@ module Pubid
   autoload :Jcgm, "pubid/jcgm"
   autoload :Jis, "pubid/jis"
   autoload :Nema, "pubid/nema"
+  autoload :Aami, "pubid/aami"
+  autoload :Ul, "pubid/ul"
   autoload :Nist, "pubid/nist"
   autoload :Niso, "pubid/niso"
   autoload :Oasis, "pubid/oasis"

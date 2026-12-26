@@ -53,6 +53,9 @@ module Pubid
           result += "-#{id.year}"
         end
 
+        result += " (#{id.qualifier})" if id.qualifier
+        result += " #{id.addendum}" if id.addendum
+        result += " #{id.errata}" if id.errata
         result += " #{id.parenthetical_revision}" if id.parenthetical_revision
         result += " (#{id.language})" if id.language
         result += " (#{id.reaffirmation})" if id.reaffirmation
