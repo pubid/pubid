@@ -61,3 +61,14 @@ ASTM UOP938-20
 ASTM UOP - 13
 ASTM ISO/ASTM - 21
 ASTM D4175 - 2a
+
+# The Crossref primary catalogue's glued reapproval (pubid#946): the two-digit
+# "(R07)" the BSI storefront prints with no space before it, beside the
+# four-digit one and the edition letter it follows.
+
+ASTM A283/A283M-16(R07)
+ASTM B117-19(R2023)
+ASTM A370-20(R2024)
+ASTM D4157-20e1(R2021)
+# negative: a glued mark with no digits
+ASTM B117-19(R)
