@@ -38,6 +38,33 @@ module Pubid
       # ("AAMI/IEC TIR80001-2-7:2014"), and one list cannot carry both orders.
       attribute :accreditors, Components::Publisher, collection: true
 
+      # The store's amendment chain, in printed order: "…:2006 & A1:2013 &
+      # A2:2021", "…:2016/A1:2019", "…/(R)2021+AMD1:2020". AAMI prints an
+      # amendment as a tail on the base designation, so each is a component
+      # of this identifier rather than a document of its own.
+      attribute :amendments, Aami::Components::Amendment, collection: true
+
+      # The printing variant the store appends in parens: the tracked
+      # redline, the consolidated text, the print edition. It names a
+      # different printing of the same document.
+      attribute :variant, :string
+
+      # The MOD adoption note the store prints in parens ("ISO
+      # 15883-2:2006 MOD"): a relation to the adopted document, carried as
+      # the store prints it.
+      attribute :adoption, :string
+
+      # A corrigendum the store names in words ("Corrigendum 1").
+      attribute :corrigendum, :string
+
+      # The store's prose annotation naming the amendments a consolidated
+      # printing carries ("w/ AMDs A1:2020, A2:2020, A3:2020, A4:2020").
+      attribute :amendments_note, :string
+
+      # The register's "[HISTORICAL]" tag on a withdrawn designation. It
+      # describes the record's currency, not a different document.
+      attribute :historical, :string
+
       # The publisher is always AAMI; the partners of a joint publication
       # (IEC, ISO, UL) ride the inherited `copublishers` collection.
       attribute :publisher, Components::Publisher, default: -> {
@@ -96,11 +123,17 @@ module Pubid
       end
 
       # The series and the (PS) mark are identity and must reach the slug:
-      # "tir-30" against "st-30", and "-ps" against the plain printing.
+      # "tir-30" against "st-30", and "-ps" against the plain printing. So
+      # must the tails that name another document or printing — an amendment,
+      # a printing variant, a corrigendum — or two store rows would share one
+      # filename.
       def mr_number_with_part
         segments = [series&.to_s&.downcase, number&.to_s].compact
         joined = segments.join("-")
         joined += "-ps" if ps_marker
+        Array(amendments).each { |a| joined += "-#{a.kind.to_s.downcase}#{a.number}" }
+        joined += "-#{variant.to_s.downcase.tr(' ', '-')}" if variant
+        joined += "-#{corrigendum.to_s.downcase.tr(' ', '-')}" if corrigendum
         joined.empty? ? nil : joined
       end
     end

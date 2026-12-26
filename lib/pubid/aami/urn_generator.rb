@@ -19,6 +19,19 @@ module Pubid
           chain = identifier.copublishers.map { |c| c.to_s.downcase }.join("-")
           parts << "copub.#{chain}"
         end
+        # The amendment chain prints as one segment per column, the items
+        # comma-joined in printed order — the same list shape the pubid-scheme
+        # URN uses.
+        amendments = Array(identifier.amendments)
+        unless amendments.empty?
+          parts << "amd.#{amendments.map { |a| "#{a.kind}#{a.number}" }.join(',')}"
+          years = amendments.filter_map(&:year)
+          parts << "amdyear.#{years.join(',')}" unless years.empty?
+          reaffs = amendments.filter_map(&:reaffirmation)
+          parts << "amdreaff.#{reaffs.join(',')}" unless reaffs.empty?
+        end
+        parts << "variant.#{identifier.variant.to_s.downcase.tr(' ', '-')}" if identifier.variant
+        parts << "corrig.#{identifier.corrigendum.to_s.downcase.tr(' ', '-')}" if identifier.corrigendum
         parts << identifier.class.type[:key].to_s if identifier.class.respond_to?(:type)
         parts.join(":")
       end

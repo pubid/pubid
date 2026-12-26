@@ -18,6 +18,7 @@ module Pubid
     autoload :Builder, "#{__dir__}/aami/builder"
     autoload :Identifier, "#{__dir__}/aami/identifier"
     autoload :Identifiers, "#{__dir__}/aami/identifiers"
+    autoload :Components, "#{__dir__}/aami/components"
     autoload :Parser, "#{__dir__}/aami/parser"
     autoload :Renderer, "#{__dir__}/aami/renderer"
     autoload :UrnGenerator, "#{__dir__}/aami/urn_generator"
