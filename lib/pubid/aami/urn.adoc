@@ -1,0 +1,31 @@
+[[urn-aami]]
+= AAMI URN schemes
+
+This file is the single home of the AAMI (`aami`) flavor's URN
+documentation — the per-flavor split of the former `docs/URN-SCHEMES.adoc`.
+The index that links every flavor's file is `docs/URN-SCHEMES.adoc`.
+
+Namespace: `urn:pubid:aami:` (the `_type` flavor segment).
+
+Official URN: none registered; `to_urn` emits a pubid-invented form
+(`urn:aami:30:2011:series.TIR:reaff.2016:standard`).
+
+[cols="3,1,1,4",options="header"]
+|===
+| `_type` | token | core | example
+| `pubid:aami:identifier` | `id` | number | —
+| `pubid:aami:standard` | `std` | number | `AAMI TIR30:2011 (2016)`
+|===
+
+Atoms, canonical order: `series-` (`series`), `year-` (`year`),
+`reaff-` (`reaffirmation`), `ps-` (`ps_marker`), `co-`
+(`copublishers.*.body`, list), `pub-` (`publisher.body`).
+
+Examples:
+
+----
+AAMI TIR30:2011 (2016)                 → urn:pubid:aami:std:30:series-TIR:year-2011:reaff-2016
+AAMI/IEC TIR80001-2-7:2014             → urn:pubid:aami:std:80001-2-7:series-TIR:year-2014:co-IEC
+AAMI/ISO/IEC Guide 63:2019             → urn:pubid:aami:std:63:series-Guide:year-2019:co-ISO,IEC
+AAMI HIT1000-4(PS):2020                → urn:pubid:aami:std:1000-4:series-HIT:year-2020:ps-PS
+----

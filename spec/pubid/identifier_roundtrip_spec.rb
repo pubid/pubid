@@ -45,6 +45,8 @@ RSpec.describe "Identifier to_hash/from_hash round-trip" do
     "Pubid::Jis"        => "JIS A 0001:1999",
     "Pubid::Nist"       => "NIST IR 88-4008",
     "Pubid::Nema"       => "NEMA MG 10070-2026",
+    "Pubid::Aami"       => "AAMI TIR30:2011 (2016)",
+    "Pubid::Ul"         => "UL 62368-1:2020",
     "Pubid::Niso"       => "NISO RP-30-2020",
     "Pubid::Ogc"        => "24-032r1",
     "Pubid::Oiml"       => "OIML R 138",

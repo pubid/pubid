@@ -75,12 +75,14 @@ module Pubid
       end
 
       def attributes_for(data)
-        type = type_for(data[:type])
+        type = type_for(type_spelling(data))
         attrs = { type: type, number: data[:number].to_s }
         attrs[:number] = marked_designation(data) if data[:mark] || data[:dot_mark]
         apply_code(attrs, type, data) unless data[:mark] || data[:dot_mark]
         attrs[:amendment] = data[:amendment].to_s if data[:amendment]
         attrs[:date] = date_for(data) if data[:year]
+        attrs[:reaffirmation] = data[:reaffirmation].to_s if data[:reaffirmation]
+        attrs[:supersession] = data[:supersession].to_s if data[:supersession]
         attrs
       end
 
@@ -94,6 +96,18 @@ module Pubid
         apply_supplement(attrs, data)
         apply_tail(attrs, type.abbr, data[:tail], part: data[:part])
         apply_part(attrs, data)
+      end
+
+      # The family token as one spelling. AMS and MA print their sub-family
+      # after the family token with the number's separator ("SAE AMS DTL
+      # 22499B", "SAE MA P21600B") and the GEIA/EIA/TA families reach it with
+      # the family hyphen lost ("SAE GEIAS TD0006C" is GEIA-STD-0006C), so the
+      # grammar captures the family and the class apart and they are joined
+      # here into the type table's own spelling (AMS + DTL -> AMS-DTL).
+      def type_spelling(data)
+        return data[:type] unless data[:type_class]
+
+        "#{data[:type]}#{data[:type_class]}"
       end
 
       # The family: the type table's printed form, or the captured spelling

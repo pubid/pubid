@@ -137,6 +137,12 @@ RSpec.describe "partial reference parsing (cross-flavor)" do
     # ASD-STAN: the issue of the S-Series is the separable trailing component.
     "asd_stan" => { ref: "S1000D", omits: [:issue] },
     "asd-stan" => { ref: "S1000D", omits: [:issue] },
+    # AAMI: the colon year is the separable trailing component, so a bare
+    # reference ("AAMI TIR30") wildcards every edition.
+    "aami" => { ref: "AAMI TIR30", omits: [:year] },
+    # UL: the edition year is the separable trailing component ("UL
+    # 62368-1:2020"), so a bare "UL 62368-1" wildcards every edition.
+    "ul" => { ref: "UL 62368-1", omits: [:year] },
   }.freeze
 
   it "has a partial-ref entry for every registered flavor" do

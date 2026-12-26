@@ -1,0 +1,101 @@
+# frozen_string_literal: true
+
+module Pubid
+  module Aami
+    # Base class for every AAMI identifier AND the flavor's parse entry
+    # point. The concrete type (Identifiers::Standard) descends from it, so
+    # a parsed AAMI id is an instance of Pubid::Aami::Identifier.
+    class Identifier < ::Pubid::Identifier
+      # The series AAMI publishes a document under: TIR (technical
+      # information report), CR (consensus report), ST (standard), RT, HIT,
+      # NS, the small EQ/BE/PC families, or the joint "Guide". Absent on the
+      # bare numbers of the joint IEC/ISO documents ("AAMI/IEC
+      # 80001-1:2010").
+      attribute :series, :string
+
+      # The number, with the dash-joined parts AAMI prints ("80001-2-7",
+      # "124-2"). One attribute: the parts are the designation, not a
+      # separate facet, and every part is its own document in AAMI's
+      # catalogue.
+      attribute :number, :string
+
+      # The edition year, after a colon. A plain string, as AMCA and ASHRAE
+      # model their years.
+      attribute :year, :string
+
+      # The reaffirmation year: the "(2016)" of "AAMI TIR30:2011 (2016)",
+      # the "(R)2025" of "AAMI TIR24:1999(R)2025". The mark names a
+      # different edition of the record, so it is identity.
+      attribute :reaffirmation, :string
+
+      # "PS" — the performance-specification printing of a document, printed
+      # "(PS)" ("AAMI HIT1000-4(PS):2020").
+      attribute :ps_marker, :string
+
+      # The publisher is always AAMI; the partners of a joint publication
+      # (IEC, ISO) ride the inherited `copublishers` collection.
+      attribute :publisher, Components::Publisher, default: -> {
+        Components::Publisher.new(body: "AAMI")
+      }
+
+      def self.reaffirmation_attributes
+        %i[reaffirmation]
+      end
+
+      # Parse an AAMI identifier string into an identifier object
+      # @param identifier [String] the AAMI identifier string
+      # @return [Identifier] the concrete identifier type
+      # @raise [Pubid::Errors::InvalidInputError] when the input exceeds the
+      #   maximum length
+      # @raise [Pubid::Errors::ParseError] when parsing fails
+      def self.parse(identifier)
+        unless identifier.is_a?(String)
+          raise Pubid::Errors::InvalidInputError,
+                Pubid::INPUT_NOT_A_STRING_MESSAGE
+        end
+
+        if identifier.length > Pubid::MAX_INPUT_LENGTH
+          raise Pubid::Errors::InvalidInputError, Pubid::INPUT_TOO_LONG_MESSAGE
+        end
+
+        identifier = ::Pubid.utf8_input(identifier)
+
+        parsed = Pubid::Parg::Model.bound(:aami, identifier)
+        Builder.build(parsed)
+      end
+
+      def to_s(**opts)
+        render(format: :human, **opts)
+      end
+
+      # The edition year is a plain string, not the inherited
+      # Components::Date, so the default mr_year hook (which reads date)
+      # found nothing.
+      def mr_year
+        year&.to_s
+      end
+
+      # The document type in the MR/slug: "standard".
+      def mr_type
+        self.class.respond_to?(:type) ? self.class.type[:key]&.to_s : nil
+      end
+
+      # The publisher group, joined as the printed face writes it and made
+      # filename-safe: "aami" or "aami-iec".
+      def mr_publisher
+        group = Array(copublishers).map { |c| c.to_s.downcase.tr("/", "-") }
+        group << publisher.to_s.downcase
+        group.reject(&:empty?).join("-")
+      end
+
+      # The series and the (PS) mark are identity and must reach the slug:
+      # "tir-30" against "st-30", and "-ps" against the plain printing.
+      def mr_number_with_part
+        segments = [series&.to_s&.downcase, number&.to_s].compact
+        joined = segments.join("-")
+        joined += "-ps" if ps_marker
+        joined.empty? ? nil : joined
+      end
+    end
+  end
+end

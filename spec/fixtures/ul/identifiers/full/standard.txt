@@ -1,0 +1,22 @@
+# UL designations (pubid#930)
+#
+# UL's own standard designations: the bare number, the letter suffix, the
+# dash-joined parts of a part document, and the edition year. A 19xx/20xx
+# dash segment is the year and not a part (UL 508A-2020).
+
+UL 62368-1
+UL 62368-1:2020
+UL 94
+UL 746C
+UL 486A-486B
+UL 60335-2-40
+UL 508A-2020
+UL 1449
+UL 508A
+UL 8802
+
+# negatives: the new rules' reject forms (the grammar test block's)
+UL
+UL 62368-1:
+UL 62368-
+UL 62368-1:20

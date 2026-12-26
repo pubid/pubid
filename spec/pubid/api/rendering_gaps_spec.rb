@@ -141,9 +141,10 @@ RSpec.describe "Pubid::Api rendering" do
 
   describe "the whole API fixture corpus" do
     # API's own fixtures_spec.rb reports 0 examples, so this is the only thing
-    # exercising the corpus. 190 of 193 render byte-exactly; the 3 exceptions
-    # are the normalizing parses the generated fixtures already mark with the
-    # `!input!rendered` form.
+    # exercising the corpus. Every render that differs from its input is a
+    # normalizing parse the classify step already marked in the pass fixture
+    # with the `!input!rendered` form; the three hand-written pairs below are
+    # the ones the generated fixtures do not carry.
     let(:normalizing) do
       {
         "API MPMP CH 10.10" => "API MPMS CH 10.10",
@@ -152,12 +153,22 @@ RSpec.describe "Pubid::Api rendering" do
       }
     end
 
-    let(:inputs) do
+    let(:fixture_lines) do
       Dir.glob(File.join(__dir__, "../../fixtures/api/identifiers/pass/*.txt"))
         .flat_map { |f| File.readlines(f, chomp: true) }
         .map(&:strip).reject(&:empty?).reject { |l| l.start_with?("#") }
-        .map { |l| (m = l.match(/\A!(.+)!(.+)\z/)) ? m[1] : l }
-        .uniq
+    end
+
+    let(:inputs) do
+      fixture_lines.map { |l| (m = l.match(/\A!(.+)!(.+)\z/)) ? m[1] : l }.uniq
+    end
+
+    # The pairs the fixtures mark: "!input!rendered".
+    let(:marked_normalizing) do
+      fixture_lines.filter_map do |l|
+        m = l.match(/\A!(.+)!(.+)\z/)
+        [m[1], m[2]] if m
+      end.to_h
     end
 
     it "finds the corpus" do
@@ -167,7 +178,7 @@ RSpec.describe "Pubid::Api rendering" do
     it "renders every identifier back to itself, bar the normalizing forms" do
       bad = inputs.reject do |line|
         rendered = Pubid::Api::Identifier.parse(line).to_s
-        rendered == (normalizing[line] || line)
+        rendered == (normalizing[line] || marked_normalizing[line] || line)
       end
 
       expect(bad).to eq([])

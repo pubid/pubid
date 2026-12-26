@@ -47,8 +47,11 @@ module Pubid
         Identifiers::TypelessStandard
       end
 
+      # The type token selects the class, in either face the catalogue
+      # prints it: API's own upper-case mark ("API STD 650") and its store's
+      # mixed-case spelling ("API Std 2000:2026", "API Publ 1612:1996").
       def select_class(data)
-        TYPE_CLASS_MAP[data[:type]&.to_s] || default_identifier_class
+        TYPE_CLASS_MAP[data[:type]&.to_s&.upcase] || default_identifier_class
       end
 
       def cast(key, value)
