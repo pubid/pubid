@@ -5,8 +5,10 @@ module Pubid
   module Csa
     extend Pubid::PrefixesSupport
 
-    # Sole CSA publisher token (see the parser's `publisher` rule).
-    PREFIXES = ["CSA"].freeze
+    # The CSA publisher token and the CAN/ national-mark face the CSA Store
+    # prints a Canadian adoption with (pubid#940); both lead a CSA
+    # designation, with the designator spaced or glued behind a hyphen.
+    PREFIXES = ["CSA", "CAN/CSA"].freeze
 
     autoload :Builder, "#{__dir__}/csa/builder"
     autoload :Identifier, "#{__dir__}/csa/identifier"

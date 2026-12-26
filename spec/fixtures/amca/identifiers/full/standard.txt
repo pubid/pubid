@@ -35,3 +35,12 @@ ANSI/AMCA Standard 540-23
 ANSI/AMCA Standard 550-22
 ANSI/AMCA Standard 610-25
 AMCA Standard 803-02 (R2008)
+
+# The 99-series special publications and the certified-ratings forms
+# (pubid#939): a code with two dash segments, and the CR mark.
+
+AMCA 99-0401-01
+AMCA 99-2401-01
+AMCA CR-210-01
+# negative: a code with a dangling dash
+AMCA 99-0401-01-

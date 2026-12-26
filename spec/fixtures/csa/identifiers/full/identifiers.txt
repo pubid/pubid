@@ -974,3 +974,9 @@ CSA/ANSI 3.21:19 (R2024)
 CSA Z299.1
 CSA B149.1
 CSA B140.4
+
+# The store's hyphenated designator, with and without the CAN/ national
+# mark (pubid#940).
+
+CSA-C22.2 No. 0.1-15
+CAN/CSA-C22.2 No. 0.1-15

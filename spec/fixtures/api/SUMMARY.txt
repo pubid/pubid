@@ -1,21 +1,21 @@
 Flavor: API
-Classified: 2026-12-26 15:53:10
+Classified: 2026-12-26 20:43:05
 ======================================================================
 
 OVERALL STATISTICS
 ----------------------------------------------------------------------
-Total: 259
-Pass: 256 (98.84%)
-Fail: 3 (1.16%)
+Total: 263
+Pass: 259 (98.48%)
+Fail: 4 (1.52%)
 
 BY CLASS
 ----------------------------------------------------------------------
 bulletin                                 Pass: 8/8 (100.0%)
 continuous_operations_standard           Pass: 3/3 (100.0%)
-mpms                                     Pass: 62/64 (96.88%)
-publication                              Pass: 14/14 (100.0%)
-recommended_practice                     Pass: 61/61 (100.0%)
-specification                            Pass: 27/27 (100.0%)
+mpms                                     Pass: 63/65 (96.92%)
+publication                              Pass: 14/15 (93.33%)
+recommended_practice                     Pass: 62/62 (100.0%)
+specification                            Pass: 28/28 (100.0%)
 standard                                 Pass: 52/52 (100.0%)
 std                                      Pass: 0/1 (0.0%)
 technical_report                         Pass: 21/21 (100.0%)

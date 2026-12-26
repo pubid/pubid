@@ -3,8 +3,11 @@
 module Pubid
   module Api
     class Builder < Pubid::Builder::Base
+      # "RECOMMENDED PRACTICE" is the spelled-out form of RP (API Recommended
+      # Practice 14E), which the store prints in full.
       TYPE_CLASS_MAP = {
         "BULL" => Identifiers::Bulletin,
+        "RECOMMENDED PRACTICE" => Identifiers::RecommendedPractice,
         "MPMS" => Identifiers::Mpms,
         "RP" => Identifiers::RecommendedPractice,
         "SPEC" => Identifiers::Specification,
