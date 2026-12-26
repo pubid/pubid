@@ -20,3 +20,8 @@ UL
 UL 62368-1:
 UL 62368-
 UL 62368-1:20
+
+# The UL Canada mark the BSI storefront resells (pubid#930).
+
+ULC 125
+ULC 613A-2013

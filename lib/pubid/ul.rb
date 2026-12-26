@@ -11,9 +11,10 @@ module Pubid
   module Ul
     extend Pubid::PrefixesSupport
 
-    # UL's own leading token. ANSI/UL comes from Pubid::JOINT_PREFIXES
-    # through the ansi flavor, which owns that chain.
-    PREFIXES = ["UL"].freeze
+    # UL's own leading tokens: UL and the UL Canada mark ULC ("ULC 125", the
+    # BSI storefront's Canadian UL standards). ANSI/UL comes from
+    # Pubid::JOINT_PREFIXES through the ansi flavor, which owns that chain.
+    PREFIXES = ["UL", "ULC"].freeze
 
     autoload :Builder, "#{__dir__}/ul/builder"
     autoload :Identifier, "#{__dir__}/ul/identifier"
