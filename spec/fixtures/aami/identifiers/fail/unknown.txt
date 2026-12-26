@@ -4,5 +4,5 @@
 #AAMI# Pubid::Errors::ParseError: "Failed to match: expected one of ['/', ' ', 'TIR', 'Guide', 'HIT', 'CR', 'ST', 'RT', 'NS', 'PC', 'EQ', 'BE', [\\x30-\\x39]] at line 1 char 5."
 #AAMI TIR# Pubid::Errors::ParseError: "Failed to match: expected one of [' ', [\\x30-\\x39]] at line 1 char 9."
 #AAMI TIR30:# Pubid::Errors::ParseError: "Failed to match: expected one of [' ', [\\x30-\\x39]] at line 1 char 12."
-#AAMI TIR30:2011 (R# Pubid::Errors::ParseError: "Failed to match: expected one of [[\\x30-\\x39]] at line 1 char 18."
+#AAMI TIR30:2011 (R# Pubid::Errors::ParseError: "Failed to match: expected one of [[\\x30-\\x39]] at line 1 char 19."
 #AAMI TIR:2011# Pubid::Errors::ParseError: "Failed to match: expected one of [' ', [\\x30-\\x39]] at line 1 char 9."
