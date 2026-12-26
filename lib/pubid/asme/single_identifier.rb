@@ -28,6 +28,15 @@ module Pubid
       attribute :handbook, :boolean, default: -> { false } # Handbook flag
       attribute :ptc_suffix, :string # PTC suffix like "TW" or "PM"
 
+      # The BSI storefront's product qualifier — "(Digital)", "(Hardcopy)",
+      # "(KIT)", "(Customary)" — and the two tails ASME prints after a
+      # designation: a supplemental edition ("Addenda A (97)", "Supp2") and an
+      # errata sheet ("Errata (07/94)", "w/Errata1", "Notice (93)"). Each
+      # names a different product of the standard, so each is identity.
+      attribute :qualifier, :string
+      attribute :addendum, :string
+      attribute :errata, :string
+
       # Joint published attributes
       attribute :joint_publisher, :string   # ISO/ASME or ASME/ANS
       attribute :first_publisher, :string   # CSA or API (when first)

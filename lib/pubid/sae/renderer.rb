@@ -17,10 +17,19 @@ module Pubid
         type = id.type
         code = type ? "#{type.abbr}#{type.separator}" : ""
         result = [id.publisher, code + id.designation].compact.join(" ")
-        result + date_suffix(id, context)
+        result + date_suffix(id, context) + affirmation_suffix(id)
       end
 
       private
+
+      # A reaffirmation and a supersession each name another edition, so
+      # they print in the marks SAE itself uses.
+      def affirmation_suffix(id)
+        suffix = +""
+        suffix << " (R#{id.reaffirmation})" if id.reaffirmation
+        suffix << "(S#{id.supersession})" if id.supersession
+        suffix
+      end
 
       def date_suffix(id, context)
         return "" unless id.date&.year

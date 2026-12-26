@@ -64,6 +64,8 @@ RSpec.describe "Pubid.from_hash" do
     "jcgm" => "JCGM 100:2008/Amd 1",
     "jis" => "JIS A 0001:1999",
     "nema" => "NEMA MG 10070-2026",
+    "aami" => "AAMI TIR30:2011 (2016)",
+    "ul" => "UL 62368-1:2020",
     "nist" => "NIST IR 88-4008",
     "niso" => "NISO RP-30-2020",
     "oasis" => "OASIS EDXL",

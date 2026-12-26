@@ -26,6 +26,9 @@ module Pubid
       atom "reaffirmation", "reaff"
       atom "revision_note", "revisionnote"
       atom "second_publisher", "secondpublisher"
+      atom "qualifier", "qualifier"
+      atom "addendum", "addendum"
+      atom "errata", "errata"
 
       type "pubid:asme:base", "base"
       type "pubid:asme:identifier", "id"

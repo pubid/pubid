@@ -45,6 +45,8 @@ RSpec.describe "all parts in every flavor" do
 "Pubid::Jis::Identifier" => "JIS C 0617-2",
 "Pubid::Nist::Identifier" => "NIST SP 800-53r5",
 "Pubid::Nema::Identifier" => "NEMA MG 10070-2026",
+"Pubid::Aami::Identifier" => "AAMI TIR30:2011 (2016)",
+"Pubid::Ul::Identifier" => "UL 62368-1:2020",
 "Pubid::Niso::Identifier" => "NISO RP-30-2020",
 "Pubid::Oasis::Identifier" => "OASIS amqp-core",
 "Pubid::Ogc::Identifier" => "OGC 06-121r3",

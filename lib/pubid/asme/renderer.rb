@@ -47,12 +47,20 @@ module Pubid
           result += " Handbook"
         end
 
+        # A two-digit year is only reachable through the colon face — ASME
+        # prints the year of its older standards that way ("ASME
+        # B18.10:96(R00)", "ASME Y32.18:72(R08)"). Printed after a dash it
+        # would read back as a dash-joined number segment ("B18.10-96" is the
+        # number), so the colon is what it prints.
         if id.draft_year
           result += "-#{id.draft_year}"
         elsif id.year
-          result += "-#{id.year}"
+          result += "#{id.year.to_s.length == 2 ? ':' : '-'}#{id.year}"
         end
 
+        result += " (#{id.qualifier})" if id.qualifier
+        result += " #{id.addendum}" if id.addendum
+        result += " #{id.errata}" if id.errata
         result += " #{id.parenthetical_revision}" if id.parenthetical_revision
         result += " (#{id.language})" if id.language
         result += " (#{id.reaffirmation})" if id.reaffirmation

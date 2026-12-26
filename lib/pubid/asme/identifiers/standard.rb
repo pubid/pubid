@@ -62,8 +62,14 @@ module Pubid
         # catalogue carries both "ASME B1.25-2019" and "ASME B1.25-2019
         # (R2024)" as two documents, so the reaffirmed edition carries its
         # `r####` segment (the ASHRAE `ra` precedent).
+        # The dual CSA designation and the storefront's product qualifier name
+        # different documents — "ASME B31.8-2016" and "ASME B31.8/CSA
+        # Z662-2016", "ASME 10:2025 (Digital)" and "ASME 10:2025 (Hardcopy)"
+        # — so both have to reach the slug, or they share one filename.
         def mr_number_with_part
-          mr_join(mr_sanitize(number), (handbook ? "handbook" : nil),
+          mr_join(mr_sanitize(number), mr_sanitize(csa_number),
+                  (handbook ? "handbook" : nil), mr_sanitize(qualifier),
+                  mr_sanitize(addendum), mr_sanitize(errata),
                   mr_sanitize(reaffirmation))
         end
 

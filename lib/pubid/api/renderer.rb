@@ -27,6 +27,13 @@ module Pubid
 
       private
 
+      def product_tail(id)
+        tail = +""
+        tail << " #{id.addendum}" if id.addendum
+        tail << " #{id.errata}" if id.errata
+        tail
+      end
+
       def render_default(id)
         parts = ["API"]
 
@@ -42,7 +49,7 @@ module Pubid
         result = parts.join(" ")
         result += "-#{id.year}" if id.year
         result += " (R#{id.reaffirmation})" if id.reaffirmation
-        result
+        result + product_tail(id)
       end
 
       def render_mpms(id)
@@ -57,10 +64,14 @@ module Pubid
           parts << ".#{id.subsection}" if id.subsection
         end
 
-        # Add year
-        parts << "-#{id.year}" if id.year
+        # The year joins the designation with no space: "API MPMS CH
+        # 11.3.3.2-1974". It used to ride the same " "-joined array as the
+        # chapter, which printed "… 11.3.3.2 -1974" — a string the grammar
+        # cannot read back (pubid#937's stray space).
+        result = parts.join(" ").gsub(" .", ".")
+        result += "-#{id.year}" if id.year
 
-        parts.join(" ").gsub(" .", ".")
+        result + product_tail(id)
       end
 
       def render_typeless(id)
@@ -75,7 +86,7 @@ module Pubid
         # Add reaffirmation
         parts << " (R#{id.reaffirmation})" if id.reaffirmation
 
-        parts.join(" ")
+        parts.join(" ") + product_tail(id)
       end
 
       # The document number plus its part, as one token.
