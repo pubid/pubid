@@ -73,11 +73,17 @@ jobs:
         combined=$(echo "$ruby_matrix" | jq --argjson repos "$repositories_array" '
           . as $ruby_matrix |
           $repos as $repo_list |
+          # The shared matrix carries its own `exclude` list (metanorma/ci#617:
+          # windows x Ruby 4.1 — ruby/setup-ruby has no Windows build for
+          # 4.1). The cross-product below must honour it, or the excluded
+          # pair is re-introduced here and the leg fails at setup.
+          [$ruby_matrix.exclude[]? | {os: .os, version: .ruby.version}] as $excluded |
           {
             "include": [
               $repo_list[] as $repo |
               $ruby_matrix.ruby[] as $ruby |
               $ruby_matrix.os[] as $os |
+              select(($excluded | index({os: $os, version: $ruby.version})) == null) |
               ($ruby + {"repository": $repo, "os": $os})
             ]
           }
