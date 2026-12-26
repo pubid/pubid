@@ -65,6 +65,13 @@ module Pubid
       # describes the record's currency, not a different document.
       attribute :historical, :string
 
+      # The three tails the pubid-scheme URN rides as spelling facets: the
+      # MOD adoption note, the store's prose amendment annotation and the
+      # register's currency tag. A relation, prose about the amendments and a
+      # record's currency do not identify a document, so equality skips them
+      # (issue #656).
+      equality_ignored :adoption, :amendments_note, :historical
+
       # The publisher is always AAMI; the partners of a joint publication
       # (IEC, ISO, UL) ride the inherited `copublishers` collection.
       attribute :publisher, Components::Publisher, default: -> {
@@ -128,13 +135,27 @@ module Pubid
       # a printing variant, a corrigendum — or two store rows would share one
       # filename.
       def mr_number_with_part
-        segments = [series&.to_s&.downcase, number&.to_s].compact
-        joined = segments.join("-")
+        joined = [series&.to_s&.downcase, number&.to_s].compact.join("-")
         joined += "-ps" if ps_marker
-        Array(amendments).each { |a| joined += "-#{a.kind.to_s.downcase}#{a.number}" }
-        joined += "-#{variant.to_s.downcase.tr(' ', '-')}" if variant
-        joined += "-#{corrigendum.to_s.downcase.tr(' ', '-')}" if corrigendum
+        joined += mr_tail
         joined.empty? ? nil : joined
+      end
+
+      private
+
+      # The slug suffix the tails add, in printed order.
+      def mr_tail
+        tail = +""
+        Array(amendments).each do |a|
+          tail += "-#{a.kind.to_s.downcase}#{a.number}"
+        end
+        tail += mr_slug_part(variant)
+        tail += mr_slug_part(corrigendum)
+        tail
+      end
+
+      def mr_slug_part(value)
+        value ? "-#{value.to_s.downcase.tr(' ', '-')}" : ""
       end
     end
   end

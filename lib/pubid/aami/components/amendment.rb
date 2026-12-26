@@ -20,8 +20,13 @@ module Pubid
       # & A1:2013/(R)2017").
       class Amendment < Lutaml::Model::Serializable
         include ::Pubid::SubsetMatch
+        include ::Pubid::EqualityIgnored
 
         attribute :separator, :string
+
+        # The separator is spelling: "A1" written "& A1" or "/A1" is the same
+        # amendment. Equality skips it (issue #656).
+        equality_ignored :separator
         attribute :kind, :string
         attribute :number, :string
         attribute :year, :string
