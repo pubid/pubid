@@ -6,6 +6,7 @@
 # specification mark, and the four faces of AAMI's reaffirmation.
 
 AAMI TIR30:2011 (2016)
+AAMI TIR30:2011 (R2016)
 AAMI TIR24:1999(R)2025
 AAMI TIR41:2011/(R)2020
 AAMI TIR34971:2023
