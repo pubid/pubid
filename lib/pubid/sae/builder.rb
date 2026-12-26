@@ -226,6 +226,15 @@ module Pubid
       def date_for(data)
         month = data[:month]&.to_i
         refuse("month #{data[:month]}") if month && !(1..12).cover?(month)
+        # SAE's storefront prints the publication year after the stabilised
+        # date (J3117/2_202209:2022). It repeats the stabilised year in
+        # every one of the 2,131 catalogue rows; refuse a pair that
+        # disagrees rather than silently dropping a year.
+        if data[:publication_year] &&
+           data[:publication_year].to_s != data[:year].to_s
+          refuse("a stabilised date #{data[:year]} and publication year " \
+                 "#{data[:publication_year]} that disagree")
+        end
 
         Components::Date.new(year: data[:year].to_i, month: month)
       end
