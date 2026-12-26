@@ -90,6 +90,9 @@ RSpec.describe "Ractor safety" do
       "un" => "A/RES/72/1",
       "w3c" => "W3C REC-webgl-20110317",
       "wmo" => "WMO/TD-No. 1500",
+      "aia" => "NAS 1149",
+      "asd_stan" => "S1000D",
+      "asd-stan" => "S1000D",
       "xsf" => "XEP 0001",
     }
   end

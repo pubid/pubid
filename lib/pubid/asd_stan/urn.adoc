@@ -1,0 +1,50 @@
+[[urn-asd-stan]]
+[[urn-asd_stan]]
+= ASD-STAN URN schemes
+
+This file is the single home of the ASD-STAN (`asd_stan`) flavor's URN
+documentation — the per-flavor split of the former `docs/URN-SCHEMES.adoc`.
+The index that links every flavor's file is `docs/URN-SCHEMES.adoc`.
+
+Namespace: `urn:pubid:asdstan:` (the `_type` flavor segment).
+
+Official URN: `urn:asd-stan:` — the organization's namespace carries the
+hyphenated name, parsed by the flavor's UrnParser.
+
+[cols="3,1,1,4",options="header"]
+|===
+| `_type` | token | core | example
+| `pubid:asdstan:identifier` | `id` | number | —
+| `pubid:asdstan:proposed-european-standard` | `pren` | number | `ASD-STAN prEN 4650 P3`
+| `pubid:asdstan:european-standard` | `en` | number | `ASD-STAN EN 9100:2018`
+| `pubid:asdstan:technical-report` | `tr` | number | `ASD-STAN TR 9255 P2`
+| `pubid:asdstan:ips-specification` | `ips` | number | `S1000D`
+| `pubid:asdstan:simplified-technical-english` | `ste` | number | `ASD-STE100 Issue 8`
+| `pubid:asdstan:safety-management-standard` | `sms` | number | `SM-0001 Issue C`
+|===
+
+Atoms, canonical order: `year-` (`year`), `pedition-` (`provisional_edition`),
+`cor-` (`corrigendum`), `cornum-` (`corrigendum_number`), `letter-`
+(`spec_letter`), `issue-` (`issue`), `supp-` (`supplement`), `pub-`
+(`publisher.body`).
+
+Facets: `datesep` (`date_separator`), `corsep` (`corrigendum_separator`),
+`issuemarker` (`issue_marker`), `issuesep` (`issue_separator`), `pubprefix`
+(`publisher_prefix`), `codesep` (`code_separator`).
+
+Examples:
+
+----
+ASD-STAN prEN 4650 P3                          → urn:pubid:asdstan:pren:4650:pedition-3
+ASD-STAN prEN 6128 P3 - Corrigendum            → urn:pubid:asdstan:pren:6128:pedition-3:cor-Corrigendum
+ASD-STAN EN 9100:2018                          → urn:pubid:asdstan:en:9100:year-2018
+ASD-STAN TR 9255 P2                            → urn:pubid:asdstan:tr:9255:pedition-2
+S1000D                                         → urn:pubid:asdstan:ips:1000:letter-D
+ASD-STE100 Issue 8                             → urn:pubid:asdstan:ste:100:issue-8:f:0.issuemarker-Issue
+SM-0001 Issue C                                → urn:pubid:asdstan:sms:0001:issue-C:f:0.issuemarker-Issue
+----
+
+Official URN examples: `urn:asd-stan:pren:4650:p.3`,
+`urn:asd-stan:en:9100:2018`, `urn:asd-stan:tr:9255:p.2`,
+`urn:asd-stan:ips:1000:letter.D:issue.6.0`, `urn:asd-stan:ste:100:issue.8`,
+`urn:asd-stan:sms:0001:issue.C`.

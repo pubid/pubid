@@ -91,6 +91,9 @@ SUBSET_PAIRS = {
   "arxiv" => { ref: "arXiv:2301.00001", candidate: "arXiv:2301.00001v2" },
   # A WMO edition (calendar year or dotted) is the omitted wildcard.
   "wmo" => { ref: "WMO-No. 1364", candidate: "WMO-No. 1364, 2025 edition" },
+  "aia" => { ref: "NAS 1149", candidate: "NAS 1149 Rev 3" },
+  "asd_stan" => { ref: "S1000D", candidate: "S1000D Issue 7" },
+  "asd-stan" => { ref: "S1000D", candidate: "S1000D Issue 7" },
 }.freeze
 
 # The corpus sweep reads at most this many ids per flavor, spread evenly.

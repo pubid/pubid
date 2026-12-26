@@ -1,0 +1,21 @@
+# ASD-STAN designations (pubid#935)
+#
+# Harvested from the ASD-STAN catalogue (api.stan-shop.org/gql catalogList)
+# and the asd-europe.org S-Series pages, plus the faces the grammar pins.
+# The catalogue's "DIN EN …:…" rows are the DIN adoption print and its
+# "AS/AGS …" rows are SAE resale: neither is an ASD-STAN designation and
+# neither is listed here.
+ASD-STAN S 1000D
+S1000D
+S1000D Issue 6
+S1000D Issue 7
+S2000M
+S2000M 3.1
+S3000L
+S4000P
+S4000P Issue 1
+S5000F
+S6000T
+SX000i
+SX001G
+SX005G

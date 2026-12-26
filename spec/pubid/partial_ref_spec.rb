@@ -132,6 +132,11 @@ RSpec.describe "partial reference parsing (cross-flavor)" do
     # x.y.z of the S-100 shapes), so a bare reference leaves it nil and
     # wildcards every edition.
     "wmo" => { ref: "WMO-No. 1364", omits: [:edition] },
+    # AIA: the revision is the separable trailing component.
+    "aia" => { ref: "NAS 1149", omits: [:revision] },
+    # ASD-STAN: the issue of the S-Series is the separable trailing component.
+    "asd_stan" => { ref: "S1000D", omits: [:issue] },
+    "asd-stan" => { ref: "S1000D", omits: [:issue] },
   }.freeze
 
   it "has a partial-ref entry for every registered flavor" do

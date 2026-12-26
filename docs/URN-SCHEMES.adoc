@@ -268,10 +268,12 @@ directory `lib/pubid/tgpp/` (the external flavor key stays `3gpp`).
 | flavor | URN schemes file
 | 3gpp | xref:../lib/pubid/tgpp/urn.adoc[lib/pubid/tgpp/urn.adoc]
 | adobe | xref:../lib/pubid/adobe/urn.adoc[lib/pubid/adobe/urn.adoc]
+| aia | xref:../lib/pubid/aia/urn.adoc[lib/pubid/aia/urn.adoc]
 | amca | xref:../lib/pubid/amca/urn.adoc[lib/pubid/amca/urn.adoc]
 | ansi | xref:../lib/pubid/ansi/urn.adoc[lib/pubid/ansi/urn.adoc]
 | api | xref:../lib/pubid/api/urn.adoc[lib/pubid/api/urn.adoc]
 | arxiv | xref:../lib/pubid/arxiv/urn.adoc[lib/pubid/arxiv/urn.adoc]
+| asd_stan | xref:../lib/pubid/asd_stan/urn.adoc[lib/pubid/asd_stan/urn.adoc]
 | ashrae | xref:../lib/pubid/ashrae/urn.adoc[lib/pubid/ashrae/urn.adoc]
 | asme | xref:../lib/pubid/asme/urn.adoc[lib/pubid/asme/urn.adoc]
 | astm | xref:../lib/pubid/astm/urn.adoc[lib/pubid/astm/urn.adoc]

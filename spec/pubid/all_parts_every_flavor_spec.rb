@@ -57,6 +57,8 @@ RSpec.describe "all parts in every flavor" do
 "Pubid::Wmo::Identifier" => "S-411 1.2.1",
 "Pubid::W3c::Identifier" => "W3C WD-charmod-19991129",
 "Pubid::Xsf::Identifier" => "XEP 0060",
+"Pubid::Aia::Identifier" => "NAS 1149",
+"Pubid::AsdStan::Identifier" => "S1000D",
   }.freeze
 
   SAMPLES.each do |klass_name, reference|

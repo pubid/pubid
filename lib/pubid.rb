@@ -254,10 +254,18 @@ module Pubid
 
   # Require all flavor modules
   autoload :Adobe, "pubid/adobe"
+  # AIA (pubid#936): the National Aerospace Standards program and the AIA
+  # publications. Its NAS/NASM/NA/MS series tokens are leading prefixes, so
+  # "NAS 1149" and "MS 24665" route here instead of falling into the GB
+  # grammar's acronym-shaped publisher_code.
+  autoload :Aia, "pubid/aia"
   autoload :Amca, "pubid/amca"
   autoload :Ansi, "pubid/ansi"
   autoload :Api, "pubid/api"
   autoload :Arxiv, "pubid/arxiv"
+  # ASD-STAN (pubid#935): the prEN/EN/TR faces, the S-Series of IPS
+  # specifications, ASD-STE100 and the SMS series.
+  autoload :AsdStan, "pubid/asd_stan"
   autoload :Ashrae, "pubid/ashrae"
   autoload :Asme, "pubid/asme"
   autoload :Doi, "pubid/doi"

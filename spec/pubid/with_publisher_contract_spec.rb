@@ -11,7 +11,8 @@ module WithPublisherContractSample
   ROOT = File.expand_path("../fixtures", __dir__)
 
   # Registry name => fixture directory, where the two differ.
-  DIRS = { "3gpp" => "tgpp", "cen" => "cen_cenelec" }.freeze
+  DIRS = { "3gpp" => "tgpp", "cen" => "cen_cenelec",
+           "asd-stan" => "asd_stan" }.freeze
 
   # Flavors with no pass fixtures, and a reference for each.
   REFS = {

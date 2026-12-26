@@ -76,6 +76,10 @@ RSpec.describe "Pubid.from_hash" do
     "un" => "A/RES/78/1",
     "wmo" => "WMO-No. 1364, 2025 edition",
     "w3c" => "W3C WD-charmod-19991129",
+    "aia" => "NAS 1149",
+    "asd_stan" => "S1000D",
+    # The plain-URN namespace alias of asd_stan (like "cen" of cen_cenelec).
+    "asd-stan" => "S1000D",
     "xsf" => "XEP 0001",
   }.freeze
 

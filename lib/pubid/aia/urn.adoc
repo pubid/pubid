@@ -1,0 +1,46 @@
+[[urn-aia]]
+= AIA URN schemes
+
+This file is the single home of the AIA (`aia`) flavor's URN documentation —
+the per-flavor split of the former `docs/URN-SCHEMES.adoc`. The index that
+links every flavor's file is `docs/URN-SCHEMES.adoc`.
+
+Namespace: `urn:pubid:aia:` (the `_type` flavor segment).
+
+Official URN: `urn:aia:` — the organization's namespace, parsed by the
+flavor's UrnParser.
+
+[cols="3,1,1,4",options="header"]
+|===
+| `_type` | token | core | example
+| `pubid:aia:identifier` | `id` | number | —
+| `pubid:aia:part-standard` | `part` | number | `NAS 1149`
+| `pubid:aia:military-standard` | `ms` | number | `MS 24665RevA`
+| `pubid:aia:report` | `report` | number | `AIA R-017`
+| `pubid:aia:specification` | `spec` | number | `SGC-1`
+|===
+
+Atoms, canonical order: `series-` (`series`), `dash-` (`dash_number`),
+`style-` (`style`), `range-` (`range_end`), `rev-` (`revision`), `rseries-`
+(`report_series`), `co-` (`copublishers.*.body`, list), `pub-`
+(`publisher.body`).
+
+Facets: `seriessep` (`series_separator`), `revmarker` (`revision_marker`).
+
+Examples:
+
+----
+NAS 1149                      → urn:pubid:aia:part:1149:series-NAS:f:0.seriessep-~20
+NAS 1149 Rev 3                → urn:pubid:aia:part:1149:series-NAS:rev-3:f:0.seriessep-~20
+NAS9300-003                   → urn:pubid:aia:part:9300:series-NAS:dash-003
+NAS1121-NAS1128               → urn:pubid:aia:part:1121:series-NAS:range-NAS1128
+MS 24665RevA                  → urn:pubid:aia:ms:24665:series-MS:rev-A:f:0.seriessep-~20:0.revmarker-Rev
+AIA R-017                     → urn:pubid:aia:report:017:rseries-R
+SGC-1                         → urn:pubid:aia:spec:1:series-SGC
+AIA/NAS 979                   → urn:pubid:aia:part:979:series-NAS:co-AIA:f:0.seriessep-~20
+----
+
+Official URN examples: `urn:aia:part:1149:series.NAS`,
+`urn:aia:ms:24665:series.MS:rev.A`, `urn:aia:report:017:rseries.R`,
+`urn:aia:spec:1:series.SGC`, `urn:aia:part:979:series.NAS:copub.AIA`,
+`urn:aia:part:9300:series.NAS:dash.003`.

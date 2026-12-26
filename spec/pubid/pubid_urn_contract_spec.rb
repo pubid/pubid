@@ -28,7 +28,7 @@ module PubidUrnContract
   PATH_SAFE = /\Aurn:pubid:[A-Za-z0-9._~,()\-:]+\z/
 
   # flavor registry name => fixture directory, where the two differ.
-  FIXTURE_DIRS = { "3gpp" => "tgpp" }.freeze
+  FIXTURE_DIRS = { "3gpp" => "tgpp", "asd-stan" => "asd_stan" }.freeze
 
   # Flavors with no fixture corpus (adobe and sae have no pass/ files):
   # the literals stand in for one, so the contract exercises their schema
@@ -235,7 +235,8 @@ RSpec.describe "pubid-scheme URN contract" do
   # [[urn-<flavor>]] anchor; docs/URN-SCHEMES.adoc is the index. Two
   # module dirs differ from their registry keys (a Ruby constant cannot
   # lead with a digit; the cen alias collapses onto cen_cenelec).
-  URN_DOC_DIRS = { "3gpp" => "tgpp", "cen" => "cen_cenelec" }.freeze
+  URN_DOC_DIRS = { "3gpp" => "tgpp", "cen" => "cen_cenelec",
+                   "asd-stan" => "asd_stan" }.freeze
 
   it "has a pubid-scheme section in its own URN doc for every flavor" do
     missing = PubidUrnContract.flavors.reject do |flavor|
