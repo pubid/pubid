@@ -9,10 +9,14 @@ module Pubid
         attribute :urn, :string
       end
 
-      # One old spelling that must normalize to the human form.
+      # One old spelling that must normalize to the human form. `rounds`
+      # (schema: present only when > 1) is the length of the documented
+      # multi-round normalization chain the spelling needs to reach the
+      # canonical human.
       class Spelling < Lutaml::Model::Serializable
         attribute :spelling, :string
         attribute :style, :string
+        attribute :rounds, :integer
       end
 
       # Neutral rejection expectation - never an implementation class.

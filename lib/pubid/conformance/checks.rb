@@ -52,11 +52,20 @@ module Pubid
         def alias_mismatches(test_case, flavor_module, label)
           human = test_case.representations.human
           test_case.non_normalized_aliases.filter_map do |entry|
-            aliased = flavor_module.parse(entry.spelling)
-            "#{label} alias #{entry.spelling}" if aliased.to_s != human
+            aliased = alias_normalized(entry, flavor_module)
+            "#{label} alias #{entry.spelling}" if aliased != human
           rescue StandardError
             "#{label} alias #{entry.spelling} raised"
           end
+        end
+
+        # A spelling with a documented multi-round normalization chain
+        # (`rounds` in the corpus schema) reaches the canonical human
+        # after that many parse/render rounds, not one.
+        def alias_normalized(entry, flavor_module)
+          text = entry.spelling
+          (entry.rounds || 1).times { text = flavor_module.parse(text).to_s }
+          text
         end
 
         def deserialize_mismatches(identifier, flavor_module, label)
