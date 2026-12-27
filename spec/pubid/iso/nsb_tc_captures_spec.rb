@@ -25,10 +25,12 @@ RSpec.describe "ISO PARG artifact: nsb_stage_slash + tc_join captures" do
 
     expect(artifact.compiler_version).to eq("1.5.1.0")
     # pubid-grammar main (445c9985), whose iso.parg carries #118
-    # (1f84627), plus the ISO/CIE joint-identifier branch. A local
-    # rebake changes this hash; re-vendor from pubid-grammar instead.
+    # (1f84627), plus the ISO/CIE joint-identifier branch, re-vendored with
+    # the residual-faces bake (pubid#918: the "+"-joined supplement chain
+    # and the spaced dotted-supplement date). A local rebake changes this
+    # hash; re-vendor from pubid-grammar instead.
     expect(artifact.source_hash)
-      .to eq("2f5eed946f32a00aabd0a8b24d5b0d53bf482ab8c0aa0fd39c9907154d3010bf")
+      .to eq("e06957d598019aba271eac95545b5ad3d7c74b63c0bbc3a0566f721c3fdc0129")
   end
 
   { "WD/ISO 10360-2" => "/",

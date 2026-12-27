@@ -285,7 +285,7 @@ grammar PubidIso version "0.5.0" edition 2 {
     [ dot digit as supp_stage_iteration ]
     [
       [space] (
-        (colon / dash) [
+        (colon / dash) [space] [
           (
             (("19" / "20") 2*digit !digit [(dash 2*digit)] [(dash 2*digit)])
           ) as supp_date
@@ -358,9 +358,13 @@ grammar PubidIso version "0.5.0" edition 2 {
     [space]
     [ (("(all parts)")) as supp2_all_parts ]
   }
+  ## The layers of one supplement chain are slash-joined, or joined by a
+  ## spaced plus in the reseller's print ("ISO 9001:2015/AMD 1:2017 + COR
+  ## 1:2018", pubid#918): both spellings name the same chain.
+  supplement_joiner = slash / (space "+" space)
   supplement_supplement_identifier = {
     supplement_identifier_no_third
-    slash supplement_type_with_stage2
+    supplement_joiner supplement_type_with_stage2
     (
       ( [space] supplement_second_part2 supplement_third_part2 )
       / ( dot (1*digit) as supp2_number supplement_third_part2 )
@@ -411,7 +415,7 @@ grammar PubidIso version "0.5.0" edition 2 {
   }
   supplement_supplement_supplement_identifier = {
     supplement_supplement_identifier
-    slash supplement_type_with_stage3
+    supplement_joiner supplement_type_with_stage3
     (
       ( [space] supplement_second_part3 supplement_third_part3 )
       / ( dot (1*digit) as supp3_number supplement_third_part3 )
@@ -861,6 +865,11 @@ bs3_undated_marker -> bs3_undated_marker (string)
     accept "ISO/WDS 42010"
     accept "Guide ISO/CEI 51:1999"
     accept "ISO/IEC DIR 1:2022 + IEC SUP:2022"
+    # The BSI reseller's supplement-chain spellings (pubid#918): the layers
+    # joined by a spaced plus, and a spaced date after the dotted supplement.
+    accept "ISO 9001:2015/AMD 1:2017 + COR 1:2018"
+    accept "ISO/IEC 9075-2:2016/Cor.2: 2022"
+    example "ISO 9001:2015/AMD 1:2017 + COR 1:2018" { number_with_part: "9001", date: "2015", supp_type_with_stage: "AMD", supp_number_with_part: "1", supp_date: "2017", supp2_type_with_stage: "COR", supp2_number_with_part: "1", supp2_date: "2018" }
     accept "184/SC 4/WG 12 N10291"
     accept "ISO 5537|IDF 26"
     accept "ISO 11664-4:2008(E) | CIE S 014-4/E:2007"

@@ -1636,6 +1636,11 @@ module Pubid
           adopted_id = Pubid::Iso.parse(adopted_str_clean)
         elsif adopted_str_clean.start_with?("IEC")
           adopted_id = Pubid::Iec.parse(adopted_str_clean)
+        # pubid#934 — the catalogue adopts an AAMI standard with the slash
+        # joiner ("BS/AAMI ST79:2017"); the adopted string is the AAMI
+        # flavour's own designation.
+        elsif adopted_str_clean.start_with?("AAMI")
+          adopted_id = Pubid::Aami.parse(adopted_str_clean)
 
         # Check for EN patterns (double-level: BS EN or DD/PD CEN) or CEN types
         elsif adopted_str_clean.start_with?("EN", "CEN", "CLC", "CR", "ES",
