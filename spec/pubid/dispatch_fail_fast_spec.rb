@@ -112,8 +112,11 @@ RSpec.describe "Pubid.parse sound flavor-dispatch prune (#803)" do
   describe "the bare-acceptance classification" do
     it "matches the measured set exactly" do
       warm_calibration
+      # gb left the set with pubid#938: its publisher code is the flavour's
+      # own prefix list now, not an open "1-3 uppercase letters" alternation,
+      # so none of the bare probe shapes is its identifier any more.
       expect(bare_accepting_flavors.map(&:prefix_flavor_key)).to eq(
-        %i[3gpp adobe ashrae astm bsi doi doi_pfs gb iana iec ieee isbn iso
+        %i[3gpp adobe ashrae astm bsi doi doi_pfs iana iec ieee isbn iso
            nist ogc un],
       )
     end

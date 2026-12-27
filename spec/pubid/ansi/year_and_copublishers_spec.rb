@@ -131,8 +131,13 @@ RSpec.describe "ANSI year and co-publishers" do
   describe "routing a string that ANSI does not own" do
     # ANSI is an umbrella only for its own prefixes. In the exhaustive pass
     # it must not cut the later flavors short.
-    it "keeps EP 207 with GB" do
-      expect(Pubid.parse("EP 207")).to be_a(Pubid::Gb::Identifier)
+    #
+    # `EP 207` is the BSI Electronic Book series ("EP 207" is a BSI pass
+    # fixture, rendered BS 207). It used to be claimed by the gb grammar's
+    # open 1-3-letter publisher alternation; pubid#938 closed that, so the
+    # designation reaches the flavour that owns it.
+    it "keeps EP 207 with BSI" do
+      expect(Pubid.parse("EP 207")).to be_a(Pubid::Bsi::Identifier)
     end
 
     it "keeps the edition of ISO PAS 81346-101 ED1" do
