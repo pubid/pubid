@@ -87,6 +87,7 @@ module Pubid
         identifier.qualifier = parsed_hash[:qualifier].to_s if parsed_hash[:qualifier]
         identifier.addendum = parsed_hash[:addendum].to_s if parsed_hash[:addendum]
         identifier.errata = parsed_hash[:errata].to_s if parsed_hash[:errata]
+        split_number_qualifier(identifier) unless identifier.qualifier
 
         # Set revision note
         if parsed_hash[:revision_note]
@@ -107,7 +108,23 @@ module Pubid
         identifier
       end
 
+      # "NC (CODE CASES)" -> number "NC", qualifier "CODE CASES". The
+      # storefront qualifier printed BEFORE the year ("ASME NC (Code
+      # Cases)-2021 Supp1") is swallowed by the grammar's number; the
+      # canonical identity carries it as `qualifier` ("ASME NC-2021
+      # (CODE CASES) Supp1"), which the renderer prints after the year.
+      # Splitting here normalizes the spelling in one parse (pubid#955);
+      # no attested ASME number carries a parenthesis.
+      NUMBER_QUALIFIER = /\A(.+?)\s*\(([^()]+)\)\z/
+
       private
+
+      def split_number_qualifier(identifier)
+        return unless (match = identifier.number.to_s.match(NUMBER_QUALIFIER))
+
+        identifier.number = match[1]
+        identifier.qualifier = match[2]
+      end
 
       # "B45.2-2018" -> ["B45.2", "2018"]; "B44-16" -> ["B44", "16"];
       # "B45.15-11:2011" -> ["B45.15-11", "2011"]; a designation with no year
