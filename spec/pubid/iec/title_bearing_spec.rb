@@ -97,10 +97,12 @@ RSpec.describe "IEC title-bearing publications (pubid#830)" do
       # checksum; re-vendor instead.
       # pubid-grammar#209 (the abbreviated consolidated-edition tail,
       # pubid#933) re-baked the artifact; re-vendored byte-identical.
+      # The residual-faces bake (pubid#919: the consolidated-edition range
+      # "Cons Ed 1-2" and the "60076-57:129" double part) re-baked it again.
       expect(envelope["source_hash"])
-        .to eq("a49f9e10b175c6674e02ce69c7953350f0266cb2bc8471e50af641d4abc100bd")
+        .to eq("29adfebc2ecb0cabd7f969aceddeaf9dfa45c34dd8c3a67ec13342cc1fb0c886")
       expect(envelope["checksum"])
-        .to eq("sha256:111337eccad7fc7fec3cbdc6fe6d28b9bd51af00afb0e9b6e41019d7dd0a07b8")
+        .to eq("sha256:04812c05ff9e7a7684e98819f274ebb8fa2a74e33b499922cd106fddd8de362d")
     end
 
     it "vendors the typed-stage table row grammar #184 added" do

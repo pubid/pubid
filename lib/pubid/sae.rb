@@ -5,9 +5,13 @@ module Pubid
   module Sae
     extend Pubid::PrefixesSupport
 
-    # Sole SAE publisher token (see the parser's `publisher` rule). Document
-    # types (AMS/AIR/ARP/AS/J/MA) follow the SAE prefix and are excluded.
-    PREFIXES = ["SAE"].freeze
+    # The SAE publisher token (see the parser's `publisher` rule), plus the
+    # one document type that also begins a reference on its own: the
+    # aerospace material specifications are cited without the SAE mark
+    # ("AMS 4365"), and sae.parg reads that bare face (pubid#938), so AMS is
+    # a leading token of a printed SAE identifier. The other document types
+    # (AIR/ARP/AS/J/MA) follow the SAE prefix and stay excluded.
+    PREFIXES = ["SAE", "AMS"].freeze
 
     autoload :Builder, "#{__dir__}/sae/builder"
     autoload :Components, "#{__dir__}/sae/components"

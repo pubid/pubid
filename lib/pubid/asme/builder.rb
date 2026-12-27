@@ -136,8 +136,10 @@ module Pubid
           designator_str = "BPVC"
 
           if bpvc_data[:special]
-            # BPVC COMPLETE CODE BIND
-            designator_str = "BPVC COMPLETE CODE BIND"
+            # The binder product, with or without the BIND word the
+            # catalogue prints after it (pubid#947): the captured face IS
+            # the designation.
+            designator_str = "BPVC#{bpvc_data[:special]}"
           elsif bpvc_data[:subdivision] && bpvc_data[:subdivision][:ssc_code]
             # BPVC.SSC.XI.II.V.IX pattern. The sections sit under `ssc_code`;
             # reading them one level up rendered every SSC id as "BPVC.SSC.".
