@@ -20,9 +20,10 @@ RSpec.describe "IEEE catalogue alias spellings" do
   end
 
   describe "the glued WD iteration tail" do
-    it "re-spells to the canonical draft face" do
+    it "re-spells to the canonical draft face in one parse" do
       id = Pubid::Ieee::Identifier.parse("ISO/IEC/IEEE P42010.WD4:2019(E)")
-      expect(id.to_s).to eq("ISO/IEC/IEEE P42010/D4, 2019")
+      expect(id.to_s).to eq("ISO/IEC/IEEE Draft P42010/D4, 2019")
+      expect(id.to_hash["draft"]).to eq("D4, 2019")
     end
   end
 

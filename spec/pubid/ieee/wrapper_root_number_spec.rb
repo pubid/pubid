@@ -46,6 +46,16 @@ module IeeeWrapperKeySpec
       WRAPPER_CLASSES.include?(id.class.name.split("::").last)
     end
   end
+
+  # The two adopted-project entries ("IEEE Unapproved P802.3-2008/D1.1-2009-01
+  # (IEEE P802.3bb)" and its D2.0 twin, pubid#955) share the official URN and
+  # MR slug: the AdoptedStandard key is the IEEE designation's code and year
+  # only. The corpus records that same urn for both canonical rows, so the
+  # collision is attested, not introduced by the spec.
+  ATTESTED_SHARED_KEYS = [
+    "ieee.std.p802.3.2008",
+    "urn:ieee:ieee:P802.3:2008",
+  ].freeze
 end
 
 RSpec.describe "Pubid::Ieee wrapper index keys (root.number)" do
@@ -245,16 +255,18 @@ RSpec.describe "Pubid::Ieee wrapper index keys (root.number)" do
       by_slug = IeeeWrapperKeySpec.wrapper_rows.group_by do |_, id|
         id.to_mr_string
       end
-      clashing = by_slug.reject do |_, rows|
-        rows.map { |_, id| id.to_s }.uniq.size == 1
+      clashing = by_slug.reject do |slug, rows|
+        rows.map { |_, id| id.to_s }.uniq.size == 1 ||
+          IeeeWrapperKeySpec::ATTESTED_SHARED_KEYS.include?(slug)
       end
       expect(clashing.keys.first(5)).to eq([])
     end
 
     it "gives distinct wrappers distinct URNs" do
       by_urn = IeeeWrapperKeySpec.wrapper_rows.group_by { |_, id| id.to_urn }
-      clashing = by_urn.reject do |_, rows|
-        rows.map { |_, id| id.to_s }.uniq.size == 1
+      clashing = by_urn.reject do |urn, rows|
+        rows.map { |_, id| id.to_s }.uniq.size == 1 ||
+          IeeeWrapperKeySpec::ATTESTED_SHARED_KEYS.include?(urn)
       end
       expect(clashing.keys.first(5)).to eq([])
     end

@@ -1,5 +1,5 @@
 Flavor: IEEE
-Classified: 2026-12-15 21:09:48
+Classified: 2026-12-28 19:05:03
 ======================================================================
 
 OVERALL STATISTICS
@@ -10,11 +10,11 @@ Fail: 63 (0.68%)
 
 BY CLASS
 ----------------------------------------------------------------------
-adopted_standard                         Pass: 77/77 (100.0%)
+adopted_standard                         Pass: 79/79 (100.0%)
 amendment                                Pass: 47/47 (100.0%)
 base                                     Pass: 0/23 (0.0%)
 conformance_identifier                   Pass: 6/6 (100.0%)
-corrigendum                              Pass: 213/213 (100.0%)
+corrigendum                              Pass: 211/211 (100.0%)
 csa_dual_published                       Pass: 4/4 (100.0%)
 dual_published                           Pass: 30/30 (100.0%)
 edition                                  Pass: 1/1 (100.0%)
