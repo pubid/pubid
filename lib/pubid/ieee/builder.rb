@@ -16,6 +16,10 @@ module Pubid
         "Jun" => "06", "Jul" => "07", "Aug" => "08", "Sep" => "09",
         "Oct" => "10", "Nov" => "11", "Dec" => "12",
       }.freeze
+      # The glued WD iteration spelling ("ISO/IEC/IEEE P42010.WD4:2019(E)"):
+      # UpdateCodes re-spells it to the ".YYYY/Dn" face; the builder folds
+      # its year back into the draft designator (pubid#955).
+      WD_ITERATION_FORM = /\.WD\d+(?:\.\d+)?:\d{4}\(E\)\z/i
       attr_accessor :original_input, :parser_input
       attr_reader :identifier_class
 
@@ -558,7 +562,29 @@ module Pubid
 
         identifier_class = determine_identifier_class(attributes)
         rename_supplement_keys(attributes)
+        fold_wd_iteration_year(attributes, identifier_class)
         identifier_class.new(**attributes)
+      end
+
+      # The glued WD iteration ("ISO/IEC/IEEE P42010.WD4:2019(E)"): UpdateCodes
+      # re-spells it to the ".YYYY/Dn" joint face, which parses to a project
+      # draft carrying `year` and a bare D-ordinal beside the draft-derived
+      # stage. The canonical identity — the plainer "P42010/D4, 2019"
+      # spelling's — folds the year into the draft designator ("D4, 2019")
+      # and carries neither year nor stage. Fold here so the spelling
+      # normalizes in one parse (pubid#955).
+      def fold_wd_iteration_year(attributes, identifier_class)
+        return unless identifier_class == Identifiers::ProjectDraftIdentifier
+        return unless original_input.to_s.match?(WD_ITERATION_FORM)
+
+        draft = attributes[:draft].to_s.delete_prefix("/")
+        return unless attributes[:year] && draft.match?(/\AD\d+(?:\.\d+)?\z/)
+
+        attributes[:draft] = "#{draft}, #{attributes[:year]}"
+        attributes.delete(:draft_obj)
+        attributes.delete(:year)
+        attributes.delete(:typed_stage)
+        attributes.delete(:type)
       end
 
       # Supplement wrappers (Corrigendum/Amendment/Conformance/Interpretation)
@@ -697,12 +723,40 @@ module Pubid
         base_hash = parsed_hash.reject { |key, _| key == :corrigendum }
         base = build_single_identifier(base_hash)
 
+        # The adopted-project corrigendum spelling ("IEEE Unapproved Draft Std
+        # P802.3-2008 (P802.3bb)/Cor 1/D1.1, Jan 2009"): UpdateCodes moves the
+        # parenthetical to the tail and the grammar binds it as the base's
+        # parenthetical_content. Its identity is the adopted standard its
+        # render re-parses to — the parenthetical names the adopted project
+        # draft and no corrigendum layer survives (pubid#955). Build that
+        # identity here so the spelling normalizes in one parse.
+        adopted = adopted_standard_from_parenthetical(base)
+        return adopted if adopted
+
         Identifiers::Corrigendum.new(
           base: base,
           number: cor_number,
           year: cor_year,
           month: cor_month,
         )
+      end
+
+      # Build the adopted-standard identity when a corrigendum's base carries
+      # a parenthetical naming a project draft (see build_flat_corrigendum).
+      # Returns nil when there is no such adoption.
+      def adopted_standard_from_parenthetical(base)
+        content = base.parenthetical_content if base.is_a?(Identifier)
+        return unless content && base.draft
+
+        adopted = Identifier.parse(content)
+        return unless adopted.is_a?(Identifiers::ProjectDraftIdentifier)
+
+        base.parenthetical_content = nil
+        Identifiers::AdoptedStandard.new(
+          ieee_identifier: base, adopted_identifiers: [adopted],
+        )
+      rescue StandardError
+        nil
       end
 
       # Build an interpretation from a FLAT parse tree — the trailing-date form,
