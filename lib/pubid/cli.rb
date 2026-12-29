@@ -66,7 +66,7 @@ module Pubid
         out.puts(USAGE)
         EXIT_OK
       when "-v", "--version", "version"
-        out.puts("pubid #{Pubid::VERSION}")
+        out.puts("pubid #{version}")
         EXIT_OK
       when "parse"
         run_parse(args, out, err)
@@ -83,6 +83,20 @@ module Pubid
         err.puts(USAGE)
         EXIT_UNKNOWN_FLAVOR
       end
+    end
+
+    # The gem version, from the activated gem spec when the gem is
+    # installed. `Pubid::VERSION` alone is not enough: `require "pubid"`
+    # does not load `pubid/version`, so the constant is undefined in an
+    # installed gem's executable (only Bundler's gemspec load defines it
+    # during development).
+    #
+    # @return [String]
+    def self.version
+      spec = Gem.loaded_specs["pubid"]
+      return spec.version.to_s if spec
+
+      defined?(Pubid::VERSION) ? Pubid::VERSION.to_s : "unknown"
     end
 
     # `pubid parse <identifier> [--flavor F] [--json]`

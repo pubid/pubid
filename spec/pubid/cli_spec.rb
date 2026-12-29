@@ -214,7 +214,14 @@ RSpec.describe Pubid::Cli do
       code, out, = run_cli(["--version"])
 
       expect(code).to eq(0)
-      expect(out.strip).to eq("pubid #{Pubid::VERSION}")
+      expect(out.strip).to eq("pubid #{described_class.version}")
+      expect(described_class.version).to match(/\A\d+\.\d+\.\d+/)
+    end
+
+    it "reads the version from the activated gem spec" do
+      spec_version = Gem.loaded_specs.fetch("pubid").version.to_s
+
+      expect(described_class.version).to eq(spec_version)
     end
 
     it "prints the usage with --help" do
