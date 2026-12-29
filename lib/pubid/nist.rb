@@ -135,8 +135,15 @@ module Pubid
     # @param abbr [String, Symbol] the abbreviation to find
     # @return [Pubid::Components::TypedStage, nil] the matching typed stage
     def self.locate_stage(abbr)
-      abbr_str = abbr.to_s.upcase
-      all_typed_stages.find { |s| s.abbr.any? { |a| a.to_s.upcase == abbr_str } }
+      store = Pubid::RactorSupport.store(self)
+      index = (store[:stage_abbr_index] ||= begin
+        idx = {}
+        all_typed_stages.each do |s|
+          s.abbr.each { |a| idx[a.to_s.upcase] ||= s }
+        end
+        idx
+      end)
+      index[abbr.to_s.upcase]
     end
   end
 end

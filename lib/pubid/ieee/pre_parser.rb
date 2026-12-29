@@ -51,6 +51,21 @@ module Pubid
       ].freeze
       private_constant :NON_ADOPTION_KEYWORDS
 
+      PUBLISHER_REGEXES = PUBLISHERS.map do |pub|
+        [/(?:^|\s)(#{Regexp.escape(pub)})(?:\s|\/)/, pub].freeze
+      end.freeze
+      private_constant :PUBLISHER_REGEXES
+
+      ADOPTION_PREFIX_ALTERNATION = ADOPTION_PREFIXES.join("|").freeze
+      ADOPTION_PART_RE = /\b(#{ADOPTION_PREFIX_ALTERNATION})\s/
+      ADOPTION_LEAD_RE = /^\s*(#{ADOPTION_PREFIX_ALTERNATION})\b/
+      STD_NUMBER_RE = /\bStd\s+\d+/
+      NON_ADOPTION_KEYWORD_RE =
+        /^\s*(#{NON_ADOPTION_KEYWORDS.join('|')})/i
+      private_constant :ADOPTION_PREFIX_ALTERNATION, :ADOPTION_PART_RE,
+                       :ADOPTION_LEAD_RE, :STD_NUMBER_RE,
+                       :NON_ADOPTION_KEYWORD_RE
+
       class << self
         # Run every preprocessing rule against +input+ and return a Result.
         def preprocess(input)
@@ -139,21 +154,20 @@ module Pubid
 
           return false if non_adoption_keyword?(adoption_part)
 
-          adoption_part.match?(/\b(#{ADOPTION_PREFIXES.join('|')})\s/) ||
-            adoption_part.match?(/^\s*(#{ADOPTION_PREFIXES.join('|')})\b/) ||
-            adoption_part.match?(/\bStd\s+\d+/)
+          adoption_part.match?(ADOPTION_PART_RE) ||
+            adoption_part.match?(ADOPTION_LEAD_RE) ||
+            adoption_part.match?(STD_NUMBER_RE)
         end
 
         def non_adoption_keyword?(adoption_part)
-          adoption_part.match?(/^\s*(#{NON_ADOPTION_KEYWORDS.join('|')})/i)
+          adoption_part.match?(NON_ADOPTION_KEYWORD_RE)
         end
 
         # Locate all positions where a known publisher appears at top level
         # (not nested inside parentheses).
         def publisher_positions(input)
           positions = []
-          PUBLISHERS.each do |pub|
-            regex = /(?:^|\s)(#{Regexp.escape(pub)})(?:\s|\/)/
+          PUBLISHER_REGEXES.each do |regex, pub|
             input.scan(regex) do
               match_pos = Regexp.last_match.begin(1)
               before_match = input[0...match_pos]
