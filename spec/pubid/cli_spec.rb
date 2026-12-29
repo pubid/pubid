@@ -242,9 +242,12 @@ RSpec.describe Pubid::Cli do
   describe "exe/pubid" do
     it "is an executable that hands ARGV to Pubid::Cli.run" do
       path = File.expand_path("../../exe/pubid", __dir__)
+      source = File.read(path)
 
-      expect(File.executable?(path)).to be(true)
-      expect(File.read(path)).to include("Pubid::Cli.run(ARGV)")
+      # Git on Windows does not carry the POSIX executable bit.
+      expect(File.executable?(path)).to be(true) unless Gem.win_platform?
+      expect(source).to start_with("#!/usr/bin/env ruby\n")
+      expect(source).to include("Pubid::Cli.run(ARGV)")
     end
   end
 end
