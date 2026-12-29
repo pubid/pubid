@@ -275,3 +275,7 @@ CEN/CLC/ETSI/TR 101551:2026
 EN 302 326-2 V2.2.1:2026
 # The implicit IEC adoption prints the bare EN face (pubid#874)
 EN 60065:2014
+
+# The catalogue source-designation tail (pubid#920): a parenthesised source
+# designation and the AS row mark, folded onto the adoption.
+CEN ISO/TS 15694 (ISO/TS 15694:2004) AS

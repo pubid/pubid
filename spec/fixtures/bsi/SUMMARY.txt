@@ -1,12 +1,12 @@
 Flavor: BSI
-Classified: 2026-12-26 19:42:54
+Classified: 2026-12-29 20:19:03
 ======================================================================
 
 OVERALL STATISTICS
 ----------------------------------------------------------------------
-Total: 1696
-Pass: 1647 (97.11%)
-Fail: 49 (2.89%)
+Total: 1704
+Pass: 1647 (96.65%)
+Fail: 57 (3.35%)
 
 BY CLASS
 ----------------------------------------------------------------------
@@ -36,5 +36,5 @@ supplement_document                      Pass: 33/33 (100.0%)
 supplementary_index                      Pass: 1/1 (100.0%)
 technical_specification                  Pass: 3/3 (100.0%)
 test_method                              Pass: 6/6 (100.0%)
-unknown                                  Pass: 0/49 (0.0%)
+unknown                                  Pass: 0/57 (0.0%)
 value_added_publication                  Pass: 6/6 (100.0%)

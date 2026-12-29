@@ -1,0 +1,5 @@
+# The asme.org store's BPVC subdivision spellings (pubid#916): the
+# verbose "Section VIII Div. 1" words and the dash-separated product-URL
+# spelling both normalize to the dotted catalogue designation.
+ASME BPVC Section VIII Div. 1:2023
+ASME BPVC-VIII-1:2023

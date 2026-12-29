@@ -1,0 +1,4 @@
+# NIST render-closure rows (pubid#954): the "/Upd<nn>-<edition>"
+# technical-note designation whose render used to move the edition inside
+# the number.
+NBS TN 7C/Upd89-1
