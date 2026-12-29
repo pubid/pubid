@@ -17,7 +17,7 @@ module Pubid
 
         builder = Builder.new
 
-        parsed = Pubid::Parg::Model.bound(:asme, str)
+        parsed = Pubid::Parg::Model.bound(:asme, Parser.normalize_input(str))
         builder.build(parsed)
       end
     end

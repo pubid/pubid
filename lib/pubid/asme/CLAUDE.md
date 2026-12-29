@@ -24,6 +24,10 @@ These notes were part of the root `CLAUDE.md`. Read them before you change `lib/
 
 **Not fixed, pre-existing:** `ASME PTC 1-2015` renders `ASME PTC1-2015` (the space before a PTC number is lost).
 
+## The BPVC subdivision printed in words or dashes (pubid#916)
+
+The asme.org store prints a BPVC subdivision as "ASME BPVC Section VIII Div. 1:2023", and the product URL as "BPVC-VIII-1" (dash-separated); the catalogue designation is dotted ("ASME BPVC.VIII.1-2023", the docidentifier relaton-data-asme records). `Parser.normalize_input` (wired into `Identifier.parse`, the `Parser.normalize_input` seam other flavors use) rewrites both to the dotted spell the baked grammar reads: the verbose form accepts `Section <roman>` with an optional `,? Div/.? n` (case-insensitive, the comma optional) and the dash form accepts `.` or `-` between the section and a **single-digit** division. The division is one digit on purpose — a two-digit `\d+` treats `ASME BPVC.I-2021` as section I division 20 and drops the year. The rewrite keeps whatever follows the subdivision (`:2023`, a parenthesised qualifier) and leaves `BPVC.I-2021`, `BPVC-CC-BPV`, `BPVC.III.1.NB` and `BPVC.VIII.1_ES` untouched. No grammar artifact changed — it is a normalizing parse, so the first parse lands on the catalogue identity (`to_hash` equal to `ASME BPVC.VIII.1-2023`). Locked by `spec/pubid/asme/bpvc_section_spec.rb`.
+
 ## Lane keys: the reaffirmation year
 
 The builder stringified the parse-tree Hash, so `ASME B1.1-2003 (R2008)`
