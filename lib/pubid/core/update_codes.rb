@@ -44,13 +44,28 @@ module Pubid
         #   UpdateCodes.apply("IEC 60285-/1:1989", :iec)
         #   # => "IEC 60285-1:1989"
         def apply(code, flavor)
-          codes = for_flavor(flavor)
-          return code if codes.nil? || codes.empty?
+          compiled = compiled_for_flavor(flavor)
+          return code if compiled.empty?
 
-          codes.each do |from, to|
-            code = code.gsub(compile_pattern(from), to.to_s)
+          compiled.each do |pattern, replacement|
+            code = code.gsub(pattern, replacement)
           end
           code
+        end
+
+        # The flavor's substitutions as [Regexp, replacement] pairs,
+        # compiled once per Ractor: the parse path applies them on every
+        # call, so rebuilding the Regexp per entry per call dominated the
+        # pre-parse cost.
+        #
+        # @param flavor [Symbol, String] flavor name
+        # @return [Array<Regexp, String>] the compiled substitution list
+        def compiled_for_flavor(flavor)
+          cache = (Ractor.current[COMPILED_SLOT] ||= {})
+          flavor_key = flavor.to_s.to_sym
+          cache[flavor_key] ||= (for_flavor(flavor_key) || {}).map do |from, to|
+            [compile_pattern(from), to.to_s]
+          end
         end
 
         # The lazy caches live in the CURRENT Ractor's local storage
@@ -60,6 +75,7 @@ module Pubid
         # Ractor — the main one included — memoizes its own copy.
         CACHE_SLOT = :pubid_update_codes_cache
         FLAVORS_SLOT = :pubid_update_codes_flavors
+        COMPILED_SLOT = :pubid_update_codes_compiled
 
         # Get the loaded update_codes hash for a flavor (cached per Ractor).
         #

@@ -98,6 +98,23 @@ RSpec.describe Pubid::Core::UpdateCodes do
     end
   end
 
+  describe ".compiled_for_flavor" do
+    it "returns the same compiled substitution list on repeated calls" do
+      first = described_class.compiled_for_flavor(:iso)
+      second = described_class.compiled_for_flavor("iso")
+      expect(first).to equal(second)
+      expect(first).not_to be_empty
+      first.each do |pattern, replacement|
+        expect(pattern).to be_a(Regexp)
+        expect(replacement).to be_a(String)
+      end
+    end
+
+    it "returns an empty list for flavors with no update_codes file" do
+      expect(described_class.compiled_for_flavor(:__missing__)).to eq([])
+    end
+  end
+
   describe ".for_flavor" do
     it "caches the loaded YAML so string and symbol keys hit one entry" do
       first = described_class.for_flavor(:iso)

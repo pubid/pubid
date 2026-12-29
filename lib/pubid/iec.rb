@@ -84,9 +84,15 @@ module Pubid
     end
 
     def self.locate_stage(abbr)
-      abbr_str = abbr.to_s.upcase
-      all_typed_stages.find { |s| s.abbr.any? { |a| a.to_s.upcase == abbr_str } } ||
-        all_project_stages.find { |s| s.abbr.any? { |a| a.to_s.upcase == abbr_str } }
+      store = Pubid::RactorSupport.store(self)
+      index = (store[:stage_abbr_index] ||= begin
+        idx = {}
+        (all_typed_stages + all_project_stages).each do |s|
+          s.abbr.each { |a| idx[a.to_s.upcase] ||= s }
+        end
+        idx
+      end)
+      index[abbr.to_s.upcase]
     end
 
     # Harmonized code -> typed stage ("99.60" -> is, "30.96" -> cd). The
