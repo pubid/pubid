@@ -52,3 +52,22 @@ SAE CPGM1_19LT5CORV:2018
 !SAE AMS C-9084:1999 (R2022)!SAE AMS-C-9084:1999 (R2022)
 !SAE AMS 5354G:2018 (R2023)!SAE AMS5354G:2018 (R2023)
 !SAE AIR 4918:1994 (R04)!SAE AIR4918:1994 (R04)
+
+# The pubid#941 residual forms: the MOBILUS harvest's SAE-native rows the
+# baked 0.3.0 grammar cannot segment, rewritten by the pre-parse
+# (Pubid::Sae::Identifier.preparse) to the canonical spelling it does.
+# The glued numeric series (MOBILUS product codes `SAE1007A`, the
+# storefront's `SAE 1007A:2024`), the AS Amendment Record tail
+# (`AS12810AR-6`, whose AR prints before the dash number) and the glued
+# ANSI Z26.1 joint spelling (`SAEJ3097/ANSIZ26.1_202604`).
+!SAE1007A!SAE SAE1007A
+!SAE1008A!SAE SAE1008A
+!SAE1010A!SAE SAE1010A
+!SAE1025!SAE SAE1025
+!SAE1026!SAE SAE1026
+!SAE6906A!SAE SAE6906A
+!SAE8579!SAE SAE8579
+!SAE 1007A:2024!SAE SAE1007A:2024
+SAE AS12810AR-6
+SAE AS12840AR-5
+!SAEJ3097/ANSIZ26.1_202604!SAE J3097Z26_202604

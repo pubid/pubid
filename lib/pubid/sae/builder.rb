@@ -92,10 +92,35 @@ module Pubid
         apply_programme_code(attrs, data)
         apply_material_part(attrs, data)
         apply_appendix(attrs, data)
-        apply_dash(attrs, type.abbr, data[:dash])
-        apply_supplement(attrs, data)
-        apply_tail(attrs, type.abbr, data[:tail], part: data[:part])
+        apply_series(attrs, type, data)
         apply_part(attrs, data)
+      end
+
+      # The segments between the appendix and the part: the dash number,
+      # the supplement and the tail — or an AS Amendment Record
+      # (AS12810AR-6), whose AR suffix prints before the dash number.
+      def apply_series(attrs, type, data)
+        if amendment_record?(type.abbr, data)
+          apply_amendment_record(attrs, data)
+        else
+          apply_dash(attrs, type.abbr, data[:dash])
+          apply_supplement(attrs, data)
+          apply_tail(attrs, type.abbr, data[:tail], part: data[:part])
+        end
+      end
+
+      # An AS Amendment Record (AS12810AR-6, AS12840AR-5): the AR suffix
+      # prints before the dash number, where the grammar's capture order
+      # (number, dash, tail) cannot reach. The pre-parse hands it over as
+      # AS12810-6AR; put the printed order back — number "12810AR-6", which
+      # the renderer prints verbatim, so the designation is its own fixed
+      # point and every record keeps its own index bucket.
+      def amendment_record?(abbr, data)
+        abbr == "AS" && data[:tail].to_s == "AR" && data[:dash]
+      end
+
+      def apply_amendment_record(attrs, data)
+        attrs[:number] += "#{data[:tail]}-#{data[:dash]}"
       end
 
       # The family token as one spelling. AMS and MA print their sub-family
