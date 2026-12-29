@@ -4,37 +4,40 @@ require "spec_helper"
 
 # The three attested spellings that reached their canonical identity only in
 # a second parse/render round (pubid#955). Each now normalizes in ONE parse,
-# exactly as the corpus canonical row expects.
+# exactly as the corpus canonical row expects. (The two `(P802.3bb)` rows are
+# corrigenda — pubid#963 reversed the brief adopted-standard reading: the
+# document is IEEE's Corrigendum 1 and its render re-parses to the same
+# Corrigendum.)
 RSpec.describe "IEEE one-shot normalization (pubid#955)" do
-  describe "an adopted-project corrigendum spelling" do
+  describe "a parenthetical-project corrigendum spelling" do
     {
       "IEEE Unapproved Draft Std P802.3-2008 (P802.3bb)/" \
       "Cor 1/D1.1, Jan 2009" => {
-        human: "IEEE Unapproved P802.3-2008/D1.1-2009-01 (IEEE P802.3bb)",
+        human: "IEEE Unapproved P802.3-2008/D1.1-2009-01 " \
+               "(IEEE P802.3bb)/Cor. 1",
         draft: "D1.1-2009-01",
       },
       "IEEE Unapproved Draft Std P802.3-2008 (P802.3bb)/" \
       "Cor 1/D2.0, Jul 2009" => {
-        human: "IEEE Unapproved P802.3-2008/D2.0-2009-07 (IEEE P802.3bb)",
+        human: "IEEE Unapproved P802.3-2008/D2.0-2009-07 " \
+               "(IEEE P802.3bb)/Cor. 1",
         draft: "D2.0-2009-07",
       },
     }.each do |spelling, expected|
       context "for #{spelling.inspect}" do
         let(:id) { Pubid::Ieee.parse(spelling) }
 
-        it "builds the adopted-standard identity" do
-          expect(id).to be_a(Pubid::Ieee::Identifiers::AdoptedStandard)
-          expect(id.ieee_identifier).to be_a(Pubid::Ieee::Identifiers::Standard)
-          expect(id.ieee_identifier.to_hash["draft"]).to eq(expected[:draft])
-          expect(id.ieee_identifier.parenthetical_content).to be_nil
-          expect(id.adopted_identifiers.first)
-            .to be_a(Pubid::Ieee::Identifiers::ProjectDraftIdentifier)
-          expect(id.adopted_identifiers.first.to_s).to eq("IEEE P802.3bb")
+        it "builds the corrigendum identity" do
+          expect(id).to be_a(Pubid::Ieee::Identifiers::Corrigendum)
+          expect(id.number).to eq("1")
+          expect(id.base).to be_a(Pubid::Ieee::Identifiers::Standard)
+          expect(id.base.to_hash["draft"]).to eq(expected[:draft])
+          expect(id.base.parenthetical_content).to eq("IEEE P802.3bb")
         end
 
         it "renders the canonical human in one parse" do
           expect(id.to_s).to eq(expected[:human])
-          expect(id.to_urn).to eq("urn:ieee:ieee:P802.3:2008")
+          expect(id.to_urn).to eq("urn:ieee:ieee:2008")
         end
 
         it "equals the canonical human's identity" do

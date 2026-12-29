@@ -159,6 +159,16 @@ module Pubid
           end
         end
 
+        # The corrigendum suffix rides after the base's parenthetical in the
+        # rendered face ("IEEE Unapproved P802.3-2008/D2.0-2009-07
+        # (IEEE P802.3bb)/Cor. 1"): the grammar reads a parenthetical as the
+        # base's parenthetical_content only after the corrigendum clause, so
+        # re-spell the suffix before it — the shape the raw spelling's
+        # UpdateCodes rewrite already produces (pubid#963).
+        cleaned = cleaned.gsub(
+          %r{\s*(\([^()]+\))\s*(/Cor(?:rigendum|\.)?\s*\d[^()]*)\z}, '\2 \1'
+        )
+
         # NEW Phase 1: Fix number spacing issues (e.g., "C57.1 2.25" → "C57.12.25")
         # This handles cases where a space appears in the middle of a number
         cleaned = cleaned.gsub(/(\d+\.\d+)\s+(\d+\.)/, '\1\2')

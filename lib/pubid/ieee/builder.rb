@@ -723,40 +723,12 @@ module Pubid
         base_hash = parsed_hash.reject { |key, _| key == :corrigendum }
         base = build_single_identifier(base_hash)
 
-        # The adopted-project corrigendum spelling ("IEEE Unapproved Draft Std
-        # P802.3-2008 (P802.3bb)/Cor 1/D1.1, Jan 2009"): UpdateCodes moves the
-        # parenthetical to the tail and the grammar binds it as the base's
-        # parenthetical_content. Its identity is the adopted standard its
-        # render re-parses to — the parenthetical names the adopted project
-        # draft and no corrigendum layer survives (pubid#955). Build that
-        # identity here so the spelling normalizes in one parse.
-        adopted = adopted_standard_from_parenthetical(base)
-        return adopted if adopted
-
         Identifiers::Corrigendum.new(
           base: base,
           number: cor_number,
           year: cor_year,
           month: cor_month,
         )
-      end
-
-      # Build the adopted-standard identity when a corrigendum's base carries
-      # a parenthetical naming a project draft (see build_flat_corrigendum).
-      # Returns nil when there is no such adoption.
-      def adopted_standard_from_parenthetical(base)
-        content = base.parenthetical_content if base.is_a?(Identifier)
-        return unless content && base.draft
-
-        adopted = Identifier.parse(content)
-        return unless adopted.is_a?(Identifiers::ProjectDraftIdentifier)
-
-        base.parenthetical_content = nil
-        Identifiers::AdoptedStandard.new(
-          ieee_identifier: base, adopted_identifiers: [adopted],
-        )
-      rescue StandardError
-        nil
       end
 
       # Build an interpretation from a FLAT parse tree — the trailing-date form,
@@ -1772,8 +1744,11 @@ module Pubid
         # The parser sees the NORMALIZED spelling: a rewrite that moves
         # the project P behind a re-spelled type word ("IEEE
         # PC37.30.2/D03 Rev 8" -> "IEEE Draft PC37.30.2Rev8/D03") must
-        # not be re-read as a project marker from the raw input.
-        if !type_value && parser_input&.match?(/IEEE\s+P/)
+        # not be re-read as a project marker from the raw input. A
+        # parenthetical names another document ("… (IEEE P802.3bb)/Cor. 1"),
+        # not this identifier's project marker, so it is not consulted.
+        if !type_value &&
+           parser_input&.gsub(/\([^)]*\)/, "")&.match?(/IEEE\s+P/)
           type_value = "P"
         end
 
