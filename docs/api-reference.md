@@ -831,6 +831,9 @@ Hook for flavors whose identity includes a volume discriminator — ECMA-269
 ### `publisher_prefixes`
 
 The publisher tokens this identifier's human rendering can start with,
+### `reaffirmation_year`
+
+The printed reaffirmation marker "(Rnn)" ("ISO 1628-5:1998 (R07)",
 ### `related_to?(other)`
 
 Any relational predicate holds.
