@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# Regression specs for the three Pubid::Bsi gaps required by relaton-bsi:
+# Regression specs for Pubid::Bsi gaps required by relaton-bsi:
 #   1. amendment given without its own year (e.g. "...+A2")
 #   2. case-insensitive "Expert commentary" suffix
 #   3. exclude(:date) actually dropping the publication date (rendering + eq)
@@ -82,6 +82,33 @@ RSpec.describe "Pubid::Bsi parse gaps" do
       flex = parse("BSI Flex 1885 v3.0:2023")
       expect(flex).to be_a(Pubid::Bsi::Identifiers::Flex)
       expect(flex.exclude(:date).to_s).not_to include("2023")
+    end
+  end
+
+  describe "slash supplement of a bare foreign designation" do
+    {
+      "IEC 62841-4-1:2017/AMD1:2024" => Pubid::Iec,
+      "IEC 60079-0:2017/COR1:2020" => Pubid::Iec,
+      "IEC 62841-2-3:2020/AMD1:2024/COR1:2024" => Pubid::Iec,
+      "CISPR 11:2015/AMD1:2016" => Pubid::Iec,
+      "ISO 9001:2015/AMD1:2024" => Pubid::Iso,
+      "ISO/IEC 7816-3:2006/COR1:2010" => Pubid::Iso,
+    }.each do |input, flavor|
+      it "parses #{input.inspect} as #{flavor} does" do
+        id = parse(input)
+        native = flavor.parse(input)
+        expect(id).to be_a(native.class)
+        expect(id.to_s).to eq(native.to_s)
+        expect(id.to_hash).to eq(native.to_hash)
+      end
+    end
+
+    ["BS ISO 5593:1997/A1:2007", "BS EN 13250:2000+A1:2005"].each do |input|
+      it "keeps the supplement of #{input.inspect} on the BSI wrapper" do
+        id = parse(input)
+        expect(id).to be_a(Pubid::Bsi::Identifiers::ConsolidatedIdentifier)
+        expect(id.to_s).to eq(input)
+      end
     end
   end
 end
