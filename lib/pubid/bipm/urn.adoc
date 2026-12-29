@@ -61,7 +61,12 @@ Corpus: 90 of 90 pass ids parse.
 | `pubid:bipm:si-brochure` | `sb` | number | 5 | `BIPM SI Brochure 9e v3.01 (2019/2024, E)`
 |===
 
-Atoms, canonical order: `part-` (`part`), `issue-` (`issue`), `year-` (`year`, int), `ed-` (`edition`), `v-` (`version`), `appendix-` (`appendix`), `annex-` (`annex`), `lang-` (`language`), `article-` (`article`), `form-` (`form`), `group-` (`group`), `guidekind-` (`guide_kind`), `mepcode-` (`mep_code`), `reportcode-` (`report_code`), `typecode-` (`type_code`), `variant-` (`variant`), `years-` (`years`).
+Atoms, canonical order: `part-` (`part`), `subpart-` (`subpart`), `issue-` (`issue`), `year-` (`year`, int), `ed-` (`edition`), `v-` (`version`), `appendix-` (`appendix`), `annex-` (`annex`), `lang-` (`language`), `article-` (`article`), `form-` (`form`), `group-` (`group`), `guidekind-` (`guide_kind`), `mepcode-` (`mep_code`), `reportcode-` (`report_code`), `typecode-` (`type_code`), `variant-` (`variant`), `years-` (`years`).
+
+`subpart` is the standoc bibdata structured-identifier component (issue
+#960): an identifier composed from the four structured components carries
+it beside `part`; a parsed identifier never sets it, so no landed URN
+moves.
 
 *Landed (issue #670) as drafted*, with the years Integer atoms
 (`year-2012`). A committee document with no number (`CGPM DECL (1889)`)

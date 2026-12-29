@@ -33,3 +33,32 @@ atoms carry it (`urn:pubid:bipm:cd:year-1889:group-CGPM:typecode-DECL`).
   of every committee document and guide (`CIPM DECN 101-1 (2012)` → `CIPM DECN
   (all parts)`). `#number_derived_from_any?` now clears it only when the receiver
   has a value in one of the excluded `NUMBER_SOURCE_ATTRIBUTES`.
+
+- **Standoc bibdata structured identifier (`subpart` + `annexid`, issue #960)**:
+  the BIPM standoc bibdata `<structuredidentifier>` names four components —
+  `<appendix>3</appendix> <annexid>4</annexid> <part>5</part> <subpart>6</subpart>`
+  — which with the base docnumber "2" compose the document identifier
+  `BIPM 2-5-6 A3.4`: part/subpart as the dash forms of the number, appendix
+  and annexid as the `A<n>.<m>` complement. Two names had no counterpart on
+  `Pubid::Bipm::Identifier`: **`annexid`** is an accessor alias of the `annex`
+  attribute (`#annexid`/`#annexid=`, and the constructor accepts `annexid:` —
+  `normalize_init_attributes` folds it into `annex` before the base
+  unknown-key check, so the serialized key stays `annex`), and **`subpart`**
+  is the inherited `:string` attribute mapped into BIPM's `key_value`
+  serialization (`map "subpart", to: :subpart`) and placed in the pubid URN
+  schema (`atom "subpart", "subpart"`, right after `part`, so `to_pubid_urn`
+  does not raise on the new key). The mapping itself is the pair
+  `Pubid::Bipm::Identifier.from_structured_identifier(docnumber:, **components)`
+  — composes `number` as `[docnumber, part, subpart].compact.join("-")` (the
+  dash forms), records `appendix`/`annex`/`part`/`subpart` (group defaults to
+  the BIPM publisher; any other CommitteeDocument attribute — `type_code:`,
+  `year:`, `language:`, `form:` — may be passed) and renders `BIPM 2-5-6 A3.4`;
+  and `#structured_identifier`, which reads `{docnumber:, appendix:, annexid:,
+  part:, subpart:}` back (nil values omitted; `docnumber` is `number` minus
+  the recorded part/subpart dash suffix). **Lossless where the components are
+  recorded; parsed identifiers are not re-split** — the parsed dash number
+  stays whole (`CIPM DECN 111-10-2` → number `111-10-2`, and `101-1` is ONE
+  docnumber, not part 1 of 101, per the guide's own "`111-2` is the identifier
+  of session II of the 111th meeting"), so a parsed identifier emits no
+  `part`/`subpart` keys and no landed `to_hash`/`to_pubid_urn` moves
+  (serialized shape pinned by `spec/pubid/bipm/structured_identifier_spec.rb`).
