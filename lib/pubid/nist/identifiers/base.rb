@@ -725,7 +725,9 @@ module Pubid
         # Use edition component properly (e2, e2021, r5, -3)
         # NO space before edition when number present (per NIST spec)
         # Only add space for bare edition (no number case) or if original_prefix has specific format
-        if edition
+        # A dash edition with an update renders after the update instead
+        # (see deferred_dash_edition? below).
+        if edition && !deferred_dash_edition?
           if edition.original_prefix && !edition.original_prefix.empty?
             # original_prefix includes the full prefix (e.g., " Rev. " for verbose format)
             result += edition.to_s
@@ -777,6 +779,11 @@ module Pubid
           result += "-upd#{update}"
         end
 
+        # A historical dash edition ("-N") deferred from the edition slot:
+        # the grammar reads the "-N" after the update, not after the
+        # number, so it re-parses to the same edition (pubid#954).
+        result += edition.to_s if deferred_dash_edition?
+
         # Add draft - render as {N}pd if draft_number present
         if draft_number
           result += " #{draft_number}pd"
@@ -798,6 +805,17 @@ module Pubid
         end
 
         result
+      end
+
+      # A historical dash edition ("-1") glued to the number reads back as
+      # part of the report number ("NBS TN 7C-1" → number "7C-1"), not as
+      # an edition — so with an update also present the render/parse
+      # closure breaks. The grammar reads the "-N" after the update
+      # ("NBS TN 7C/Upd89-1"), so render it there instead (pubid#954).
+      def deferred_dash_edition?
+        edition && edition.type == "-" &&
+          edition.additional_text.to_s.empty? &&
+          (update_component || update)
       end
 
       def to_mr_style
