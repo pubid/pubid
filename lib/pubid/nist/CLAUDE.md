@@ -300,3 +300,19 @@ Read this before you change `lib/pubid/nist/` or `spec/pubid/nist/`. The root
   Out of scope: `data/nist/update_codes.yaml` maps
   `NIST.hb.150-1-2017` to `NIST.HB.105-1r2017`, a 150 handbook to 105.
   Locked by `spec/pubid/nist/identifiers/handbook_spec.rb`.
+
+- **A dash (historical) edition with an update renders AFTER the update
+  (pubid#954).** `edition_historical` is a single-digit `-N` suffix
+  (`NIST SP 800-63A-4`). Glued to the number it reads back as part of the
+  report number (`NBS TN 7C-1` is the number `7C-1`), so
+  `Nist.parse("NBS TN 7C/Upd89-1")` (number 7, part C, edition `-1`,
+  update 89) used to render `NBS TN 7C-1/Upd89`, whose re-parse lost the
+  part and edition — a render/parse closure break found by the pubid-rs
+  `mutation_never_panics` property. The grammar reads the `-N` after the
+  update instead, so `append_short_components` defers the dash edition
+  past `update_component` (`deferred_dash_edition?`);
+  `NBS TN 7C/Upd89-1` is the canonical face and a fixed point. Only
+  dash editions without `additional_text` and with an update defer —
+  `NIST SP 800-63A-4` (part letter separates), `NIST SP 800-53r4/Upd3-2015`
+  (revision) and `NBS CIRC 15-April1909/Upd1` (month-year) are unchanged.
+  Locked by `spec/pubid/nist/tn_dash_edition_update_closure_spec.rb`.
