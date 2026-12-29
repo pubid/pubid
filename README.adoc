@@ -30,6 +30,43 @@ id.to_s  # => "ISO 9001:2015/Amd 1:2020"
 id.to_urn  # => "urn:iso:std:iso:9001:amd:1:2020:v1"
 ----
 
+== Command line
+
+The gem installs a `pubid` command (`exe/pubid`) with the same parse, URN,
+detection and batch surfaces as the library:
+
+[source,shell]
+----
+# Parse one identifier: the canonical human form, the URN and the hash
+pubid parse "ISO 9001:2015"
+
+# The machine-readable report (JSON)
+pubid parse "ISO 9001:2015" --json
+
+# Parse through one flavor only
+pubid parse "ISO 9001:2015" --flavor iso
+
+# The URN form
+pubid urn "ISO 9001:2015"
+
+# The flavors that accept the identifier
+pubid detect "ISO 9001:2015"
+
+# The registered flavors
+pubid flavors
+
+# JSONL stream in, one JSON verdict per row out
+printf '{"id":"a","input":"ISO 9001:2015","flavor":"iso"}\n' | pubid batch
+----
+
+`batch` reads `{"id","input","flavor"}` rows (the flavor is optional: without
+it the row goes through `Pubid.parse` auto-detection) and writes
+`{"id":…,"ok":true,"report":{…}}` or `{"id":…,"ok":false}` per line.
+
+Exit codes: `0` parse_ok, `1` invalid (the flavor rejected the input, or `urn`
+named a flavor that emits no URN for the identifier), `2` unknown flavor or
+usage error.
+
 == Overview
 
 The PubID project promotes the use of interoperable identifiers across various

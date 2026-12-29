@@ -22,6 +22,7 @@ module Pubid
   autoload :Schema, "pubid/schema"
   autoload :Conformance, "pubid/conformance"
   autoload :Parg, "pubid/parg"
+  autoload :Cli, "pubid/cli"
   # Upper bound on the length of an identifier string accepted by any +parse+
   # entry point. Real-world standards identifiers are well under 200 characters;
   # this limit exists purely to keep pathological, attacker-controlled inputs
