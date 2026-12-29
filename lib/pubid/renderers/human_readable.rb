@@ -9,6 +9,7 @@ module Pubid
         parts = []
         parts << render_publisher_and_stage(context)
         parts << render_number_portion(context)
+        parts << render_reaffirmation_portion
         parts << render_edition_portion(context) if with_edition
         result = parts.compact.join(" ")
         result << render_language_portion(context, with_edition: with_edition)
@@ -16,6 +17,16 @@ module Pubid
       end
 
       private
+
+      # The printed reaffirmation marker after the date and before the
+      # edition ("ISO 10086-1:2000 (R05) Ed 1"). Only the flavors that model
+      # one (ISO, BSI) carry the value; the base reader answers nil.
+      def render_reaffirmation_portion
+        year = @id.reaffirmation_year
+        return if year.nil? || year.to_s.empty?
+
+        "(R#{year})"
+      end
 
       def render_publisher_and_stage(context)
         ann = context.annotated

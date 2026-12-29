@@ -9,6 +9,45 @@ module Pubid
     class Normalizer
       DAD_PATTERN = /^(.+?)\/(F?DAD)\s+(\d+)(?::(\d{4}))?$/
 
+      # ---- The reseller print tails (issue #918) -------------------------
+
+      # "(R07)" / "(R2004)" reaffirmation tail, with the edition it can
+      # follow or be followed by ("ISO 10086-1:2000 (R05) Ed 1",
+      # "ISO 15605:2000 Ed 1 (R10)", "ISO/IEC GUIDE28:2004 (R10)Ed 2").
+      # The digits are the printed ones, kept verbatim (the BSI precedent).
+      REAFFIRMATION_PATTERN = %r{
+        \A(?<base>.+?)\s*\(R(?<year>\d{2}|\d{4})\)\s*
+        (?<tail>(?:Ed\.?|ED|Edition)\s*\d+)?\s*\z
+      }x
+
+      # The consolidated-amendment tail: "+A1:2017" (the reseller's
+      # abbreviation of the IEC "+AMD1:2017" convention), one or more
+      # layers; "+AMD1:2017" and "+C1:2018" are accepted beside it.
+      CONSOLIDATED_PATTERN = %r{
+        \A(?<base>.+?)(?<tail>(?:\+[AC](?:MD|OR)?\s*\d+(?::\d{4})?)+)\z
+      }x
+
+      # The reseller's space-attached supplement chain with a parenthesised
+      # month/year: "ISO/IEC 14443-2 AMD 1 CORR 1 (11/07)" and
+      # "ISO/IEC Guide 98-3 SUPP1 (11/08)". The chain tokens map onto the
+      # grammar's supplement abbreviations (AMD -> Amd, CORR -> Cor,
+      # SUPP -> Suppl) and the half-date onto the month+year date the
+      # grammar already reads.
+      HALF_DATE_CHAIN_PATTERN = %r{
+        \A(?<base>.+?)\s+
+        (?<chain>(?:(?:AMD|CORR|COR|SUPP|SUP|ADD)\s*\d+\s*)+)
+        \( (?<month>0[1-9]|1[0-2]) / (?<year>\d{2}) \)\s*\z
+      }xi
+
+      CHAIN_TOKENS = {
+        "AMD" => "Amd",
+        "CORR" => "Cor",
+        "COR" => "Cor",
+        "SUPP" => "Suppl",
+        "SUP" => "Suppl",
+        "ADD" => "Add",
+      }.freeze
+
       class << self
         # Apply all normalizations to an identifier string and return the
         # parsed identifier object.
@@ -18,13 +57,78 @@ module Pubid
           if (match = identifier.match(DAD_PATTERN))
             parse_dad_pattern(match)
           else
-            normalized = Core::UpdateCodes.apply(identifier, :iso)
-            normalized = normalize_cyrillic(normalized)
-            parse_with_builder(normalized)
+            parse_with_tail_patterns(identifier)
           end
         end
 
         private
+
+        # The reseller print tails (issue #918) ahead of the ordinary route.
+        def parse_with_tail_patterns(identifier)
+          if (match = identifier.match(REAFFIRMATION_PATTERN))
+            parse_reaffirmed(match)
+          elsif (match = identifier.match(CONSOLIDATED_PATTERN))
+            parse_consolidated(match)
+          elsif (match = identifier.match(HALF_DATE_CHAIN_PATTERN))
+            parse_half_date_chain(match)
+          else
+            parse_with_normalizations(identifier)
+          end
+        end
+
+        # The ordinary route: update codes, Cyrillic decode, then the
+        # baked grammar and the builder.
+        def parse_with_normalizations(identifier)
+          normalized = Core::UpdateCodes.apply(identifier, :iso)
+          normalized = normalize_cyrillic(normalized)
+          parse_with_builder(normalized)
+        end
+
+        # "(R07)": parse the designation without the marker, then carry the
+        # printed digits on the `reaffirmation_year` attribute.
+        def parse_reaffirmed(match)
+          base = match[:base].strip
+          tail = match[:tail].to_s.strip
+          string = tail.empty? ? base : "#{base} #{tail}"
+          identifier = parse_with_normalizations(string)
+          identifier.reaffirmation_year = match[:year]
+          identifier
+        end
+
+        # "+A1:2017": parse the base designation, then build the
+        # consolidated identifier from the base member and the amendment /
+        # corrigendum members the tail names.
+        def parse_consolidated(match)
+          base = parse_with_normalizations(match[:base].strip)
+          members = match[:tail].scan(/\+([AC])(?:MD|OR)?\s*(\d+)(?::(\d{4}))?/)
+            .map do |kind, number, year|
+            klass = kind == "A" ? Identifiers::Amendment : Identifiers::Corrigendum
+            date = Pubid::Components::Date.new(year: year) if year
+            klass.new(number: number, date: date)
+          end
+
+          Identifiers::ConsolidatedIdentifier.new(identifiers: [base] + members)
+        end
+
+        # "ISO/IEC 14443-2 AMD 1 CORR 1 (11/07)": rewrite the space-attached
+        # chain as the grammar's slash chain and the half-date as the
+        # grammar's month+year date, then parse the canonical form.
+        def parse_half_date_chain(match)
+          chain = match[:chain].scan(/(AMD|CORR|COR|SUPP|SUP|ADD)\s*(\d+)/i)
+            .map do |token, number|
+            "#{CHAIN_TOKENS.fetch(token.upcase)} #{number}"
+          end.join("/")
+          year = expand_two_digit_year(match[:year])
+          normalized = "#{match[:base].strip}/#{chain}:#{year}-#{match[:month]}"
+          parse_with_normalizations(normalized)
+        end
+
+        # A two-digit year in the reseller's "(MM/YY)" print: 00-30 are the
+        # 2000s (the current catalogue's span), 31-99 the 1900s.
+        def expand_two_digit_year(year)
+          yy = year.to_i
+          (yy <= 30 ? 2000 : 1900) + yy
+        end
 
         def parse_with_builder(string)
           parsed = Pubid::Parg::Model.bound(:iso, string)

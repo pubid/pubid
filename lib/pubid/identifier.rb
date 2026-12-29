@@ -900,6 +900,16 @@ module Pubid
       self
     end
 
+    # The printed reaffirmation marker "(Rnn)" ("ISO 1628-5:1998 (R07)",
+    # "BS 499-2C:1999 (R12)"). Only the flavors that model one (ISO, BSI)
+    # declare the `reaffirmation_year` attribute; every other flavor answers
+    # nil so the shared human renderer can ask without a type check.
+    #
+    # @return [String, nil]
+    def reaffirmation_year
+      nil
+    end
+
     # Unified render — delegates to format registry
     def render(format: :human, **opts)
       registry = self.class.format_registry

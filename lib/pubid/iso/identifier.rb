@@ -71,6 +71,17 @@ module Pubid
       attribute :part, :string
       attribute :subpart, :string
 
+      # The printed reaffirmation marker "(Rnn)" the BSI catalogue appends
+      # ("ISO 1628-5:1998 (R07)", "ISO 10086-1:2000 (R05) Ed 1") — the
+      # printed digits kept verbatim, the BSI precedence (pubid#912). The
+      # marker is identity: a reaffirmed document is a different publication
+      # state, and the set is an atom in the pubid-scheme URN (`reaffirm-`).
+      attribute :reaffirmation_year, :string
+
+      def self.reaffirmation_attributes
+        %i[reaffirmation_year]
+      end
+
       # Polymorphic type map for lutaml::Model key_value serialization
       # Maps polymorphic_name → class name for deserialization
       # Validated by spec to stay in sync with identifier_types
@@ -94,6 +105,7 @@ module Pubid
         "pubid:iso:tc-document" => "Pubid::Iso::Identifiers::TcDocument",
         "pubid:iso:technology-trends-assessments" => "Pubid::Iso::Identifiers::TechnologyTrendsAssessments",
         "pubid:iso:bundled-identifier" => "Pubid::Iso::BundledIdentifier",
+        "pubid:iso:consolidated-identifier" => "Pubid::Iso::Identifiers::ConsolidatedIdentifier",
       }.freeze
 
       # BundledIdentifier lives outside Pubid::Iso::Identifiers but carries a
@@ -148,6 +160,9 @@ module Pubid
         # The document graph (issue #806): the amendment edge toward its
         # base. Polymorphic nested identifiers, omitted when empty.
         map "relations", to: :relations
+        # The printed reaffirmation digits ("(R07)" of "ISO 1628-5:1998
+        # (R07)"), omitted when absent.
+        map "reaffirmation_year", to: :reaffirmation_year
       end
 
       # Serialize typed_stage as just its unique code (e.g. "is", "dis",

@@ -275,3 +275,44 @@
   `tests/iso/tc_document.yaml` rows.
 
 - **The amendment states its `amends` edge (issue #806)**: `Identifiers::Amendment#derive_relations` turns the `base` attribute into a `Components::Relation` edge (`amends` → base) on the additive `relations` wire key — the ISO amendment reference made first-class. Corrigenda state no edge (no attested verb). The wire key needs the `map "relations"` in the top-class `key_value` block (ISO enumerates its maps), the `edges-` atom in the URN schema, and equality skips `relations`, so stored rows and parsed faces stay one document to a search.
+
+- **The reseller print tails (issue #918): the "(Rnn)" reaffirmation, the
+  space-attached "(MM/YY)" chain and the "+A<n>:<year>" consolidated
+  amendment parse.** All three are pre-parse normalizations in
+  `Normalizer` — no grammar or artifact change.
+  * `(Rnn)` — `REAFFIRMATION_PATTERN` strips the marker (the edition can
+    sit either side: "ISO 10086-1:2000 (R05) Ed 1", "ISO 15605:2000
+    Ed 1 (R10)", "ISO/IEC GUIDE28:2004 (R10)Ed 2"), parses the
+    designation and sets the new `reaffirmation_year` attribute (declared
+    on the top-class `Identifier`; `reaffirmation_attributes`;
+    serialized key `reaffirmation_year`; URN atom `reaffirm-`, placed
+    last). Identity-bearing (a reaffirmed document is not its bare twin);
+    `exclude(:year)` clears it. The shared `Renderers::HumanReadable`
+    prints " (Rnn)" after the date and before the edition — the base
+    `Identifier#reaffirmation_year` reader answers nil for flavors without
+    one (BSI also declares the attribute, but has its own renderer).
+  * `(MM/YY)` chain — `HALF_DATE_CHAIN_PATTERN` rewrites e.g. "ISO/IEC
+    14443-2 AMD 1 CORR 1 (11/07)" and "ISO/IEC Guide 98-3 SUPP1 (11/08)"
+    onto the grammar's slash chain with a month+year date (`…/Amd 1/Cor
+    1:2007-11`, `…/Suppl 1:2008-11`): the date rides the existing `date`
+    component's `month` (no new facet), and the two-digit year expands
+    00-30→2000s, 31-99→1900s.
+  * `+A<n>:<year>` — `CONSOLIDATED_PATTERN` parses the base and builds
+    `Identifiers::ConsolidatedIdentifier` (the IEC/BSI/CEN shape: members
+    in `identifiers`, base first then `Amendment`/`Corrigendum` members
+    without `base`; the `ConsolidatedEdge` gives the `consolidates` edge;
+    delegated readers `publisher`/`copublishers`/`number`/`part`/
+    `subpart`/`date`/`typed_stage`/`stage` with the inherited converters
+    no-op'd — the `DelegatedFieldSuppression` shape;
+    `drop_supplements`/`root`/`base_document`; MR
+    `_plus-amd.1.2017`; canonical `+AMD1:2017` render). Registered in
+    `ISO_TYPE_MAP` (and `self.type` keeps `build_type_map` in step); the
+    URN schema gains `type … "consol", core: []` with `ids-`, and the
+    generator emits the official `…:amd:1:2017:v1` chain (same as the
+    slash form). The 6 pure-ISO BSI rows parse through both
+    `Pubid::Iso.parse` and `Pubid.parse`; the 44 ISO/IEC rows parse
+    through `Pubid::Iso.parse` too while `Pubid.parse` still routes them
+    to IEC (unchanged). Locked by
+    `spec/pubid/iso/reaffirmation_spec.rb`,
+    `spec/pubid/iso/half_date_chain_spec.rb` and
+    `spec/pubid/iso/consolidated_amendment_spec.rb`.
