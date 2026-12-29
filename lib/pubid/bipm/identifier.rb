@@ -87,6 +87,10 @@ module Pubid
       attribute :guide_kind, :string
       # Full-content "Appendix N [Annex N] Part N.M" tail shared by MEP + guide
       # primary-docidentifier forms (nil for the bare short docnumber spelling).
+      # The same attributes carry the standoc bibdata <structuredidentifier>
+      # components (appendix, annexid, part, subpart) — see the mapping notes
+      # below. `subpart` is the inherited :string attribute, mapped in
+      # `key_value` so it serializes for BIPM like `part` does.
       attribute :appendix, :string
       attribute :annex, :string
       attribute :part, :string
@@ -136,6 +140,10 @@ module Pubid
         map "appendix", to: :appendix
         map "annex", to: :annex
         map "part", to: :part
+        # The standoc bibdata <subpart> component: the second half of the
+        # part-subpart dash form of `number`, and the explicit counterpart
+        # the bibdata structured identifier names.
+        map "subpart", to: :subpart
       end
 
       # Publisher is always "BIPM". A plain constant (not a `publisher` method)
@@ -163,9 +171,134 @@ module Pubid
         LANGUAGE_ALIASES.fetch(code, code)
       end
 
+      # --- Standoc bibdata structured identifier (issue #960) ---------------
+      #
+      # The BIPM standoc bibdata <structuredidentifier> names four components
+      # in source XML spelling:
+      #
+      #   <appendix>3</appendix>  -> appendix  -> "A3"
+      #   <annexid>4</annexid>    -> annex     -> ".4"
+      #   <part>5</part>          -> part      -> "-5"
+      #   <subpart>6</subpart>    -> subpart   -> "-6"
+      #
+      # Together with the base docnumber ("2") they compose the document
+      # identifier "BIPM 2-5-6 A3.4": part and subpart are the dash forms of
+      # the number, appendix and annexid the " A<n>.<m>" complement.
+      #
+      # Two of the four names have no attribute spelling of their own: `annex`
+      # is Pubid's name for the bibdata `annexid` ({#annexid}/#annexid= and
+      # the constructor keyword accept the bibdata spelling), and `subpart` is
+      # the inherited :string attribute, mapped into this flavor's key_value
+      # serialization. {#structured_identifier} reads the components back off
+      # an identifier; {.from_structured_identifier} composes one from them.
+
+      # Compose a BIPM identifier from the standoc bibdata
+      # <structuredidentifier> components. For docnumber "2", appendix "3",
+      # annexid "4", part "5" and subpart "6" the composed document identifier
+      # is "BIPM 2-5-6 A3.4": +part+ and +subpart+ are the dash forms of the
+      # number, +appendix+ and +annexid+ the " A<n>.<m>" complement.
+      #
+      # The components stay recorded on the identifier — +annexid+ in
+      # {#annex}, +part+ and +subpart+ in their own attributes — so
+      # {#structured_identifier} reads them back without loss. Any other
+      # CommitteeDocument attribute (group:, type_code:, year:, language:,
+      # form: ...) may be passed alongside; the group defaults to the BIPM
+      # publisher.
+      #
+      # @param docnumber [String] the base document number
+      # @param components [Hash] the four <structuredidentifier> components
+      #   (appendix:, annexid:, part:, subpart:) and any other
+      #   CommitteeDocument attribute
+      # @return [Identifiers::CommitteeDocument]
+      # @raise [ArgumentError] on a key no CommitteeDocument attribute names
+      def self.from_structured_identifier(docnumber:, **components)
+        appendix = components.delete(:appendix)
+        annexid = components.delete(:annexid)
+        part = components.delete(:part)
+        subpart = components.delete(:subpart)
+        number = dash_number(docnumber, part, subpart)
+        attrs = { group: PUBLISHER, number: number, appendix: appendix,
+                  annex: annexid, part: part, subpart: subpart }
+        attrs = attrs.merge(components)
+        Identifiers::CommitteeDocument.new(**attrs)
+      end
+
+      # The composed number of a structured identifier: the docnumber with
+      # the part and subpart dash forms ("2-5-6").
+      def self.dash_number(docnumber, part, subpart)
+        [docnumber, part, subpart].compact.join("-")
+      end
+      private_class_method :dash_number
+
+      # The standoc bibdata spells the annex complement `annexid`; accept that
+      # spelling wherever the constructor takes attributes, as an alias of the
+      # `annex` attribute — the same folding the base gives year/month/day.
+      def self.normalize_init_attributes(attrs)
+        return super unless attrs.is_a?(::Hash)
+
+        attrs = attrs.dup
+        fold_annexid_alias(attrs)
+        super
+      end
+
+      def self.fold_annexid_alias(attrs)
+        key = [:annexid, "annexid"].find { |name| attrs.key?(name) }
+        return unless key
+
+        value = attrs.delete(key)
+        attrs[:annex] = value unless attrs.key?(:annex) || attrs.key?("annex")
+      end
+      private_class_method :fold_annexid_alias
+
       def long?
         form == "long"
       end
+
+      # The bibdata <annexid> spelling of the {#annex} attribute (the second
+      # half of the "A<n>.<m>" complement). Both spellings read and write the
+      # same attribute; the serialized key stays `annex`.
+      def annexid
+        annex
+      end
+
+      def annexid=(value)
+        self.annex = value
+      end
+
+      # The standoc bibdata <structuredidentifier> components of this
+      # identifier, under the bibdata element names (values not set are
+      # omitted):
+      #
+      #   id = Pubid::Bipm.parse("CIPM DECN 112 A3.5 (2022, F)")
+      #   id.structured_identifier
+      #   # => { docnumber: "112", appendix: "3", annexid: "5" }
+      #
+      # +docnumber+ is #number with the recorded part/subpart dash suffix
+      # removed; a number parsed from the printed identifier keeps its dash
+      # forms whole (a hyphenated BIPM number such as "101-1" is one document
+      # number, not part 1 of 101), so it reads back as the docnumber when no
+      # part or subpart is recorded.
+      def structured_identifier
+        {
+          docnumber: structured_docnumber,
+          appendix: appendix,
+          annexid: annex,
+          part: part,
+          subpart: subpart,
+        }.compact
+      end
+
+      # #number without the recorded part/subpart dash suffix (the inverse of
+      # the dash-form composition in .from_structured_identifier).
+      def structured_docnumber
+        return nil if number.nil?
+
+        suffix = [part, subpart].compact
+        return number if suffix.empty?
+
+        number.delete_suffix("-#{suffix.join('-')}")
+      end
+      private :structured_docnumber
 
       # BIPM keeps the publication year in its own `year` integer attribute
       # rather than the base `date` component, so the base #exclude's

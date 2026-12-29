@@ -11,8 +11,13 @@ module Pubid
     # deviations from the JCGM 200:2012 URN pattern are owner-pinned in
     # lib/pubid/bipm/CLAUDE.md) and stays there; this schema reads #to_hash
     # only, so no codec deviation knob was needed. Years are Integers.
+    #
+    # `subpart` is the standoc bibdata structured-identifier component (issue
+    # #960): unset on every parsed identifier, so no landed URN moves — the
+    # atom places the key a structured-identifier-built id serializes.
     PubidUrnSchema = Pubid::RactorSupport.shareable_value(Pubid::PubidUrn.define("bipm") do
       atom "part", "part"
+      atom "subpart", "subpart"
       atom "issue", "issue"
       atom "year", "year", kind: :int
       atom "edition", "ed"
