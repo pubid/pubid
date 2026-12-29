@@ -122,3 +122,34 @@ re-crawl.
   (`Addendum No.  1:1976`), in all three lane keys (relaton-api-js#188). It now
   prints one. The 22 addenda of `pass/addendum_document.txt` are byte-exact
   rows after the classification run.
+
+## The bare `NA<n>` token is the AIA designation, not a BSI national annex (pubid#951)
+
+The grammar's `publisher_or_type` alternative admits `NA` as a bare type
+token, so `NA0008`, `NA 0008` and the dash-joined `NA0001-NA0006` parsed
+into a `NationalAnnex` with **no base** (and `number`/`part` set). That
+abbreviated face is not a BSI designation — a BSI national annex is always
+`NA to BS …` / `NA to BS EN …`, carrying the standard it annotates in
+`base` — it is the AIA metric-series National Aerospace Standard (pubid#936;
+`NA0008`, `NA 0132`, `NA0001-NA0006`), the `aia` flavour's `PartStandard`.
+Left building, the base-less annex rendered `NA to BS 0008`, which re-parsed
+as a DIFFERENT identifier (an annex with base `BS 0008`), so
+`parse(render(x)).to_hash != x.to_hash`.
+
+`Identifier.parse` now rejects the shape after the build
+(`reject_base_less_national_annex`, the #727 shape ruling — checking the
+built object, not a grammar route — and it walks `base` and the
+`identifiers` collection, so the wrappers around the same annex reject too:
+`NA0008 (all parts)`, `NA 0008 Expert Commentary`, `NA0008+A1:2012`). The
+raise is the synthetic `Pubid::Errors::ParseError` shape (`input`, flavor
+`"bsi"`, nil `parse_failure_cause`). `Pubid.parse("NA0008")` already routed
+to the aia flavour on its exact round trip (the BSI candidate lost on the
+render comparison); now the BSI candidate rejects outright before AIA
+parses. `NA` stays in `Bsi.prefixes` (`NA to BS …` still routes here), and
+those `NA to BS …` forms parse and round-trip unchanged. `from_hash` stays
+open (stored-data compatibility): no parse produces the shape and no stored
+row carries it. Locked by `spec/pubid/bsi/national_annex_abbreviated_spec.rb`.
+**Grammar follow-up (pubid-grammar):** the bare `na` alternative in
+`publisher_or_type` is the root cause; removing it (the `na_prefix` rule
+already covers every valid NA form) would let the baked grammar refuse
+these spellings itself.
