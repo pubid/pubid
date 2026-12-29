@@ -24,7 +24,9 @@ them. The grammar is the baked PARG artifact `data/parg/aia.json` (source
 
 - The series token (`NAS`, `NASM`, `NAM`, `NA`, `MS`) is required — a
   bare acronym never parses here. `NA` is shared with BSI's national
-  annex (`NA to BS EN …`); the AIA grammar rejects it without a number.
+  annex (`NA to BS EN …`); the AIA grammar rejects it without a number,
+  and the BSI parser rejects the bare `NA<n>` face as well (pubid#951), so
+  the abbreviated token is AIA's alone.
 - Optional dash number (`NAS9300-003`), style (`NASM21143/2`), range
   (`NAS1121-NAS1128`) and revision (`Rev 3`, `RevA`, `Rev A`).
 - The joint face `AIA/NAS 979` lands the `AIA` token in `copublishers`.
@@ -43,6 +45,10 @@ Four leaf types: `Identifiers::PartStandard` (`pubid:aia:part-standard`),
 - `Pubid::Aia.prefixes` = `AIA`, `NAS`, `NASM`, `NAM`, `NA`, `MS`, `SGC`.
   `NAS 1149` and `MS 24665` route here (the GB grammar's acronym-shaped
   publisher code no longer claims them).
+- The bare `NA` metric series (`NA0008`, `NA 0008`, `NA0001-NA0006`) is
+  AIA's: `Pubid.parse` routes it here, and since pubid#951 the `bsi`
+  parser rejects the base-less `NationalAnnex` shape its grammar used to
+  build from the same token (a BSI national annex is always `NA to BS …`).
 - The S-Series IPS codes the AIA site also lists (`S1000D` … `SX000i`)
   stay on the `asd_stan` flavor — one designation, one flavor.
 

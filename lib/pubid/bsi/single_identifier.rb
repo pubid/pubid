@@ -31,8 +31,57 @@ module Pubid
         end
 
         parsed = Pubid::Parg::Model.bound(:bsi, preparse(string))
-        Builder.build(parsed)
+        identifier = Builder.build(parsed)
+        reject_base_less_national_annex(identifier, string)
+        identifier
       end
+
+      # `NA0008` / `NA 0008` / `NA0001-NA0006` — the grammar's bare `na` type
+      # token followed by a number — parses into a NationalAnnex with no
+      # base document. That abbreviated face is NOT a BSI designation: a BSI
+      # national annex is always "NA to BS …" / "NA to BS EN …", carrying
+      # the standard it annotates in `base`. The bare `NA<n>` token is the
+      # AIA metric-series National Aerospace Standard ("NA0008", "NA 0132",
+      # "NA0001-NA0006", pubid#936), owned by the aia flavour.
+      #
+      # Left building, a base-less annex rendered "NA to BS 0008", which
+      # re-parses as a DIFFERENT identifier (an annex with base BS 0008) —
+      # `parse(render(x)).to_hash != x.to_hash` (pubid#951). Rejected at
+      # parse (the #727 shape ruling); the walk reaches a base-less annex
+      # under the wrappers too ("NA0008 (all parts)", "NA 0008 Expert
+      # Commentary", "NA0008+A1:2012"). from_hash stays open (stored-data
+      # compatibility): no parse produces the shape, and no stored row
+      # carries it.
+      BASE_LESS_NATIONAL_ANNEX_MESSAGE =
+        "the bare NA token with a number (e.g. \"NA0008\", \"NA 0008\") is " \
+        "not a BSI designation: a BSI national annex is always \"NA to " \
+        "BS …\" (the standard it annotates), and the bare NA<n> spelling " \
+        "is the AIA metric-series National Aerospace Standard"
+
+      def self.reject_base_less_national_annex(id, input)
+        stack = [id]
+        until stack.empty?
+          node = stack.pop
+          next unless node.is_a?(::Pubid::Identifier)
+
+          if node.is_a?(Identifiers::NationalAnnex) && node.base.nil?
+            raise Pubid::Errors::ParseError.new(
+              BASE_LESS_NATIONAL_ANNEX_MESSAGE, nil,
+              input: input, flavor: "bsi"
+            )
+          end
+
+          # A wrapper's `base` and the members of an `identifiers`
+          # collection (ConsolidatedIdentifier, AllParts); both slots are
+          # declared lutaml attributes on the wrapper classes, and a leaf
+          # resolves neither.
+          stack << node.base if node.class.attributes.key?(:base)
+          next unless node.class.attributes.key?(:identifiers)
+
+          stack.concat(Array(node.identifiers))
+        end
+      end
+      private_class_method :reject_base_less_national_annex
 
       # The document series that BSI cites with its `BSI` publisher prefix
       # in front (`BSI PAS 2031:2019`). `BS` is the British Standard series
