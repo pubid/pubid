@@ -227,6 +227,7 @@ module Pubid
     .transform_keys(&:to_sym).freeze)
 
   autoload :Errors, "pubid/errors"
+  autoload :Diagnostics, "pubid/diagnostics"
   autoload :Parser, "pubid/parser"
   autoload :Components, "pubid/components"
   autoload :LegacyTreeValue, "pubid/legacy_tree_value"
@@ -353,6 +354,16 @@ module Pubid
   Identifier.format_registry.register(:urn, renderer: Renderers::Urn,
                                        parser: Parsers::Urn)
 
+  # Precono provider API: the frozen pubid profile fragment and its declared
+  # channels. A host aggregates them into a Precono::Registry.
+  def self.precono_profile
+    Diagnostics.profile
+  end
+
+  def self.precono_channels
+    Diagnostics.channels
+  end
+
   # Unified parse entry point with auto-detection
   #
   # A human-readable string is routed to its owning flavor by leading prefix
@@ -381,7 +392,19 @@ module Pubid
     string = utf8_input(string)
 
     format = FormatDetector.detect(string) if format == :auto
+    detected_format = format
 
+    result = parse_as_format(string, format)
+    log_parse(detected_format, string)
+    result
+  end
+
+  # Dispatch +string+ to the parser for the already-detected +format+.
+  # @param string [String] a validated UTF-8 identifier string
+  # @param format [Symbol] :human, :mr_string, or :urn
+  # @return [Identifier]
+  # @api private
+  def self.parse_as_format(string, format)
     case format
     when :mr_string
       # The MR detector is a shape heuristic (`/\A[A-Z]{2,}[.-]/`), and some
@@ -404,6 +427,21 @@ module Pubid
       parse_by_prefix(string)
     end
   end
+
+  # Emit the Precono telemetry event for a completed parse.
+  # @api private
+  def self.log_parse(format, string)
+    Diagnostics.log(
+      "pubid.parse",
+      level: "info",
+      message: "Parsed publication identifier",
+      attributes: {
+        "format" => format.to_s,
+        "input_length" => string.length,
+      },
+    )
+  end
+  private_class_method :parse_as_format, :log_parse
 
   # Parse an identifier URN, detecting the flavor from the URN namespace
   # and delegating to the flavor's UrnParser. This is also the :urn
