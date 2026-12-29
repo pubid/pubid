@@ -270,8 +270,12 @@ module Pubid
                                                   Identifiers::Bulletin::BASE_YEAR_OFFSET)
         return if declared == computed
 
-        warn "OIML Bulletin citation volume mismatch: parsed '#{declared}' " \
-             "but article_id year #{identifier.date.year} implies '#{computed}'"
+        Diagnostics.warn(
+          code: "PUBID_VOLUME_MISMATCH",
+          message: "OIML Bulletin citation volume mismatch: parsed '#{declared}' " \
+                   "but article_id year #{identifier.date.year} implies '#{computed}'",
+          metadata: { "pubid.flavor" => "oiml" },
+        )
       end
 
       def extract_language(lang_data)

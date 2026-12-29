@@ -25,7 +25,11 @@ module Pubid
 
           result[flavor.to_s] = flavor_result.to_hash
         rescue StandardError => e
-          warn "Export warning (#{flavor}): #{e.message}"
+          Diagnostics.warn(
+            code: "PUBID_EXPORT_WARNING",
+            message: "Export warning (#{flavor}): #{e.message}",
+            metadata: { "pubid.flavor" => flavor.to_s },
+          )
         end
       end
     end

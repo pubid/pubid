@@ -1,0 +1,37 @@
+{
+  "profile": "pubid",
+  "profile_version": "0.1.0",
+  "schema_version": "0.1.0",
+  "source": "pubid",
+  "description": "Pubid — parsing and generating international publication identifiers (PubIDs).",
+  "code_prefixes": ["PUBID_"],
+  "codes": {
+    "PUBID_VOLUME_MISMATCH": {
+      "source": "pubid",
+      "default_severity": "warning",
+      "summary": "The OIML Bulletin citation volume (roman numeral) disagrees with the volume implied by the article_id year.",
+      "doc_url": "https://www.precono.org/docs/"
+    },
+    "PUBID_EXPORT_WARNING": {
+      "source": "pubid",
+      "default_severity": "warning",
+      "summary": "A flavor failed to export and was skipped.",
+      "doc_url": "https://www.precono.org/docs/"
+    }
+  },
+  "extensions": {
+    "pubid.flavor": {
+      "type": "string",
+      "description": "Flavor name involved in the diagnostic or event, e.g. \"oiml\".",
+      "applies_to": ["Diagnostic", "LogEvent"]
+    }
+  },
+  "channels": [
+    {
+      "name": "pubid.parse",
+      "level": "info",
+      "source": "pubid",
+      "description": "Identifier parsing telemetry."
+    }
+  ]
+}
