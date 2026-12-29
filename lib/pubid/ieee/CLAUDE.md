@@ -163,3 +163,25 @@ The lesson BSI paid for: a wrapper's hand-written `#number` delegation makes the
   change `to_hash`. Both keys parse back since the 2026-12-15 re-vendor
   (pubid-grammar#189): the CSA half no longer needs a `-YY` year, and
   `parse(undated) == id.exclude(:year)` (`spec/pubid/lane_keys_render_gaps_spec.rb`).
+
+- **The parenthetical-project corrigendum survives the re-parse (pubid#963).**
+  `IEEE Unapproved Draft Std P802.3-2008 (P802.3bb)/Cor 1/D2.0, Jul 2009`
+  is IEEE's Corrigendum 1 — the `(P802.3bb)` parenthetical names the project
+  draft of the corrigendum — so it parses to a `Corrigendum` whose base
+  carries `parenthetical_content "IEEE P802.3bb"`, rendering
+  `IEEE Unapproved P802.3-2008/D2.0-2009-07 (IEEE P802.3bb)/Cor. 1`.
+  pubid#961 had built an `AdoptedStandard` here (the #955 corpus row) and
+  lost the `/Cor. 1`; #963 restores the corrigendum and fixes the *second*
+  parse: the render puts the suffix AFTER the parenthetical, where
+  `PreParser.adoption_pattern?` took `(IEEE P802.3bb)` for an adoption and
+  dropped the suffix. Three edits: `adoption_pattern?` rejects a
+  parenthetical followed by `/Cor…`; `Parser.normalize_input` re-spells the
+  suffix before the parenthetical (`…/Cor. 1 (IEEE P802.3bb)` — the order
+  the raw spelling's UpdateCodes rewrite produces); and the builder's
+  `/IEEE\s+P/` type-P fallback ignores parenthetical content (the
+  `(IEEE P802.3bb)` match had re-typed the base `ProjectDraftIdentifier`).
+  Parse and re-parse hash-equal (`parse(to_s).to_hash == to_hash`, class
+  Corrigendum), and the MR slug is `ieee.std.p802.3.2008_cor.1`. Locked by
+  `spec/pubid/ieee/corrigendum_parenthetical_spec.rb`;
+  `one_shot_normalization_spec.rb` follows the corrigendum identity; the two
+  pass fixtures move back to `corrigendum.txt`.

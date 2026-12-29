@@ -152,6 +152,14 @@ module Pubid
           adoption_part = adoption_match&.captures&.first
           return false if main_part.nil? || adoption_part.nil?
 
+          # A corrigendum suffix riding after the parenthetical
+          # ("… (IEEE P802.3bb)/Cor. 1") is a corrigendum on a
+          # parenthetical-tagged base, not an adoption — the adoption split
+          # would drop the suffix (pubid#963). Let the :standard route read
+          # it; Parser.normalize_input re-spells the suffix before the paren.
+          return false if adoption_match &&
+            input[adoption_match.end(0)..].to_s.match?(%r{\A\s*/Cor}i)
+
           return false if non_adoption_keyword?(adoption_part)
 
           adoption_part.match?(ADOPTION_PART_RE) ||
