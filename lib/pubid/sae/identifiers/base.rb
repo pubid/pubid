@@ -18,8 +18,40 @@ module Pubid
 
         input = ::Pubid.utf8_input(input)
 
-        parsed = Pubid::Parg::Model.bound(:sae, input)
+        parsed = Pubid::Parg::Model.bound(:sae, preparse(input))
         Builder.build(parsed)
+      end
+
+      # The spellings the baked 0.3.0 grammar cannot read, rewritten to the
+      # canonical spelling it does (pubid#941). Every one is the same
+      # document printed another way, so the identity is unchanged and the
+      # canonical spelling is what `to_s` renders:
+      #
+      # - The joint ANSI Z26.1 spelling of the J3097 glazing standard: SAE's
+      #   own product code is `SAEJ3097/ANSIZ26.1_202604`, where the code's
+      #   canonical form is J3097Z26_202604 (both sit in MOBILUS's codes[]).
+      # - The numeric series: `SAE1007A` (the MOBILUS product code) and the
+      #   storefront's `SAE 1007A:2024` print the number with no family
+      #   token. The canonical spelling carries the "SAE" family token the
+      #   way the DOI-derived `SAE SAE1007A` does (the wave-4 TYPES row).
+      # - The welded publisher mark of the BSI storefront's alternate
+      #   designators (`SAEJ1349_202511:2025`, `SAEAS 1007M:2022`,
+      #   `SAEAMS C27725E:2025`): the grammar requires the space after the
+      #   SAE mark.
+      # - The AS Amendment Record tail `AS12810AR-6`: the grammar's capture
+      #   order (number, dash, tail) cannot print a dash after a tail, so
+      #   the two segments are swapped (`AS12810-6AR`) and the builder puts
+      #   them back in printed order (Builder#apply_series).
+      JOINT_J3097_ANSI = %r{\ASAE ?J3097/ANSIZ26\.1}
+      GLUED_NUMERIC = /\ASAE ?(?=\d)/
+      GLUED_MARK = /\ASAE(?=[A-Z])/
+      AMENDMENT_RECORD = /\A(SAE )AS ?(\d+)AR-(\d+)(?=[_:]|\z)/
+
+      def self.preparse(string)
+        string = string.sub(JOINT_J3097_ANSI, "SAE J3097Z26")
+        string = string.sub(GLUED_NUMERIC, "SAE SAE")
+        string = string.sub(GLUED_MARK, "SAE ")
+        string.sub(AMENDMENT_RECORD, '\1AS\2-\3AR')
       end
 
       attribute :publisher, :string, default: -> { "SAE" }

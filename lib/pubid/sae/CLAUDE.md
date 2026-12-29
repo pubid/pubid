@@ -105,6 +105,41 @@ the legacy ones), `_YYYYMM` when
 the month is known and `:YYYY` otherwise. The amendment tail `_A1` has no
 known printed form and keeps the DOI's.
 
+## The residual forms of pubid#941: pre-parse normalization
+
+The baked 0.3.0 grammar does not segment three designation shapes the
+MOBILUS harvest / BSI storefront print; the pre-parse
+(`Pubid::Sae::Identifier.preparse`) rewrites each to the canonical
+spelling the grammar does read, so the identity is unchanged and `to_s`
+renders the canonical form:
+
+- **The glued numeric series** (`SAE1007A`, MOBILUS product codes) and the
+  storefront's spaced `SAE 1007A:2024`: the number carries no family
+  token, so the "SAE" family token is inserted — `SAE SAE1007A`, the
+  wave-4 `SAE SAE1001` row and relaton-data-sae's primary docidentifier.
+- **The AS Amendment Record tail** (`AS12810AR-6`): the AR suffix prints
+  *before* the dash number, where the grammar's capture order (number,
+  dash, tail) cannot reach. The pre-parse swaps the two segments
+  (`AS12810-6AR`) and the builder puts the printed order back into
+  `number` (`12810AR-6`, printed verbatim), gated on family AS + tail
+  `AR` + dash so no other dash+tail shape moves.
+- **The glued ANSI Z26.1 joint spelling** (`SAEJ3097/ANSIZ26.1_202604`):
+  SAE's own product code for the J3097 / ANSI Z26.1 standard, whose
+  canonical code is `J3097Z26_202604` (both sit in MOBILUS's `codes[]`).
+- **The welded publisher mark** of the storefront's alternate designators
+  (`SAEJ1349_202511:2025`, `SAEAS 1007M:2022`, `SAEAMS C27725E:2025`):
+  the grammar requires the space after the `SAE` mark.
+
+The BSI storefront's publication-year twin after the stabilised date
+(`SAE J1349_202511:2025`) is read by the 0.3.0 grammar
+(`publication_year`); the builder refuses a pair that disagrees and keeps
+the agreed year once. The twin is **not** kept on render (pinned by
+`spec/pubid/catalogue_wave1_spec.rb` and the `!input!rendered` rows of
+`spec/fixtures/sae/identifiers/pass/sae.txt`), so the round trip is
+`parse("SAE J1349_202511:2025").to_s == "SAE J1349_202511"`; the
+designation forms of pubid#941 are pinned by
+`spec/pubid/sae/residual_941_spec.rb`.
+
 ## The grammar is baked here from a hand-off source
 
 `data/parg/sae.json` was compiled with the pinned parsanol from the source
