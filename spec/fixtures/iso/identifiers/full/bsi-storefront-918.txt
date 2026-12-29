@@ -1,0 +1,33 @@
+# BSI storefront ISO print tails (pubid#918): the "(Rnn)" reaffirmation
+# marker (with the edition either side of it), the space-attached
+# AMD/CORR/SUPP chain with a parenthesised (MM/YY) half-date, the
+# "+A1:year" consolidated amendment, and the spaced shell spellings the
+# residual-faces wave reads.
+# (Rnn) reaffirmation
+ISO 10086-1:2000 (R05) Ed 1
+ISO 10303-44:2000 (R05) Ed 2
+ISO 15605:2000 Ed 1 (R10)
+ISO 1628-5:1998 (R07)
+ISO 5667-7:1993 (R04)
+ISO 5667-8:1993 (R04)
+ISO 5667-9:1992 (R08)
+ISO 5815-1:2003 (R08) Ed 1
+ISO 5815-2:2003 (R08) Ed 1
+ISO 5963:1985 (R07)
+ISO 7704:1985 (R15)
+ISO GUIDE 27:1983 (R10)
+ISO/IEC GUIDE 23:1982 (R10)
+ISO/IEC GUIDE28:2004 (R10)Ed 2
+# (MM/YY) half-date chain
+ISO/IEC 14443-2 AMD 1 CORR 1 (11/07)
+ISO/IEC Guide 98-3 SUPP1 (11/08)
+# spaced shell spellings
+ISO/IEC 9075-2:2016/Cor.2: 2022
+ISO 9001:2015/AMD 1:2017 + COR 1:2018
+# +An:year consolidated amendment (the six pure-ISO catalogue rows)
+ISO 10033-1:2011+A1:2024
+ISO 13061-3:2014+A1:2017
+ISO 23233:2016+A1:2017
+ISO 24221:2024+A1:2026
+ISO 4918:2016+A1:2018
+ISO 30134-2:2016+A1:2018

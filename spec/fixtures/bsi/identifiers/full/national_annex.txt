@@ -19,3 +19,15 @@ NA+A1:2014 to BS EN 1997-1:2004+A1:2013
 NA+A1:2016 to BS EN 1993-1-5:2006
 NA+A2:14 to BS EN 1992-1-1:2004+A1:2014
 
+
+# The bare abbreviated NA token is AIA's National Aerospace Standards
+# metric series, not a BSI designation: a BSI national annex always names
+# the standard it annotates (pubid#951).
+NA0008
+NA 0008
+NA0001-NA0006
+NA 0132
+NA0132
+NA0008 (all parts)
+NA 0008 Expert Commentary
+NA0008+A1:2012
