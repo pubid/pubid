@@ -1542,28 +1542,30 @@ module Pubid
         # END-anchored on purpose: a mid-string "/AMD1 FRAG2-6" is the CEN
         # fragment form ("BS EN IEC 60335-1/AMD1 FRAG2-6") and has to reach
         # the CEN parser untouched.
-        adopted_str_clean = adopted_str_clean.gsub(/\/(A(\d+)|AMD(\d+)|C(\d+)|COR(\d+))(?::(\d{4}))?\z/) do |_match|
-          type_code = $1 || $2 || $3 || $4
-          year = $6
-          supp_type = if type_code.start_with?("A", "AMD")
-                        :amendment
-                      else
-                        :corrigendum
-                      end
-          supp_number = if type_code.start_with?("AMD")
-                          type_code.sub("AMD", "")
+        unless is_bare
+          adopted_str_clean = adopted_str_clean.gsub(/\/(A(\d+)|AMD(\d+)|C(\d+)|COR(\d+))(?::(\d{4}))?\z/) do |_match|
+            type_code = $1 || $2 || $3 || $4
+            year = $6
+            supp_type = if type_code.start_with?("A", "AMD")
+                          :amendment
                         else
-                          type_code.sub(/^[AC]/, "")
+                          :corrigendum
                         end
-          extracted_supplements << {
-            type: supp_type,
-            number: supp_number,
-            year: year,
-            separator: "/",
-            amd_suffix_form: false,
-          }
-          "" # Remove from adopted_string
-        end.strip
+            supp_number = if type_code.start_with?("AMD")
+                            type_code.sub("AMD", "")
+                          else
+                            type_code.sub(/^[AC]/, "")
+                          end
+            extracted_supplements << {
+              type: supp_type,
+              number: supp_number,
+              year: year,
+              separator: "/",
+              amd_suffix_form: false,
+            }
+            "" # Remove from adopted_string
+          end.strip
+        end
 
         # Extract AMD without year - "AMD5" or "AMD AA"
         # These don't have + or / prefix and don't have a year
