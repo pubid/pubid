@@ -32,7 +32,9 @@ module Pubid
       end
 
       def generate
-        if identifier.is_a?(SupplementIdentifier)
+        if identifier.is_a?(Identifiers::ConsolidatedIdentifier)
+          generate_consolidated_urn
+        elsif identifier.is_a?(SupplementIdentifier)
           generate_supplement_urn
         else
           generate_base_urn
@@ -40,6 +42,21 @@ module Pubid
       end
 
       protected
+
+      # "ISO 23233:2016+A1:2017": the official urn:iso:std: form carries the
+      # supplement chain the way the slash form does ("…:23233:amd:1:2017:v1")
+      # — ISO publishes one record for the publication, and RFC 5141 has no
+      # separate consolidated spelling. Rebuild the chain the members state
+      # (base document first, then the amendment / corrigendum layers) and
+      # let the supplement generator emit it.
+      def generate_consolidated_urn
+        base, *members = identifier.identifiers
+        chain = members.reduce(base) do |inner, member|
+          member.class.new(base: inner, number: member.number,
+                           date: member.date)
+        end
+        self.class.new(chain).generate
+      end
 
       def generate_base_urn
         parts = ["urn", "iso", "std"]

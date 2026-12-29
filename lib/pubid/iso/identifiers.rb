@@ -6,6 +6,8 @@ module Pubid
       autoload :Addendum, "#{__dir__}/identifiers/addendum"
       autoload :AllParts, "#{__dir__}/identifiers/all_parts"
       autoload :Amendment, "#{__dir__}/identifiers/amendment"
+      autoload :ConsolidatedIdentifier,
+               "#{__dir__}/identifiers/consolidated_identifier"
       autoload :Corrigendum, "#{__dir__}/identifiers/corrigendum"
       autoload :Data, "#{__dir__}/identifiers/data"
       autoload :Directives, "#{__dir__}/identifiers/directives"

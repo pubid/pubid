@@ -28,6 +28,9 @@ module Pubid
       atom "locality.value", "loc"
       # The document graph (issue #806): the amendment edge toward its base.
       atom "relations", "edges", kind: :edges
+      # The printed reaffirmation digits ("ISO 1628-5:1998 (R07)"): the BSI
+      # atom name (pubid#912), placed last so no landed URN moves.
+      atom "reaffirmation_year", "reaffirm"
 
       facet "languages.*.original_code", "langsrc"
       facet "edition.original_text", "edsrc"
@@ -58,6 +61,11 @@ module Pubid
       type "pubid:iso:all-parts", "all", atoms: [["identifiers", "ids", :ids]]
       type "pubid:iso:bundled-identifier", "bundle",
            atoms: [["supplements", "sups", :ids]]
+      # The consolidated bundle ("ISO 23233:2016+A1:2017", issue #918):
+      # members in `identifiers` (base document first, then the amendment /
+      # corrigendum layers); its consolidates edge rides the global `edges-`.
+      type "pubid:iso:consolidated-identifier", "consol",
+           core: [], atoms: [["identifiers", "ids", :ids]]
     end)
   end
 end
