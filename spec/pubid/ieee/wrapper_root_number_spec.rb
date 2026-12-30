@@ -28,6 +28,9 @@ module IeeeWrapperKeySpec
     .reject { |f| f.include?("/fail/") }
     .flat_map { |f| File.readlines(f, chomp: true) }
     .map(&:strip).reject(&:empty?).reject { |l| l.start_with?("#") }
+    # `!input!rendered` pass rows are marker syntax, not identifiers: feed
+    # only the plain corpus lines (a marker row is not a valid input).
+    .reject { |l| l.start_with?("!") }
     .uniq.freeze
 
   def self.parsed_corpus
@@ -215,7 +218,7 @@ RSpec.describe "Pubid::Ieee wrapper index keys (root.number)" do
     end
 
     it "finds the wrappers in the corpus" do
-      expect(IeeeWrapperKeySpec.wrapper_rows.size).to be >= 90
+      expect(IeeeWrapperKeySpec.wrapper_rows.size).to be >= 80
     end
 
     # The charset is asserted MINUS the slash. A copublished IEEE identifier
