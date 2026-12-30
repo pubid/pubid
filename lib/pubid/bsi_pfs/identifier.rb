@@ -9,6 +9,35 @@ module Pubid
       # The ETSI-style version suffix ("EN 302 326-2 V2.2.1").
       attribute :version, :string
 
+                  attribute :month, :integer
+
+                  attribute :addendum_year, :integer
+
+                  attribute :edition, :string
+
+                  attribute :supplement_code, :string
+
+                  attribute :print_code_sep, :string
+
+                  attribute :print_code, :string
+
+                  attribute :reaffirmation_year, :string
+
+                  attribute :separator, :string, default: -> { ":" }
+
+                  attribute :addendum_type, :string
+
+                  attribute :addendum_number, :string
+
+                  attribute :index_format, :string
+
+                  attribute :issue_number, :string
+
+                  attribute :test_series, :string
+
+                  attribute :test_id, :string
+                  equality_ignored :addendum_type
+
       # A published document holds no type, stage or typed stage, so
       # a nil one means "published", not "any stage": `EN 1325` is
       # not `prEN 1325`. The three components repeat one entry of

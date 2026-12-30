@@ -9,8 +9,8 @@ module Pubid
           "DD" => "DraftDocument",
           "TS" => "TechnicalSpecification",
           "AMD" => "StandaloneAmendment",
+          "Flex" => "Flex",
       }.freeze)
-
       DEFAULT_TYPE = Pubid::RactorSupport.shareable_value("BritishStandard")
 
       # The declared draft stages (feature 2): code → the
@@ -47,12 +47,30 @@ module Pubid
         "DD" => true,
         "TS" => true,
         "AMD" => true,
+        "Flex" => true,
       }.freeze
+
+      # The captured spelling → the stored index_format column (the
+      # declared `map:`; an off-table capture is a KeyError, never a
+      # silent pass-through).
+      INDEX_FORMAT_MAP = Pubid::RactorSupport.shareable_value({
+        ":" => "colon",
+        " " => "space",
+      }.freeze)
 
       # The model column the adopted document lands on (the vendored
       # hook's wrapper slot) and the declared edition face, if any.
       ADOPTED_ATTRIBUTE = Pubid::RactorSupport.shareable_value("base")
       ADOPTED_EDITION_FACE = Pubid::RactorSupport.shareable_value("ED")
+
+      # The addendum_document wrapper's own columns (the declared
+      # `wrapper.columns`): kept off the base leaf, set on the wrapper.
+      WRAPPER_ADDENDUM_DOCUMENT_COLUMNS = Pubid::RactorSupport.shareable_value([
+        "addendum_number",
+        "addendum_year",
+        "addendum_type",
+        "separator",
+      ].freeze)
 
       def self.build(parsed_data)
         new.build(parsed_data)
@@ -84,6 +102,10 @@ module Pubid
         implicit = AdoptedBase.implicit(self, data)
         return implicit if implicit
 
+        # The declared wrapper type: its selecting capture present,
+        # the base leaf is built from the same captures and wrapped.
+        return build_wrapper_addendum_document(data) if data[:addendum_number]
+
         identifier = locate_identifier_klass(data).new
         assign_attributes(identifier, data)
         identifier
@@ -91,10 +113,13 @@ module Pubid
 
       # The class each reference selects: the type-position token
       # first, then the publisher-position token (the publisher-type
-      # faces CR/CWA/…), then the token-free default class.
+      # faces CR/CWA/…), then the `select:` leaves (a class picked
+      # by the presence of its capture), then the token-free default.
       def locate_identifier_klass(data)
         token = data[:guide] || data[:type]
         token ||= data[:publisher] if TYPE_TOKENS.key?(data[:publisher].to_s)
+        return Identifiers::Index if data[:index_format]
+        return Identifiers::TestMethod if data[:test_id]
         name = token ? TYPE_TOKENS.fetch(token.to_s, DEFAULT_TYPE) : DEFAULT_TYPE
         Identifiers.const_get(name)
       end
@@ -109,6 +134,20 @@ module Pubid
         identifier.number = data[:number]&.to_s
         identifier.part = data[:part]&.to_s
         identifier.version = present_string(data[:version])
+        identifier.edition = present_string(data[:edition]) if data[:edition]
+        identifier.month = Integer(unwrap(data[:month]).to_s, 10) if data[:month]
+        identifier.addendum_year = data[:addendum_year] if data[:addendum_year]
+        identifier.supplement_code = present_string(data[:supplement_code]) if data[:supplement_code]
+        identifier.print_code_sep = present_string(data[:print_code_sep]) if data[:print_code_sep]
+        identifier.print_code = present_string(data[:print_code]) if data[:print_code]
+        identifier.reaffirmation_year = present_string(data[:reaffirmation_year]) if data[:reaffirmation_year]
+        identifier.separator = present_string(data[:separator]) if data[:separator]
+        identifier.addendum_type = present_string(data[:addendum_type]) if data[:addendum_type]
+        identifier.addendum_number = present_string(data[:addendum_number]) if data[:addendum_number]
+        identifier.index_format = INDEX_FORMAT_MAP.fetch(unwrap(data[:index_format]).to_s) if data[:index_format]
+        identifier.issue_number = present_string(data[:issue_number]) if data[:issue_number]
+        identifier.test_series = present_string(data[:test_series]) if data[:test_series]
+        identifier.test_id = present_string(data[:test_id]) if data[:test_id]
         # A designation token selects the class but is not a publisher:
         # the column keeps the class default (the organization's).
         if data[:publisher] && !DESIGNATION_TOKENS.key?(data[:publisher].to_s)
@@ -160,6 +199,22 @@ module Pubid
 
         capture
       end
+      # The Addendum Document wrapper (the declared `wrapper:` surface): the
+      # base leaf receives every capture BUT the wrapper's own columns;
+      # the wrapper carries those plus the base under `base`.
+      def build_wrapper_addendum_document(data)
+        columns = WRAPPER_ADDENDUM_DOCUMENT_COLUMNS
+        base_data = data.reject { |key, _| columns.include?(key.to_s) }
+        base = locate_identifier_klass(base_data).new
+        assign_attributes(base, base_data)
+        identifier = Identifiers::AddendumDocument.new(base: base)
+        identifier.addendum_number = present_string(data[:addendum_number]) if data[:addendum_number]
+        identifier.addendum_year = data[:addendum_year] if data[:addendum_year]
+        identifier.addendum_type = present_string(data[:addendum_type]) if data[:addendum_type]
+        identifier.separator = present_string(data[:separator]) if data[:separator]
+        identifier
+      end
+
 
       # The wrapper classes by kind face: the run's dispatch.
       SUPPLEMENT_WRAPPERS = {
@@ -176,7 +231,7 @@ module Pubid
           inner = inner.values.first if inner.values.all?(Hash)
           inner
         end
-        if items.any? { |item| item[:supplements_plus] || item["supplements_plus"] }
+        if items.any? { |item| item[:supplements_plus] || item["supplements_plus"] || item[:supplements_suffix] || item["supplements_suffix"] }
           # The declared marker-less bundle (the coded-BSI shape): each
           # member amends THE bundle's base document, so the members
           # carry it (the coded builder's wrap_with_consolidated).
@@ -193,6 +248,7 @@ module Pubid
         attrs = {}
         attrs[:base] = base if base
         attrs[:number] = present_string(number)
+        attrs[:amd_suffix_form] = true if unwrap(item[:supplements_suffix] || item["supplements_suffix"])
         attrs[:year] = present_string(unwrap(item[:supplements_year] || item["supplements_year"]))
         SUPPLEMENT_WRAPPERS.fetch(kind.to_s).new(**attrs)
       end

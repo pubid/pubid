@@ -26,6 +26,9 @@ module Pubid
           wrapper.prepend(*wrapper_segments(id))
           id = id.base
         end
+        # The declared wrapper reads through to its base document
+        # (the official URN is the base's own).
+        id = id.base if id.is_a?(Identifiers::AddendumDocument) && id.base
         @identifier = id
         parts = ["urn", urn_namespace]
         parts.concat(official_segments)
@@ -47,6 +50,7 @@ module Pubid
         segments << "-" + identity(:subpart).to_s if identity(:subpart)
         date = [identity(:date)&.year].compact
         segments << date.join("-") unless date.empty?
+        segments << format("%02d", @identifier.month) if @identifier.month
         segments << "v" + @identifier.edition.to_s if @identifier.edition
         if @identifier.type
           type = @identifier.type&.abbr || @identifier.type.to_s
