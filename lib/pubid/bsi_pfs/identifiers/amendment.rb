@@ -21,6 +21,9 @@ module Pubid
                             def mr_supplement_suffix
                               mr_join_segments("amd", number, year)
                             end
+                    # The keyword suffix face's flag: true when the item
+                    # came from the " AMD" spelling.
+                    attribute :amd_suffix_form, :boolean, default: -> { false }
       end
     end
   end

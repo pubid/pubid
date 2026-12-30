@@ -2,7 +2,7 @@
 
 # The bsi_pfs parity gate (pubid/pubid#706 §4): the PFS-compiled
 # module-composition flavor `bsi_pfs` versus the coded `Pubid::Bsi` over
-# the FULL bsi corpus (1,522 payload rows, every payload file). This is
+# the FULL bsi corpus (1,644 payload rows, every payload file). This is
 # the FIRST module-composition proof flavor — the composition is the
 # module library (national.prefix + en.overlay over the iso/iec inners),
 # and the measurement is the honest boundary of what that composition
@@ -10,49 +10,42 @@
 # (pubid-grammar's definitions/bsi.pfs) or the compiler — never a reason
 # to relax an expectation here.
 #
-# MEASURED LEDGER (2026-12 re-measure of the 2026-11 ledger: the corpus
-# grew 1,500 -> 1,522 rows across the CENELEC/NEMA/flywheel rounds —
-# +6 absorbed at byte parity, +16 unabsorbed; parsanol 1.5.1.0, grammar origin/main with
-# the bsi-absorption compiler features — the adopted attribute-name
-# parameterization (`adopted.attribute: base`), the root-through
-# identity, the typed-trio designation surface (type/stage/typed_stage
-# with harmonized_stages), the glued adopted edition face, the
-# marker-less consolidated bundle and the nested publisher wire shape —
-# and the pfs-compiler-v2 face-only designation (`designation: face`,
-# issue #151) that composes the standalone-AMD family:
+# MEASURED LEDGER (pubid-testsuite#190 re-measure of the 1,644-row
+# corpus; parsanol 1.5.1.0; grammar main with the #190 declaration
+# surfaces — the `wrapper:`/`select:` types, value-mapped columns, the
+# padded integer month, the supplement suffix face, the string edition
+# column, the adopted chain folds and the reaffirmation stop):
 #
-#   absorbed    853 / 1,522 — byte parity on every identity surface
+#   absorbed    1,040 / 1,644 — byte parity on every identity surface
 #               (class, to_s, to_hash, to_urn, to_pubid_urn,
 #               to_mr_string) plus from_hash round-trip: the plain BS
-#               face (304), the adoption wrappers with the uniform
-#               `base` slot, the root-through URN/MR reads and the
-#               nested publisher (aen 272 including the "BS HD IEC
-#               60364-8-81 ED1" glued-ED face, ais 75), the typed trio
-#               (PAS 56 / PD 74 / DD 13 / TS 3) with the full
-#               type/stage/typed_stage serialization and the
-#               ":stage.published" URN segment, the marker-less
-#               consolidated bundles (52 — the members carry the
-#               bundle's base, the URN appends the members' chains
-#               directly, the MR slug is the base document's own), and
-#               the face-only standalone amendments (4 — "AMD 11015" is
-#               {_type, number}: the head token prints and selects the
-#               class while the column keeps the organization default).
-#   classified  0 — the #737 ledger's wrapper-emission (393) and
-#               typed-trio (146) families closed: every divergence the
-#               measured boundary recorded flipped to byte parity.
-#   unabsorbed  669 — rows outside the composition surface, rejected
-#               (ParseError, never a wrong class): the thirty-plus coded
-#               families the module library does not model (aerospace,
-#               Flex, committee documents, index/method/section/test
-#               suffixes, addenda/supplements, national annexes, Expert
-#               commentary, bundles, sets, value-added wrappers, DISC
-#               escalation prefix) and four declared shapes (the AMD
-#               keyword supplement spelling, the second_number slash
-#               column, the CISPR aerospace routing, the "(Book)" /
-#               "(R2004)" parenthetical suffixes). Every family's
-#               fail-closed reason is recorded in pubid-grammar's
-#               definitions/bsi.pfs header (the issue-#151 tier-B/C
-#               ledger).
+#               face with its print/supplement-code and widened-part
+#               columns (359), the adoption wrappers with the uniform
+#               `base` slot including the spaced chain folds, CISPR TR /
+#               IWA leads and the reaffirmation on the wrapper (aen 280,
+#               ais 95), the typed trio (PAS 56 / PD 74 / DD 13 / TS 3),
+#               the marker-less consolidated bundles and their AMD
+#               suffix members (86), the addendum wrapper (21), Flex
+#               (30), Index (13), TestMethod (6), the face-only
+#               standalone amendments (4) and the draft face (13).
+#   classified  1 — the pinned pre-existing consolidated divergence
+#               ("BS ISO 5593:1997/A1:2007": class + to_hash +
+#               to_pubid_urn + to_mr_string).
+#   unabsorbed  603 — rows outside the composition surface, rejected
+#               (ParseError, never a wrong class): the fail-closed coded
+#               families (aerospace 373, bundled identifier 38,
+#               supplement document 33, consolidated residue 27, expert
+#               commentary 25, national annex 18, detailed specification
+#               16, method 14, section 11, disc 9, committee document 6,
+#               value-added publication 6, BritishStandard residue 20,
+#               published-document residue 3, explanatory supplement 1,
+#               supplementary index 1, set 1, addendum residue 1) and the
+#               declared shapes (the second_number slash column, the
+#               dotted part, the revision facets, the bracket part, the
+#               CISPR aerospace routing, the parenthetical suffixes).
+#               Every family's fail-closed reason is recorded in
+#               pubid-grammar's definitions/bsi.pfs header (the
+#               issue-#151 tier-B/C ledger).
 #
 # A row the compiled flavor does NOT absorb fails nothing here — it sits
 # in the ledger below, pinned per payload file, so a corpus addition or
@@ -181,13 +174,21 @@ RSpec.describe "Pubid::BsiPfs parity with the coded Pubid::Bsi" do
           coded = Pubid::Bsi.parse(input)
           pfs = Pubid::BsiPfs.parse(input)
 
-          expect(pfs.class.name.split("::").last)
-            .to eq(coded.class.name.split("::").last)
+          if signature.split("+").include?("class")
+            expect(pfs.class.name.split("::").last)
+              .not_to eq(coded.class.name.split("::").last)
+          else
+            expect(pfs.class.name.split("::").last)
+              .to eq(coded.class.name.split("::").last)
+          end
           expect(pfs.to_s).to eq(coded.to_s) if prints_input
           actual = BSI_PFS_SURFACES.filter_map do |m|
             safe_call.call(pfs, m) == safe_call.call(coded, m) ? nil : m
           end
-          expect(actual.join("+")).to eq(signature)
+          # the signature is the class divergence + the diverging
+          # surfaces; the surface list measured here carries the latter
+          surface_signature = signature.split("+").reject { |t| t == "class" }.join("+")
+          expect(actual.join("+")).to eq(surface_signature)
         end
       end
     end
@@ -214,32 +215,34 @@ RSpec.describe "Pubid::BsiPfs parity with the coded Pubid::Bsi" do
   # corpus row, a corpus file, or a changed divergence must enter here
   # consciously.
   BSI_PFS_LEDGER = {
-    "addendum_document" => { absorbed: 0, classified: {}, unabsorbed: 22 },
-    "adopted_european_norm" => { absorbed: 272, classified: {}, unabsorbed: 0 },
-    "adopted_international_standard" => { absorbed: 75, classified: {}, unabsorbed: 7 },
-    "aerospace_standard" => { absorbed: 0, classified: {}, unabsorbed: 341 },
-    "british_standard" => { absorbed: 304, classified: {}, unabsorbed: 42 },
-    "bundled_identifier" => { absorbed: 0, classified: {}, unabsorbed: 27 },
+    "addendum_document" => { absorbed: 21, classified: {}, unabsorbed: 1 },
+    "adopted_european_norm" => { absorbed: 280, classified: {}, unabsorbed: 0 },
+    "adopted_international_standard" => { absorbed: 95, classified: {}, unabsorbed: 0 },
+    "aerospace_standard" => { absorbed: 0, classified: {}, unabsorbed: 373 },
+    "british_standard" => { absorbed: 359, classified: {}, unabsorbed: 20 },
+    "bundled_identifier" => { absorbed: 0, classified: {}, unabsorbed: 38 },
     "committee_document" => { absorbed: 0, classified: {}, unabsorbed: 6 },
-    "consolidated_identifier" => { absorbed: 52, classified: {}, unabsorbed: 60 },
+    "consolidated_identifier" => { absorbed: 86,
+                                   classified: { "class+to_hash+to_pubid_urn+to_mr_string" => 1 },
+                                   unabsorbed: 27 },
     "detailed_specification" => { absorbed: 0, classified: {}, unabsorbed: 16 },
     "disc" => { absorbed: 0, classified: {}, unabsorbed: 9 },
     "draft_document" => { absorbed: 13, classified: {}, unabsorbed: 0 },
     "expert_commentary" => { absorbed: 0, classified: {}, unabsorbed: 25 },
     "explanatory_supplement" => { absorbed: 0, classified: {}, unabsorbed: 1 },
-    "flex" => { absorbed: 0, classified: {}, unabsorbed: 23 },
-    "index" => { absorbed: 0, classified: {}, unabsorbed: 13 },
+    "flex" => { absorbed: 30, classified: {}, unabsorbed: 0 },
+    "index" => { absorbed: 13, classified: {}, unabsorbed: 0 },
     "method" => { absorbed: 0, classified: {}, unabsorbed: 14 },
     "national_annex" => { absorbed: 0, classified: {}, unabsorbed: 18 },
     "publicly_available_specification" => { absorbed: 56, classified: {}, unabsorbed: 0 },
-    "published_document" => { absorbed: 74, classified: {}, unabsorbed: 2 },
+    "published_document" => { absorbed: 74, classified: {}, unabsorbed: 3 },
     "section" => { absorbed: 0, classified: {}, unabsorbed: 11 },
     "set" => { absorbed: 0, classified: {}, unabsorbed: 1 },
     "standalone_amendment" => { absorbed: 4, classified: {}, unabsorbed: 0 },
-    "supplement_document" => { absorbed: 0, classified: {}, unabsorbed: 18 },
+    "supplement_document" => { absorbed: 0, classified: {}, unabsorbed: 33 },
     "supplementary_index" => { absorbed: 0, classified: {}, unabsorbed: 1 },
     "technical_specification" => { absorbed: 3, classified: {}, unabsorbed: 0 },
-    "test_method" => { absorbed: 0, classified: {}, unabsorbed: 6 },
+    "test_method" => { absorbed: 6, classified: {}, unabsorbed: 0 },
     "value_added_publication" => { absorbed: 0, classified: {}, unabsorbed: 6 },
   }.freeze
 
@@ -256,13 +259,13 @@ RSpec.describe "Pubid::BsiPfs parity with the coded Pubid::Bsi" do
     expect(actual.keys).to match_array(BSI_PFS_LEDGER.keys)
   end
 
-  it "absorbs the #737 classified families in full (853 rows) at byte parity" do
+  it "absorbs 1,040 rows at byte parity with one declared classified divergence" do
     absorbed_total = measured.values.sum { |g| g[:absorbed].size }
-    expect(absorbed_total).to eq(853)
+    expect(absorbed_total).to eq(1040)
     classified_total = measured.values.sum do |g|
       g[:classified].values.map(&:size).sum
     end
-    expect(classified_total).to eq(0)
+    expect(classified_total).to eq(1)
   end
 
   it "no row raises a non-parse error anywhere (the rejection contract)" do
@@ -276,7 +279,7 @@ RSpec.describe "Pubid::BsiPfs parity with the coded Pubid::Bsi" do
   it "rejects every _negative corpus row" do
     neg = File.join(corpus_dir, "bsi", "_negative.yaml")
     rows = Array(YAML.safe_load_file(neg)).map { |r| r["input"] }
-    expect(rows.size).to eq(72)
+    expect(rows.size).to eq(57)
     rows.each do |input|
       expect { Pubid::BsiPfs.parse(input) }
         .to raise_error(Pubid::Errors::ParseError), input.inspect
@@ -478,10 +481,97 @@ RSpec.describe "Pubid::BsiPfs parity with the coded Pubid::Bsi" do
     end
   end
 
+  # The #190 absorbed families: each surface measured byte-identical
+  # with the coded flavor on a representative corpus shape (the full
+  # ledger above pins every row).
+  describe "the #190 absorbed families (wrapper, select, suffix, folds)" do
+    {
+      "BS 1902-2.3:Addendum No. 1:1976" => Pubid::Bsi::Identifiers::AddendumDocument,
+      "BS 2000-0:Addendum 1:1983" => Pubid::Bsi::Identifiers::AddendumDocument,
+      "BS 449-2:1969 Addendum No. 1:1975" => Pubid::Bsi::Identifiers::AddendumDocument,
+      "BSI Flex 1886 v2.0:2024-09" => Pubid::Bsi::Identifiers::Flex,
+      "BS 5000:Index:1981" => Pubid::Bsi::Identifiers::Index,
+      "BS 5000 Index Issue 4:1980" => Pubid::Bsi::Identifiers::Index,
+      "BS 185 Index:1963" => Pubid::Bsi::Identifiers::Index,
+      "BS 1006:B01C:LFS8:1987" => Pubid::Bsi::Identifiers::TestMethod,
+      "BS 7671 AMD2" => Pubid::Bsi::Identifiers::ConsolidatedIdentifier,
+      "BS EN 60335-2-27 AMD2" => Pubid::Bsi::Identifiers::ConsolidatedIdentifier,
+      "BS EN 60335-2-53 AMD AA" => Pubid::Bsi::Identifiers::ConsolidatedIdentifier,
+      "BS ISO 12640:1997 (R03)" => Pubid::Bsi::Identifiers::AdoptedInternationalStandard,
+      "BS ISO/IEC 10918-1:1994 (R01)" => Pubid::Bsi::Identifiers::AdoptedInternationalStandard,
+      "BS ISO IEC 80079-34:2020" => Pubid::Bsi::Identifiers::AdoptedInternationalStandard,
+      "BS EN IEC IEEE 60534-1:2016" => Pubid::Bsi::Identifiers::AdoptedEuropeanNorm,
+      "PD CISPR TR 16-3:2003" => Pubid::Bsi::Identifiers::AdoptedInternationalStandard,
+      "PD IWA 18:2016" => Pubid::Bsi::Identifiers::AdoptedInternationalStandard,
+      "BS 1428:B2:1953" => Pubid::Bsi::Identifiers::BritishStandard,
+      "BS 1374/K" => Pubid::Bsi::Identifiers::BritishStandard,
+      "BS 1016-107.2:1991" => Pubid::Bsi::Identifiers::BritishStandard,
+      "BS 4114 CI:1967" => Pubid::Bsi::Identifiers::BritishStandard,
+    }.each do |input, coded_class|
+      it "#{input.inspect} agrees byte-for-byte with the coded flavor " \
+         "(#{coded_class.name.split('::').last})" do
+        coded = Pubid::Bsi.parse(input)
+        pfs = Pubid::BsiPfs.parse(input)
+
+        expect(coded).to be_a(coded_class)
+        expect(pfs.class.name.split("::").last)
+          .to eq(coded.class.name.split("::").last)
+        expect(pfs.to_s).to eq(coded.to_s)
+        expect(pfs.to_hash).to eq(coded.to_hash)
+        expect(pfs.to_urn).to eq(coded.to_urn)
+        expect(pfs.to_pubid_urn).to eq(coded.to_pubid_urn)
+        expect(safe_call.call(pfs, :to_mr_string))
+          .to eq(safe_call.call(coded, :to_mr_string))
+        expect(Pubid::BsiPfs::Identifier.from_hash(pfs.to_hash)).to eq(pfs)
+      end
+    end
+
+    it "the addendum wrapper drops the render-only 'No.' from the wire " \
+       "and round-trips through the uniform base slot" do
+      id = Pubid::BsiPfs.parse("BS 1902-2.3:Addendum No. 1:1976")
+      expect(id).to be_a(Pubid::BsiPfs::Identifiers::AddendumDocument)
+      expect(id.base).to be_a(Pubid::BsiPfs::Identifiers::BritishStandard)
+      expect(id.to_hash).not_to have_key("addendum_type")
+      expect(id.to_pubid_urn)
+        .to eq("urn:pubid:bsi:bs:1902:part-2.3:ad:addn-1:addy-1976")
+    end
+
+    it "the Flex month pads to two digits while the wire carries the Integer" do
+      id = Pubid::BsiPfs.parse("BSI Flex 1886 v2.0:2024-09")
+      expect(id).to be_a(Pubid::BsiPfs::Identifiers::Flex)
+      expect(id.month).to eq(9)
+      expect(id.to_hash["month"]).to eq(9)
+      expect(id.edition).to eq("2.0")
+      expect(id.to_s).to eq("BSI Flex 1886 v2.0:2024-09")
+    end
+
+    it "the index separator stores the coded spelling facet" do
+      expect(Pubid::BsiPfs.parse("BS 5000:Index:1981").to_hash["index_format"])
+        .to eq("colon")
+      expect(Pubid::BsiPfs.parse("BS 185 Index:1963").to_hash["index_format"])
+        .to eq("space")
+    end
+
+    it "the adopted reaffirmation stays on the wrapper, not the base" do
+      id = Pubid::BsiPfs.parse("BS ISO 12640:1997 (R03)")
+      expect(id.reaffirmation_year).to eq("03")
+      expect(id.base.reaffirmation_year).to be_nil
+      expect(id.to_pubid_urn)
+        .to eq("urn:pubid:bsi:iso.is:12640:year-1997:ais:reaffirm-03")
+    end
+
+    it "the AMD suffix members render inside the consolidated run" do
+      id = Pubid::BsiPfs.parse("BS EN 60335-2-53 AMD AA")
+      expect(id.to_s).to eq("BS EN 60335-2-53 AMD AA")
+      suffix_member = id.identifiers.last
+      expect(suffix_member.amd_suffix_form).to be(true)
+      expect(suffix_member.number).to eq("AA")
+    end
+  end
+
   describe "the declared negatives (both flavors reject)" do
     '
       nonsense
-      PD 854a:1951
       BS EN 1073-2:20002
     '.split("\n").map(&:strip).reject(&:empty?).each do |input|
       it "rejects #{input.inspect} with the coded flavor's ParseError" do
@@ -501,20 +591,18 @@ RSpec.describe "Pubid::BsiPfs parity with the coded Pubid::Bsi" do
       ISO 9001:2015
       DISC PD 0005:1995
       BS A 103:2025
-      BSI Flex 1886 v2.0:2024-09
-      BS 7671 AMD2
       BS 1580:Parts 1 and 2:1962
       14/30300822 DC
       NA to BS EN 1996-1-2:2005
       BS 7722:2006 BOOK
       BS 31100:2021 ExComm
       BS 1425:Supplement No. 1:1966
-      BS 185 Index:1962
       BS 2782-10:Method 1006:1978
       BS 1902-2.3:Addendum No.  1:1976
       BS CISPR 12:1997
       BS 2X 26:2001
       BS 1000[9]:1971
+      PD 854a:1951
     '.split("\n").map(&:strip).reject(&:empty?).each do |input|
       it "parses #{input.inspect} in the coded flavor, refuses it in the " \
          "composed flavor" do

@@ -29,8 +29,20 @@ module Pubid
     #     wrapper (the parse-failure contract's nil/raise rule).
     module AdoptedBase
       CEN_LEADS = %w[EN CEN CLC HD ENV ES CR CWA].freeze
-      ISO_LEADS = %w[ISO].freeze
+      ISO_LEADS = %w[ISO IWA].freeze
       IEC_LEADS = %w[IEC CISPR].freeze
+
+      # The spaced chain spellings the coded flavor folds before it
+      # delegates ("BS ISO IEC 80079-34:2020", "BS EN IEC IEEE
+      # 60534-1:2016"): the owning flavor reads the slashed chain, so the
+      # fold runs before the lead split. Longest first, so a three-member
+      # chain folds before its two-member prefix does.
+      CHAIN_FOLDS = [
+        ["ISO IEC IEEE", "ISO/IEC/IEEE"],
+        ["ISO/IEC IEEE", "ISO/IEC/IEEE"],
+        ["EN IEC IEEE", "EN IEC/IEEE"],
+        ["ISO IEC", "ISO/IEC"],
+      ].freeze
 
       class << self
         # The adoption identifier the captured run builds. Raises when the
@@ -78,6 +90,13 @@ module Pubid
               ::Pubid::Components::Publisher.new(body: publisher)
           end
           attrs[:edition] = edition if edition
+          # The catalogue's reaffirmation marker ("BS ISO 12640:1997 (R03)")
+          # is extracted before the delegation (the coded builder's own
+          # step): the run stops before it, the capture lands on the
+          # wrapper's inherited column, never on the adopted document.
+          if (reaffirmed = builder.unwrap(data[:reaffirmation_year]))
+            attrs[:reaffirmation_year] = reaffirmed.to_s
+          end
           attrs
         end
 
@@ -126,6 +145,11 @@ module Pubid
         # (the delegation route the coded builder keeps — the owning
         # flavor's parse failure is the honest attribution).
         def parse_adopted(adopted_str)
+          adopted_str = CHAIN_FOLDS.reduce(adopted_str) do |run, (spaced, slashed)|
+            run.sub(/\A(#{CEN_LEADS.join("|")} )?#{Regexp.escape(spaced)}/) do
+              "#{$1}#{slashed}"
+            end
+          end
           lead = adopted_str.split(/\s|\//, 2).first.to_s
           klass = dispatch(lead)
           if klass.nil?
