@@ -62,9 +62,18 @@ module Pubid
       STD_NUMBER_RE = /\bStd\s+\d+/
       NON_ADOPTION_KEYWORD_RE =
         /^\s*(#{NON_ADOPTION_KEYWORDS.join('|')})/i
+      # A redline marker trailing the adoption parenthetical
+      # ("… (IEC …) - Redline", "… (IEC …) Redline") is identity-bearing.
+      REDLINE_TAIL_RE = /\A(?:-\s*)?Redline\z/i
+      # A parenthetical after the adoption parenthetical ("… (ANSI …)
+      # (Revision of IEEE Std …)"), with an optional trailing redline
+      # marker. The standard grammar reads the parenthetical in
+      # build_adopted — never dropped silently (pubid#981).
+      RELATIONSHIP_TAIL_RE = /\A(\(.*\))(?:\s+(?:-\s*)?Redline)?\z/im
       private_constant :ADOPTION_PREFIX_ALTERNATION, :ADOPTION_PART_RE,
                        :ADOPTION_LEAD_RE, :STD_NUMBER_RE,
-                       :NON_ADOPTION_KEYWORD_RE
+                       :NON_ADOPTION_KEYWORD_RE,
+                       :REDLINE_TAIL_RE, :RELATIONSHIP_TAIL_RE
 
       class << self
         # Run every preprocessing rule against +input+ and return a Result.
@@ -152,13 +161,16 @@ module Pubid
           adoption_part = adoption_match&.captures&.first
           return false if main_part.nil? || adoption_part.nil?
 
-          # A corrigendum suffix riding after the parenthetical
+          # Only an empty tail, a redline marker or a parenthetical
+          # relationship clause is an adoption tail (pubid#981). A
+          # corrigendum suffix riding after the parenthetical
           # ("… (IEEE P802.3bb)/Cor. 1") is a corrigendum on a
           # parenthetical-tagged base, not an adoption — the adoption split
           # would drop the suffix (pubid#963). Let the :standard route read
           # it; Parser.normalize_input re-spells the suffix before the paren.
-          return false if adoption_match &&
-            input[adoption_match.end(0)..].to_s.match?(%r{\A\s*/Cor}i)
+          # Any other trailing text (/FOO) is refused here too, so the
+          # standard route raises ParseError instead of dropping it.
+          return false unless adoption_tail(input[adoption_match.end(0)..])[:valid]
 
           return false if non_adoption_keyword?(adoption_part)
 
@@ -169,6 +181,24 @@ module Pubid
 
         def non_adoption_keyword?(adoption_part)
           adoption_part.match?(NON_ADOPTION_KEYWORD_RE)
+        end
+
+        # Classify the text after the adoption parenthetical. Valid tails:
+        # empty; a redline marker; a parenthetical clause (relationship
+        # face, revision target or printed parenthetical), optionally
+        # followed by a redline marker. Anything else is invalid — the
+        # caller refuses the adoption dispatch so the :standard route
+        # sees the whole string and raises ParseError.
+        def adoption_tail(tail)
+          rest = tail.to_s.strip
+          return { valid: true } if rest.empty?
+          return { valid: true, redline: true } if rest.match?(REDLINE_TAIL_RE)
+
+          match = rest.match(RELATIONSHIP_TAIL_RE)
+          return { valid: false } unless match
+
+          redline = match[0].strip != match[1]
+          { valid: true, redline: redline, parenthetical: match[1] }
         end
 
         # Locate all positions where a known publisher appears at top level
@@ -296,12 +326,23 @@ module Pubid
           adoption_match = input.match(/\(([^)]+)\)/)
           adoption_part = adoption_match&.captures&.first
           unless main_part && adoption_part
-            return Result.new(dispatch: :standard, 
+            return Result.new(dispatch: :standard,
                               input: input)
           end
 
+          tail = adoption_tail(input[adoption_match.end(0)..])
+          unless tail[:valid]
+            return Result.new(dispatch: :standard, input: input)
+          end
+
+          metadata = {}
+          metadata[:redline] = true if tail[:redline]
+          if tail[:parenthetical]
+            metadata[:trailing_parenthetical] = tail[:parenthetical]
+          end
+
           Result.new(dispatch: :adopted, input: input,
-                     parts: [main_part, adoption_part])
+                     parts: [main_part, adoption_part], metadata: metadata)
         end
 
         # Return the index where +marker+ first occurs at paren depth zero,

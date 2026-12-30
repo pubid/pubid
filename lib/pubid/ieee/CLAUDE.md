@@ -185,3 +185,24 @@ The lesson BSI paid for: a wrapper's hand-written `#number` delegation makes the
   `spec/pubid/ieee/corrigendum_parenthetical_spec.rb`;
   `one_shot_normalization_spec.rb` follows the corrigendum identity; the two
   pass fixtures move back to `corrigendum.txt`.
+
+- **Text after an adoption parenthetical is kept or rejected (pubid#981).**
+  `PreParser.build_adopted` kept only the text before the first `(` and the
+  first parenthetical, so `IEEE Std C37.111-2013 (IEC …) - Redline` dropped
+  the redline marker (redline and base collapsed to one identifier),
+  `IEEE Std 588-1976 (ANSI C37.86-1975) (Revision of …)` dropped the
+  relationship, and `… (IEEE P802.3bb)/FOO` silently parsed. The tail is now
+  classified by `PreParser.adoption_tail`: empty; a redline marker
+  (` - Redline` / ` Redline`); or a parenthetical clause (optionally with a
+  trailing redline). Anything else (`/FOO`) refuses the `:adopted` dispatch,
+  so the `:standard` route reads the whole string and raises
+  `Pubid::Errors::ParseError`. `build_adopted` sets `redline` on the
+  `AdoptedStandard` and feeds the trailing parenthetical to the standard
+  grammar (`parse_single(main + tail)`), attaching what it reads —
+  `relationships` + derived `relations`, `revision_of` (`(Revision to …)`),
+  or `parenthetical_content`; nothing readable raises. `render_adopted_standard`
+  appends ` (parenthetical)` and ` - Redline`. Note the trailing
+  relationship rides `to_hash`/`to_urn` (not `to_s`, like every IEEE
+  relationship). `wrapper_root_number_spec` skips `!input!rendered` marker
+  rows when sweeping the corpus. Locked by
+  `spec/pubid/ieee/adoption_tail_spec.rb`.

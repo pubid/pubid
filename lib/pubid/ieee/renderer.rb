@@ -362,6 +362,8 @@ module Pubid
           adopted_strs = id.adopted_identifiers.map(&:to_s)
           result += " (#{adopted_strs.join(' and ')})"
         end
+        result += " (#{id.parenthetical_content})" if id.parenthetical_content
+        result += " - Redline" if id.redline
         result
       end
 

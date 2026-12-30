@@ -436,7 +436,7 @@ module Pubid
         when :aiee_asa_adoption
           return build_aiee_asa_adoption(result.parts)
         when :adopted
-          return build_adopted(result.parts)
+          return build_adopted(result)
         else
           parse_single(result.input)
         end
@@ -490,9 +490,10 @@ module Pubid
       end
       private_class_method :build_aiee_asa_adoption
 
-      def self.build_adopted(parts)
-        ieee_id = parse_single(parts[0])
-        adopted_parts = parts[1].split(",").map(&:strip)
+      def self.build_adopted(result)
+        main_part, adoption_part = result.parts
+        ieee_id = parse_single(main_part)
+        adopted_parts = adoption_part.split(",").map(&:strip)
         adopted_ids = adopted_parts.map do |part|
           if part.start_with?("IEC")
             Pubid::Iec.parse(normalize_iec_adoption(part))
@@ -502,12 +503,44 @@ module Pubid
             parse_single(part)
           end
         end
-        Identifiers::AdoptedStandard.new(
+        attributes = {
           ieee_identifier: ieee_id,
           adopted_identifiers: adopted_ids,
-        )
+        }
+        attributes[:redline] = true if result.metadata[:redline]
+        if (trailing = result.metadata[:trailing_parenthetical])
+          attributes.merge!(trailing_relation_attributes(main_part, trailing))
+        end
+        Identifiers::AdoptedStandard.new(**attributes)
       end
       private_class_method :build_adopted
+
+      # The text after an adoption parenthetical ("(Revision of IEEE Std
+      # 288-1969 …)", "(Revision to …)", a printed "(IPCEA …)" token) is
+      # read by the standard grammar — the parenthetical is NOT a second
+      # adoption. Whatever that parse keeps (relationships, revision_of,
+      # parenthetical_content) rides on the AdoptedStandard; text the
+      # grammar cannot read raises ParseError rather than vanishing
+      # (pubid#981).
+      def self.trailing_relation_attributes(main_part, trailing_parenthetical)
+        residual = parse_single("#{main_part} #{trailing_parenthetical}")
+        attributes = {}
+        if residual.relationships&.any?
+          attributes[:relationships] = residual.relationships
+        end
+        attributes[:revision_of] = residual.revision_of if residual.revision_of
+        if residual.parenthetical_content
+          attributes[:parenthetical_content] = residual.parenthetical_content
+        end
+        if attributes.empty?
+          raise Pubid::Errors::ParseError,
+                "unable to read text after adoption parenthetical: " \
+                "#{trailing_parenthetical.inspect}"
+        end
+
+        attributes
+      end
+      private_class_method :trailing_relation_attributes
 
       # "IEC 60255-24 Edition 2.0 2013-04" → "IEC 60255-24:2013-04 ED2.0"
       def self.normalize_iec_adoption(part)
