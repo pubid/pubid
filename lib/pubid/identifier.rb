@@ -661,8 +661,8 @@ module Pubid
     # Replace +hash+'s serialization of +attr_name+ with a bare scalar, when
     # the component holds nothing but its single significant field.
     def flatten_scalar_component(model, hash, attr_name, flat_key)
-      key = hash.key?(attr_name.to_s) ? attr_name.to_s : attr_name
-      return unless hash.key?(key)
+      key = serialized_key(hash, attr_name)
+      return unless key
       return unless model.respond_to?(attr_name)
 
       field = flat_scalar_table(model, fields: true).fetch(attr_name)
@@ -755,8 +755,8 @@ module Pubid
     # Canonicalize a single attribute against its serialized value in +hash+:
     # drop it when it holds only its default/empty value, else recurse into it.
     def canonicalize_attr(model, hash, name, attr)
-      key = hash.key?(name.to_s) ? name.to_s : name
-      return unless hash.key?(key)
+      key = serialized_key(hash, name)
+      return unless key
 
       value = model.public_send(name)
       if default_valued?(value, attr, model)
@@ -778,6 +778,17 @@ module Pubid
           hash.delete(key)
         end
       end
+    end
+
+    # The key +hash+ carries +name+ under: the string-keyed form when present
+    # (Symbol#name is frozen, so the lookup allocates nothing), else the
+    # symbol itself, or nil when the serialized hash has neither.
+    def serialized_key(hash, name)
+      str = name.is_a?(Symbol) ? name.name : name
+      return str if hash.key?(str)
+      return name if !name.equal?(str) && hash.key?(name)
+
+      nil
     end
 
     # True when +value+ is +attr+'s default (or empty), so it can be dropped.
@@ -813,7 +824,7 @@ module Pubid
             :canonicalize_nested, :canonicalize_collection,
             :flatten_scalar_components, :flatten_scalar_component,
             :flatten_scalar_collection, :flat_scalar_table,
-            :degenerate_scalar, :replace_key_in_place
+            :degenerate_scalar, :replace_key_in_place, :serialized_key
 
     def initialize(attrs = {}, options = {})
       attrs = self.class.normalize_init_attributes(attrs)
@@ -1240,10 +1251,15 @@ module Pubid
     end
 
     def resolve_urn_generator
-      flavor = self.class.name.split("::")[1]
-      Object.const_get("Pubid::#{flavor}::UrnGenerator")
-    rescue NameError
-      Pubid::UrnGenerator::Base
+      store = Pubid::RactorSupport.store(self.class)
+      return store[:urn_generator] if store.key?(:urn_generator)
+
+      store[:urn_generator] = begin
+        flavor = self.class.name.split("::")[1]
+        Object.const_get("Pubid::#{flavor}::UrnGenerator")
+      rescue NameError
+        Pubid::UrnGenerator::Base
+      end
     end
 
     # Attribute names on THIS class that hold a supplement's OWN identity

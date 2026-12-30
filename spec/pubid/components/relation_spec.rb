@@ -119,6 +119,25 @@ RSpec.describe Pubid::Components::Relation do
       ).targets).to eq([target])
     end
 
+    it "memoizes the wire verdict of a repeated target" do
+      store = Pubid::RactorSupport.store(described_class)
+      store[:castable_verdicts]&.clear
+      first = Pubid::Ieee.parse("IEEE Std 802.1Q-2014")
+      second = Pubid::Ieee.parse("IEEE Std 802.1Q-2014")
+      expect(described_class.castable?(first)).to be(true)
+      expect(described_class.castable?(second)).to be(true)
+      expect(store[:castable_verdicts].size).to eq(1)
+    end
+
+    it "keeps the uncastable verdict for a target whose wire re-normalizes" do
+      # publisher "ANSI" + copublisher ["IEEE"] normalizes to publisher
+      # "ANSI/IEEE" through the wire, so the edge target is dropped.
+      target = Pubid::Ieee.parse("ANSI/ IEEE Std 730")
+      expect(described_class.from_face(face("revision_of", [target]))).to be_nil
+      expect(described_class.castable?(target)).to be(false)
+      expect(described_class.from_face(face("revision_of", [target]))).to be_nil
+    end
+
     it "derives the direct supersedes attribute of a stored row" do
       edges = described_class.derive(
         supersedes: [Pubid::Ieee.parse("IEEE Std 268-1976")],

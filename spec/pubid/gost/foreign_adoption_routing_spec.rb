@@ -64,6 +64,43 @@ RSpec.describe "Pubid::Gost foreign adoption routing" do
     expect(adopted.to_s).to eq("ISO/TS 10303-1:2014")
   end
 
+  it "answers a repeated fallback-routed reference with a fresh object" do
+    first = Pubid::Gost.parse("ГОСТ 34853-2022 (OECD 460:2017)")
+      .adopted_identifiers.first
+    second = Pubid::Gost.parse("ГОСТ 34853-2022 (OECD 460:2017)")
+      .adopted_identifiers.first
+    expect(first).to be_a(Pubid::Gost::Identifiers::ForeignReference)
+    expect(second).to be_a(Pubid::Gost::Identifiers::ForeignReference)
+    expect(second).not_to equal(first)
+  end
+
+  it "recomputes the fallback route when the registry changes" do
+    # A probe flavor that can parse the reference changes the fallback
+    # outcome; unregistering it must restore the ForeignReference answer
+    # rather than leaving a memoized miss behind.
+    probe = Module.new do
+      def self.parse(_raw)
+        Pubid::Iso.parse("ISO 9001")
+      end
+    end
+    reference = "ГОСТ 34853-2022 (OECD 460:2017)"
+    adopted = -> { Pubid::Gost.parse(reference).adopted_identifiers.first }
+
+    expect(adopted.call).to be_a(Pubid::Gost::Identifiers::ForeignReference)
+
+    Pubid::Registry.register(:zz_probe, probe)
+    first = adopted.call
+    second = adopted.call
+    expect(first).to be_a(Pubid::Iso::Identifier)
+    expect(second).to be_a(Pubid::Iso::Identifier)
+    expect(second).not_to equal(first)
+
+    Pubid::Registry.unregister(:zz_probe)
+    expect(adopted.call).to be_a(Pubid::Gost::Identifiers::ForeignReference)
+  ensure
+    Pubid::Registry.unregister(:zz_probe)
+  end
+
   describe "Pubid::Registry flavor view" do
     after { Pubid::Registry.unregister(:zz_probe) }
 

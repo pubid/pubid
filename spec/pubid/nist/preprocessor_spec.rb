@@ -45,6 +45,12 @@ RSpec.describe Pubid::Nist::Preprocessor do
       result = described_class.new("NISTIR 8115").call
       expect(result.cleaned).to start_with("NIST IR")
     end
+
+    it "leaves the caller's string untouched" do
+      input = +"  NISTIR 8115  "
+      described_class.new(input).call
+      expect(input).to eq("  NISTIR 8115  ")
+    end
   end
 
   describe "stage: publisher & series normalization" do
