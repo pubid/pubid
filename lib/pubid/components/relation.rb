@@ -166,10 +166,29 @@ module Pubid
 
       # The probe edge serializes and deserializes through lutaml exactly
       # as a real edge would; the target is castable when it comes back
-      # as itself.
+      # as itself. The probe wire is a deterministic function of the
+      # target's class and serialized state, so the verdict is memoized per
+      # Ractor keyed by that wire: a repeated related reference (revision-of
+      # targets recur across documents) skips the round trip's deserialize,
+      # which includes a full re-parse of the target's render.
+      #
+      # The key is the probe WIRE, not `target.to_hash`: the wire is lutaml's
+      # raw nested serialization and carries attributes that the canonical
+      # `to_hash` drops (e.g. explicitly materialized boolean defaults), and
+      # those extra keys are exactly what can send `from_hash` down the
+      # legacy-wire normalization path — so two targets with one canonical
+      # hash can yet have different wires, and only the wire decides.
+      CASTABLE_CACHE_LIMIT = 4096
+
       def self.castable?(target)
-        probe = new(type: SUPERSEDES, targets: [target])
-        from_hash(probe.to_hash).targets.first == target
+        wire = new(type: SUPERSEDES, targets: [target]).to_hash
+        cache = Pubid::RactorSupport.store(self)
+        verdicts = (cache[:castable_verdicts] ||= {})
+        return verdicts[wire] if verdicts.key?(wire)
+
+        result = from_hash(wire).targets.first == target
+        verdicts.clear if verdicts.size >= CASTABLE_CACHE_LIMIT
+        verdicts[wire] = result
       rescue ::StandardError
         false
       end

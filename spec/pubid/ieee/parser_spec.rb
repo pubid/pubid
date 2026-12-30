@@ -88,4 +88,24 @@ RSpec.describe Pubid::Ieee::Parser do
       end
     end
   end
+
+  describe ".normalize_input" do
+    # The stages rewrite a private buffer in place (one String per parse
+    # instead of one per stage); the caller's string must never be touched.
+    it "leaves the caller's string untouched" do
+      input = +"IEEE  Std  623-1976"
+      described_class.normalize_input(input)
+      expect(input).to eq("IEEE  Std  623-1976")
+    end
+
+    it "accepts a frozen string" do
+      expect(described_class.normalize_input(+"IEEE  Std  623-1976".freeze))
+        .to eq("IEEE Std 623-1976")
+    end
+
+    it "returns a string the caller can mutate" do
+      normalized = described_class.normalize_input("IEEE Std 623-1976")
+      expect { normalized << "!" }.not_to raise_error
+    end
+  end
 end

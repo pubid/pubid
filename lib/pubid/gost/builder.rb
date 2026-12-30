@@ -6,6 +6,10 @@ module Pubid
     class Builder
       NUMBER_YEAR_SPLIT = /\A(.+?)\s*[-—–]\s*(\d{2}|\d{4})\z/.freeze
 
+      # Flavor-route memo cap: bounds what a long-running process keeps for
+      # adopted references it has already routed.
+      FOREIGN_ROUTES_LIMIT = 4096
+
       # Cyrillic → Latin copublisher normalization. Compound forms
       # (with /) are included.
       COPUBLISHER_MAP = {
@@ -149,13 +153,39 @@ module Pubid
       end
 
       def try_each_flavor(raw)
-        ::Pubid::Registry.flavor_names.sort.each do |name|
-          mod = ::Pubid::Registry.get(name)
+        # The same adopted reference recurs across a GOST catalogue (one
+        # UNECE/library string is adopted by many standards), and walking
+        # every registered flavor for it is the expensive part of parsing
+        # such a row. The route depends only on the reference text and the
+        # registered flavor set, so the winning module (nil when none
+        # recognized it) is memoized per Ractor and recomputed whenever the
+        # registry changes. A hit re-runs only the winning flavor so every
+        # caller still receives its own parsed object.
+        registry = ::Pubid::Registry.flavors
+        store = Pubid::RactorSupport.store(self.class)
+        entry = store[:foreign_routes]
+        unless entry && entry[:registry] == registry
+          entry = { registry: registry, routes: {} }
+          store[:foreign_routes] = entry
+        end
+        routes = entry[:routes]
+        if routes.key?(raw)
+          winner = routes[raw]
+          return winner && parse_quietly(winner, raw)
+        end
+
+        registry.each_value do |mod|
           next if mod == ::Pubid::Gost
 
           parsed = parse_quietly(mod, raw)
-          return parsed if parsed
+          if parsed
+            routes.clear if routes.size >= FOREIGN_ROUTES_LIMIT
+            routes[raw] = mod
+            return parsed
+          end
         end
+        routes.clear if routes.size >= FOREIGN_ROUTES_LIMIT
+        routes[raw] = nil
         nil
       end
 

@@ -96,6 +96,66 @@ RSpec.describe Pubid::Core::UpdateCodes do
       expect(described_class.apply("ISO/IEC DIS TR 14143-5", :iso))
         .to eq("ISO/IEC DTR 14143-5")
     end
+
+    # The fast route: plain-string rules are line-anchored literals, so on a
+    # single-line input each run of them is a content-keyed lookup.
+    it "returns the receiver itself when no rule matches a single-line input" do
+      input = +"ISO 9001:2015"
+      expect(described_class.apply(input, :iso)).to equal(input)
+    end
+
+    it "returns a fresh string for a rewritten input" do
+      input = +"IEEE Std Std 1139-2008"
+      result = described_class.apply(input, :ieee)
+      expect(result).to eq("IEEE Std 1139-2008")
+      expect(result).not_to equal(input)
+      expect(input).to eq("IEEE Std Std 1139-2008")
+    end
+
+    it "keeps the line-anchor semantics of a multi-line input" do
+      input = "IEEE Std Std 1139-2008\nIEEE Std Std 1139-2008"
+      compiled = described_class.compiled_for_flavor(:ieee)
+      reference = compiled.reduce(input) do |s, (pattern, repl)|
+        s.gsub(pattern, repl)
+      end
+      expect(described_class.apply(input, :ieee)).to eq(reference)
+    end
+
+    it "agrees with the sequential regexp route on every plain rule" do
+      described_class.flavors.each do |flavor|
+        compiled = described_class.compiled_for_flavor(flavor)
+        reference = lambda do |input|
+          compiled.reduce(input) { |s, (pattern, repl)| s.gsub(pattern, repl) }
+        end
+        (described_class.for_flavor(flavor) || {}).each_key do |key|
+          source = key.to_s
+          next if source.match?(described_class::REGEX_LITERAL)
+
+          [source, "x #{source}", "#{source}\n#{source}"].each do |input|
+            expect(described_class.apply(input, flavor))
+              .to eq(reference.call(input))
+          end
+        end
+      end
+    end
+  end
+
+  describe ".apply_plan_for_flavor" do
+    it "folds plain-string rules into lookup ops and keeps the regex rules" do
+      plan = described_class.apply_plan_for_flavor(:ieee)
+      expect(plan[:multiline]).to be(false)
+      expect(plan[:ops].map(&:first)).to include(:exact, :regex)
+      plan[:ops].each do |kind, a, _b|
+        expect(a).to be_a(kind == :exact ? Hash : Regexp)
+      end
+    end
+
+    it "memoizes the plan and answers an empty plan without a file" do
+      expect(described_class.apply_plan_for_flavor(:ieee))
+        .to equal(described_class.apply_plan_for_flavor("ieee"))
+      missing = described_class.apply_plan_for_flavor(:__missing__)
+      expect(missing[:ops]).to eq([])
+    end
   end
 
   describe ".compiled_for_flavor" do
