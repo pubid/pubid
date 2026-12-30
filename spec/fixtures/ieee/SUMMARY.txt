@@ -1,12 +1,12 @@
 Flavor: IEEE
-Classified: 2026-12-29 12:21:46
+Classified: 2026-12-30 11:44:45
 ======================================================================
 
 OVERALL STATISTICS
 ----------------------------------------------------------------------
-Total: 9331
-Pass: 9268 (99.32%)
-Fail: 63 (0.68%)
+Total: 9831
+Pass: 9768 (99.36%)
+Fail: 63 (0.64%)
 
 BY CLASS
 ----------------------------------------------------------------------
@@ -14,19 +14,19 @@ adopted_standard                         Pass: 77/77 (100.0%)
 amendment                                Pass: 47/47 (100.0%)
 base                                     Pass: 0/23 (0.0%)
 conformance_identifier                   Pass: 6/6 (100.0%)
-corrigendum                              Pass: 213/213 (100.0%)
+corrigendum                              Pass: 219/219 (100.0%)
 csa_dual_published                       Pass: 4/4 (100.0%)
 dual_published                           Pass: 30/30 (100.0%)
 edition                                  Pass: 1/1 (100.0%)
 handbook                                 Pass: 3/3 (100.0%)
 identifier                               Pass: 104/104 (100.0%)
-iec_ieee_copublished                     Pass: 47/47 (100.0%)
+iec_ieee_copublished                     Pass: 172/172 (100.0%)
 interpretation_identifier                Pass: 5/5 (100.0%)
-joint_development                        Pass: 234/234 (100.0%)
+joint_development                        Pass: 297/297 (100.0%)
 multi_numbered_identifier                Pass: 1/1 (100.0%)
 nesc/handbook                            Pass: 0/4 (0.0%)
 preprint                                 Pass: 6/6 (100.0%)
-project_draft_identifier                 Pass: 2435/2435 (100.0%)
+project_draft_identifier                 Pass: 2501/2501 (100.0%)
 redline                                  Pass: 1/1 (100.0%)
 si_standard                              Pass: 8/8 (100.0%)
-standard                                 Pass: 6046/6082 (99.41%)
+standard                                 Pass: 6286/6322 (99.43%)
