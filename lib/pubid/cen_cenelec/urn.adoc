@@ -35,6 +35,8 @@ Corpus: 192 of 192 pass ids parse.
 | `pubid:cencenelec:identifier` | `id` | number | 0 | —
 | `pubid:cencenelec:technical-report` | `tr` | number | 7 | `CEN/CLC/ETSI/TR 101551:2026`
 | `pubid:cencenelec:technical-specification` | `ts` | number | 4 | `CEN/CLC/TS 17880:2022`
+| `pubid:cencenelec:sheet-range` | `srange` | number | 0 | `EN 60684-3-116 to 117:2003`
+| `pubid:cencenelec:sheet-identifier` | `sheet` | number | 0 | `EN 100114-1/1:1994`
 |===
 
 Atoms, canonical order: `pub-` (`publisher`), `co-` (`copublishers`, list), `part-` (`part`), `sheet-` (`sheet`), `year-` (`year`), `month-` (`month`), `v-` (`version`), `stage-` (`stage`), `adopted-` (kind `:id`), `ids-` (`identifiers`), `edges-` (`relations`, issue #806 — a consolidated bundle states `edges-consolidates-((<first member>))`), `ed-` (`edition`, appended last by the wave-2 EVS/CEN round).
@@ -94,3 +96,12 @@ facet `implicit`: `EN 60065:2014` keeps the adopted IEC identity and URN
 (`urn:cen:en:iec:60065:2014`) and renders as printed, while the explicit
 `EN IEC 60065:2014` renders the IEC token. Its pubid URN is
 `urn:pubid:cencenelec:aen:adopted-(iec:is:60065:year-2014):f:0.implicit-true`.
+
+The wave-2 sheet faces (pubid#912 Tranche C) carry the atoms `rangesep-`
+(`range_sep`), `rangeend-` (`range_end`) and `sheetnum-` (`sheet_number`),
+appended after `damdyear-` so no existing URN moves, and the type tokens
+`srange` (`pubid:cencenelec:sheet-range`) and `sheet`
+(`pubid:cencenelec:sheet-identifier`). `EN 60684-3-116 to 117:2003` →
+`urn:pubid:cencenelec:srange:60684:part-3-116:year-2003:rangesep-to:rangeend-117`;
+`EN 100114-1/1:1994` →
+`urn:pubid:cencenelec:sheet:100114:part-1:year-1994:sheetnum-1`.

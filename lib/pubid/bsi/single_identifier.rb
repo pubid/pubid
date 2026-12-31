@@ -125,13 +125,50 @@ module Pubid
       TYPOGRAPHIC_HYPHENS = "‐‑‒–−"
       SPACE_SEPARATED_YEAR = /\A(BS\s+\d+)\s+(\d{4})\z/
 
+      # Tranche C — the residual catalogue spellings (pubid#912) that are the
+      # same document printed another way onto a spelling the grammar reads:
+      #
+      # - `BS AU 50:Part 3:Section 1:1977` -> `BS AU 50-3-1:1977`
+      # - `CP 327-404/402-50 (1951)` -> `CP 327-404, 402-50:1951`
+      # - `BS ISO/IEC 29500 PARTS 1-4:2011` -> `BS ISO/IEC 29500-1-4:2011`
+      # - `BS ISO/IEC 9075 1-4, 9-11, 13-14:2011` ->
+      #   `BS ISO/IEC 9075-1-4-9-11-13-14:2011`
+      # - `BS 866 (2R) parts 1 and 2:1940` -> `BS 866-(2R)-1 and 2:1940`
+      # - `BS EN 60684-3-116 and 117:2003` ->
+      #   `BS EN 60684-3-116 to 117:2003`
+      # - `BS EN 100114-1/Issue 1:1994` -> `BS EN 100114-1/1:1994`
+      # - `BS EN 17988:2024 Series Part 1-6` ->
+      #   `BS EN 17988-1 to 6:2024`
+      # - `PAS 1192-2 Corr 1 (03/13)` -> `PAS 1192-2:2013+C1:2013`
+      AU_SECTION = /\A(BS AU\s+\d+):Part\s+([0-9A-Za-z.]+):Section\s+([0-9A-Za-z.]+)(:\d{4})\z/
+      CP_RANGE_YEAR = /\A(CP\s+\d+(?:-\d+)?)\/(\d+(?:-\d+)?)\s+\((\d{4})\)\z/
+      ISO_PARTS_WORD = /\A(BS ISO\/IEC\s+\d+)\s+PARTS\s+(\d+-\d+)(:\d{4})\z/
+      ISO_PART_LIST = /\A(BS ISO\/IEC\s+\d+)\s+(\d+-\d+(?:,\s?\d+-\d+)+)(:\d{4})\z/
+      REVISIONED_PARTS = /\A(BS(?:\s+[A-Z0-9]+)?\s+\d+)\s+\((\d+R)\)\s+parts\s+([0-9A-Za-z]+)\s+and\s+([0-9A-Za-z]+)(:\d{4})\z/
+      CEN_PART_AND = /\A(BS EN(?: ISO)?\s+\d+(?:[-.]\d+)+)\s+and\s+(\d+)(:\d{4})\z/
+      CEN_ISSUE = /\A(BS EN\s+\d+(?:[-.]\d+)*)\/Issue\s+(\d+)(:\d{4})\z/
+      CEN_SERIES_PART = /\A(BS EN\s+\d+):(\d{4})\s+Series\s+Part\s+(\d+)-(\d+)\z/
+      PAS_CORR_DATE = /\A(PAS\s+\d+(?:-\d+)*)\s+Corr\s+(\d+)\s+\((\d{2})\/(\d{2})\)\z/
+
       def self.preparse(string)
         string = strip_bsi_prefix(string)
         string = string.sub(LOWER_CASE_SERIES, "BS ")
         string = string.sub(GLUED_EN_ISO, "BS EN ISO ")
         string = string.sub(UPPER_CASE_NA_TO, "NA to ")
         string = string.tr(TYPOGRAPHIC_HYPHENS, "-----")
-        string.sub(SPACE_SEPARATED_YEAR, "\\1:\\2")
+        string = string.sub(SPACE_SEPARATED_YEAR, "\\1:\\2")
+        string = string.sub(AU_SECTION) { "#{$1}-#{$2}-#{$3}#{$4}" }
+        string = string.sub(CP_RANGE_YEAR) { "#{$1}, #{$2}:#{$3}" }
+        string = string.sub(ISO_PARTS_WORD) { "#{$1}-#{$2}#{$3}" }
+        string = string.sub(ISO_PART_LIST) do
+          base, list, year = $1, $2, $3
+          "#{base}-#{list.gsub(/, ?/, '-')}#{year}"
+        end
+        string = string.sub(REVISIONED_PARTS) { "#{$1}-(#{$2})-#{$3} and #{$4}#{$5}" }
+        string = string.sub(CEN_PART_AND) { "#{$1} to #{$2}#{$3}" }
+        string = string.sub(CEN_ISSUE) { "#{$1}/#{$2}#{$3}" }
+        string = string.sub(CEN_SERIES_PART) { "#{$1}-#{$3} to #{$4}:#{$2}" }
+        string.sub(PAS_CORR_DATE) { "#{$1}:20#{$4}+C#{$2}:20#{$4}" }
       end
 
       # `with_publisher: false` drops only a real `BSI` prefix
