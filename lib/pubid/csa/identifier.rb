@@ -16,6 +16,11 @@ module Pubid
                        :has_publisher, :original_reaffirmation_4digit,
                        :original_year_4digit, :separator, :series_prefix
 
+      # A CSA-led dual designation whose co-publisher is ASME (relaton-data-
+      # bsi#2, pubid-grammar#226). Group 1 is the CSA member, group 2 the
+      # ASME one; the ASME flavour owns the canonical rendering.
+      CSA_ASME_DUAL = /\A(CSA .+?)\/(ASME .+)\z/
+
       def self.parse(input)
         unless input.is_a?(String)
           raise Pubid::Errors::InvalidInputError,
@@ -27,6 +32,15 @@ module Pubid
         end
 
         input = ::Pubid.utf8_input(input)
+
+        # The BSI storefront prints a CSA/ASME dual designation CSA-led
+        # ("CSA B44.1-11/ASME A17.5:2011", "CSA B44.9:23/ASME A17.9-2023");
+        # the ASME grammar reads the ASME-led canonical ("ASME A17.5:2011/
+        # CSA B44.1-11"), so reorder and route there (relaton-data-bsi#2,
+        # pubid-grammar#226).
+        if (match = CSA_ASME_DUAL.match(input))
+          return ::Pubid::Asme::Identifier.parse("#{match[2]}/#{match[1]}")
+        end
 
         # Filter out comments
         if input.start_with?("#")

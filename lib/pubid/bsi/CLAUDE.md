@@ -179,3 +179,30 @@ and `sheet`). The `BS EN ISO 8501-1:Supplement:2001` row (adopted base with a
 `Supplement` suffix) remains a grammar gap; the 95 PRODUCT rows are catalogue
 product/packaging tails belonging to the fetcher's suffix cleanup, and the 8
 literal `[...]` rows are truncated catalogue strings.
+
+## Tranche D catalogue forms (pubid-grammar#226)
+
+The remaining BSI catalogue rows of relaton-data-bsi#2 under the owner-approved
+policy of pubid-grammar#226 (locked by `spec/pubid/bsi/tranche_d_spec.rb` and
+the foreign-flavour twin `spec/pubid/catalogue_tranche_d_spec.rb`):
+
+- **Normalising folds** in `preparse`: `BS ISO/IEC 9945 (Pts 1-4):2003` →
+  `BS ISO/IEC 9945-1-4:2003`; `BS EN 50341 Parts 1-3:2001` →
+  `BS EN 50341-1-3:2001`; `BS ISO 26000:2010 + IWA 26:2017` →
+  `BS ISO 26000:2010 + BS IWA 26:2017`; `BS 2782-1:Methods 120A; 120B
+  [...]:1990` → `BS 2782-1:Methods 120A and 120B:1990`; a literal `[...]`
+  elision bracket is dropped (`BS A 266; A 267 [...]:1977` → `BS A 266;
+  A 267:1977`).
+- **Curated enumerated exceptions** (`CATALOGUE_EXCEPTIONS`, exact printed
+  ids): the media/form qualifiers (`(CD-ROM)`, `CD ROM Format`, `SET`,
+  `& Revised NA`, `v1`/`v2`, `:Supplement:2001`), the parenthesised
+  cross-reference, the `ITS MF-` typo, the BS AU bundle's base designation,
+  `SET of 188`, the ISO 7799 twin, `ASIS/BSI` → `BS`, and `Advanced Access
+  ISO/IEC 20000-1` → `ISO/IEC 20000-1`.
+- **`PAS 2030:2012 Edition 2`** is accepted by the grammar's `edition` rule
+  (`Edition N`, pubid-grammar#227; renders `PAS 2030:2012 v2`).
+
+Pure catalogue products with no standard designation (`Cyber Essentials`,
+`ASME Complete Set:2019`, `BSI Shade gauge`, …) are not designations: the
+Pages machine index excludes the curated list in `Relaton::Bsi::INDEX_EXCEPTIONS`
+without reporting them as unparseable (relaton gem).
