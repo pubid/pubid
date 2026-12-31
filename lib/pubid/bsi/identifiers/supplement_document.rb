@@ -37,13 +37,7 @@ module Pubid
         # the pubid-URN round-trip when the base carries a non-default
         # publisher (the CP series, pubid#912 Tranche B): default-omitted
         # on the parse path but re-emitted after from_hash materializes
-        # the default. Drop it — `base` rebuilds it.
-        def to_hash(*args)
-          hash = super
-          hash.delete("publisher") if hash.is_a?(::Hash)
-          hash
-        end
-
+        # the default. Drop it from the canonical hash — `base` rebuilds it.
         def self.compact_hash(_model, hash)
           hash.delete("publisher") if hash.is_a?(::Hash)
         end
