@@ -151,3 +151,11 @@ the printed bare form. `EN IEC 60065:2014` still renders the IEC token.
 its `IMPLICIT_ADOPTION_SCHEMES`) carries the same attribute and
 `view_adopted` render; `bsi`, `evs` and `bsi_pfs` follow through the
 coded CENELEC parse.
+
+**The wave-2 sheet faces in the pubid URN (pubid#912 Tranche C).** The
+`SheetRange` (`EN 60684-3-116 to 117:2003`) and `SheetIdentifier`
+(`EN 100114-1/1:1994`) classes now have their atoms `range_sep` (`rangesep-`),
+`range_end` (`rangeend-`) and `sheet_number` (`sheetnum-`), appended after
+`damdyear-`, and their type tokens `srange` and `sheet`, so a BSI adoption
+nested over a CEN sheet face emits its `urn:pubid:bsi:cencenelec.srange:…`
+and `…cencenelec.sheet:…` forms and round-trips through `Pubid.parse_urn`.

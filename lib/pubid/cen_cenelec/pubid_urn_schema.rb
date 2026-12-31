@@ -48,6 +48,12 @@ module Pubid
       atom "draft_amendment_stage", "damdstage"
       atom "draft_amendment_number", "damdnum"
       atom "draft_amendment_year", "damdyear"
+      # The wave-2 faces (pubid#912 Tranche C): the sheet range
+      # ("EN 60684-3-116 to 117:2003") and the IEC sheet on an adoption
+      # ("EN 100114-1/1:1994"). Appended so no existing URN moves.
+      atom "range_sep", "rangesep"
+      atom "range_end", "rangeend"
+      atom "sheet_number", "sheetnum"
 
       # The printed part separator ("HD 21.11" against "HD 60364-4-42"): a
       # spelling facet, so it rides the trailing facet group.
@@ -80,6 +86,8 @@ module Pubid
       type "pubid:cencenelec:identifier", "id"
       type "pubid:cencenelec:technical-report", "tr"
       type "pubid:cencenelec:technical-specification", "ts"
+      type "pubid:cencenelec:sheet-range", "srange"
+      type "pubid:cencenelec:sheet-identifier", "sheet"
     end)
   end
 end

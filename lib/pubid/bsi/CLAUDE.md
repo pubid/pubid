@@ -153,3 +153,29 @@ row carries it. Locked by `spec/pubid/bsi/national_annex_abbreviated_spec.rb`.
 `publisher_or_type` is the root cause; removing it (the `na_prefix` rule
 already covers every valid NA form) would let the baked grammar refuse
 these spellings itself.
+
+## Tranche C pre-parse folds (pubid#912)
+
+`SingleIdentifier.preparse` folds the residual catalogue spellings the baked
+grammar does not read onto their canonical grammar forms, each a normalizing
+parse with the same hash as the canonical spelling (locked by
+`spec/pubid/bsi/tranche_c_spec.rb` and the mirrored `preprocessBsi` folds in
+pubid-ts and `preparse` in pubid-rs):
+
+- `BS AU 50:Part 3:Section 1:1977` → `BS AU 50-3-1:1977`
+- `CP 327-404/402-50 (1951)` → `CP 327-404, 402-50:1951`
+- `BS ISO/IEC 29500 PARTS 1-4:2011` → `BS ISO/IEC 29500-1-4:2011`
+- `BS ISO/IEC 9075 1-4, 9-11, 13-14:2011` → `BS ISO/IEC 9075-1-4-9-11-13-14:2011`
+- `BS 866 (2R) parts 1 and 2:1940` → `BS 866-(2R)-1 and 2:1940`
+- `BS EN 60684-3-116 and 117:2003` → `BS EN 60684-3-116 to 117:2003`
+- `BS EN 100114-1/Issue 1:1994` → `BS EN 100114-1/1:1994`
+- `BS EN 17988:2024 Series Part 1-6` → `BS EN 17988-1 to 6:2024`
+- `PAS 1192-2 Corr 1 (03/13)` → `PAS 1192-2:2013+C1:2013`
+
+The adopted CEN sheet faces (`pubid:cencenelec:sheet-range` and
+`pubid:cencenelec:sheet-identifier`) carry their own atoms in the CEN
+pubid-scheme URN (`rangesep-`, `rangeend-`, `sheetnum-`; type tokens `srange`
+and `sheet`). The `BS EN ISO 8501-1:Supplement:2001` row (adopted base with a
+`Supplement` suffix) remains a grammar gap; the 95 PRODUCT rows are catalogue
+product/packaging tails belonging to the fetcher's suffix cleanup, and the 8
+literal `[...]` rows are truncated catalogue strings.
