@@ -33,7 +33,7 @@ module Pubid
             parts = ["Draft National Electrical Safety Code"]
             parts << ", #{month} #{year}" if month && year
             result = parts.join
-            result += trademark_symbol if trademark
+            result += trademark_symbol if trademark || self.trademark
             annotate_plain_render(result, **opts)
           end
         end

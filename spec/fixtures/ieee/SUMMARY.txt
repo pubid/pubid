@@ -1,32 +1,32 @@
 Flavor: IEEE
-Classified: 2026-12-31 00:12:22
+Classified: 2026-12-31 09:41:06
 ======================================================================
 
 OVERALL STATISTICS
 ----------------------------------------------------------------------
-Total: 9832
-Pass: 9768 (99.35%)
-Fail: 64 (0.65%)
+Total: 22559
+Pass: 22495 (99.72%)
+Fail: 64 (0.28%)
 
 BY CLASS
 ----------------------------------------------------------------------
-adopted_standard                         Pass: 77/77 (100.0%)
-amendment                                Pass: 47/47 (100.0%)
+adopted_standard                         Pass: 148/148 (100.0%)
+amendment                                Pass: 117/117 (100.0%)
 base                                     Pass: 0/24 (0.0%)
-conformance_identifier                   Pass: 6/6 (100.0%)
-corrigendum                              Pass: 219/219 (100.0%)
-csa_dual_published                       Pass: 4/4 (100.0%)
-dual_published                           Pass: 30/30 (100.0%)
+conformance_identifier                   Pass: 12/12 (100.0%)
+corrigendum                              Pass: 497/497 (100.0%)
+csa_dual_published                       Pass: 8/8 (100.0%)
+dual_published                           Pass: 61/61 (100.0%)
 edition                                  Pass: 1/1 (100.0%)
-handbook                                 Pass: 3/3 (100.0%)
-identifier                               Pass: 104/104 (100.0%)
+handbook                                 Pass: 7/7 (100.0%)
+identifier                               Pass: 204/204 (100.0%)
 iec_ieee_copublished                     Pass: 172/172 (100.0%)
-interpretation_identifier                Pass: 5/5 (100.0%)
-joint_development                        Pass: 297/297 (100.0%)
-multi_numbered_identifier                Pass: 1/1 (100.0%)
+interpretation_identifier                Pass: 9/9 (100.0%)
+joint_development                        Pass: 687/687 (100.0%)
+multi_numbered_identifier                Pass: 2/2 (100.0%)
 nesc/handbook                            Pass: 0/4 (0.0%)
-preprint                                 Pass: 6/6 (100.0%)
-project_draft_identifier                 Pass: 2501/2501 (100.0%)
+preprint                                 Pass: 12/12 (100.0%)
+project_draft_identifier                 Pass: 6954/6954 (100.0%)
 redline                                  Pass: 1/1 (100.0%)
-si_standard                              Pass: 8/8 (100.0%)
-standard                                 Pass: 6286/6322 (99.43%)
+si_standard                              Pass: 17/17 (100.0%)
+standard                                 Pass: 13586/13622 (99.74%)

@@ -96,6 +96,13 @@ module Pubid
       def build_iec_ieee_copublished(parsed)
         content = extract_value(parsed[:content])
 
+        # The copublished rule slurps the whole tail into `content`; a
+        # trademark mark inside it ("IEC/IEEE 60079-30-1™:2025") is
+        # round-tripped as the identifier's `trademark` flag, not kept in the
+        # tokenised number columns.
+        trademark = content.to_s.match?(/[™®]/)
+        content = content.gsub(/[™®]/, "") if trademark
+
         # Parse the content to extract components
         copublished_number = nil
         draft_info = nil
@@ -172,6 +179,7 @@ module Pubid
           **copublished_structured(copublished_number),
         }
         kwargs[:relationships] = relationships if relationships
+        kwargs[:trademark] = true if trademark
         Identifiers::IecIeeeCopublished.new(**kwargs)
       end
 
@@ -277,6 +285,7 @@ module Pubid
         if parsed[:ipcea_copub]
           attributes[:crossref] = extract_value(parsed[:ipcea_copub])
         end
+        attributes[:trademark] = true if parsed[:trademark]
         handle_parameters(parsed, attributes)
 
         Identifiers::Standard.new(**attributes)
@@ -666,6 +675,13 @@ module Pubid
           end
         end
 
+        # Add the trademark mark the base printed after its number
+        # ("IEEE Std 802.16®-2004/Cor. 1-2005"): the re-parsed base carries
+        # `trademark: true` again.
+        if base_data[:trademark]
+          number_str += extract_value(base_data[:trademark]).to_s
+        end
+
         # Add year with dash (e.g., "-2016")
         if base_data[:year]
           year_val = extract_value(base_data[:year])
@@ -853,6 +869,11 @@ module Pubid
           end
         end
 
+        # Add the trademark mark the base printed after its number.
+        if base_data[:trademark]
+          number_str += extract_value(base_data[:trademark]).to_s
+        end
+
         # Add year with dash
         if base_data[:year]
           year_val = extract_value(base_data[:year])
@@ -929,6 +950,11 @@ module Pubid
           end
         end
 
+        # Add the trademark mark the base printed after its number.
+        if base_data[:trademark]
+          number_str += extract_value(base_data[:trademark]).to_s
+        end
+
         # Add year with dash
         if base_data[:year]
           year_val = extract_value(base_data[:year])
@@ -958,6 +984,9 @@ module Pubid
       # Build joint development identifier from parsed data
       def build_joint_development(parsed)
         attributes = {}
+
+        # The trademark mark (™ / ®) after the number.
+        attributes[:trademark] = true if parsed[:trademark]
 
         # The status-draft spelling ("IEEE Unapproved P15288/DFDIS") keeps
         # its status word on the designator face (pubid#318: the word marks
@@ -1254,6 +1283,7 @@ module Pubid
           printed_attrs = { publisher: attributes[:publisher],
                             copublisher: attributes[:copublisher],
                             typed_stage: Pubid::Ieee.locate_stage("Std") }
+          printed_attrs[:trademark] = true if parsed[:trademark]
           printed_draft = attributes[:ieee_draft]
           if parsed[:printed_dash_year] && parsed[:month]
             # A dash-year-month date belongs to the printed code, glued
@@ -1419,6 +1449,7 @@ module Pubid
           draft_attrs = { code: draft_code,
                           draft: attributes[:draft],
                           project_marker: true }
+          draft_attrs[:trademark] = true if parsed[:trademark]
           if attributes[:publishers]
             draft_attrs[:publisher] = attributes[:publishers].first
             rest = attributes[:publishers][1..]
@@ -1466,6 +1497,7 @@ module Pubid
 
         # Extract number
         attributes[:code] = extract_value(parsed[:number])
+        attributes[:trademark] = true if parsed[:trademark]
 
         # For PSI (draft), create proper Draft component object
         if si_type == "PSI"
@@ -1932,6 +1964,9 @@ extract_optional(parsed, attributes, :rev_sep) unless attributes[:revision] =~ /
         # Redline
         attributes[:redline] = true if parsed[:redline]
 
+        # Trademark mark (™ / ®) captured after the number.
+        attributes[:trademark] = true if parsed[:trademark]
+
         mark_glued_month(attributes)
         attributes
       end
@@ -1948,9 +1983,13 @@ extract_optional(parsed, attributes, :rev_sep) unless attributes[:revision] =~ /
       # path converges to, is what distinguishes them (the AIEE
       # date_separator precedent).
       def mark_glued_month(attributes)
+        # The trademark mark is not part of the date spelling: read the
+        # input with it removed, so a marked input and its plain twin
+        # produce the same month_glued flag.
+        input = original_input.to_s.gsub(/[™®]/, "")
         return unless attributes[:month] && attributes[:year] &&
                       attributes[:draft].nil? && attributes[:revision].nil? &&
-                      original_input.to_s.match?(/-\d{4}-\d{2}\z/)
+                      input.match?(/-\d{4}-\d{2}\z/)
 
         attributes[:month_glued] = true
       end
@@ -2100,7 +2139,7 @@ extract_optional(parsed, attributes, :rev_sep) unless attributes[:revision] =~ /
 
         nodes = run.is_a?(Array) ? run : [run]
         flat = nodes.select { |item| item.is_a?(Hash) }.inject({}, :merge)
-        node = node.merge(flat.slice(:part, :year))
+        node = node.merge(flat.slice(:part, :year, :trademark))
         unless node[:subpart]
           collected = collect_subparts(run)
           node = node.merge(subpart: collected) unless collected.empty?

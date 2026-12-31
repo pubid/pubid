@@ -12,8 +12,10 @@ module Pubid
     class Identifier < ::Pubid::Identifier
       # Spelling-only values, the facets of the pubid-scheme URN: `==`,
       # `hash` and `===` skip them (Pubid::EqualityIgnored, issue #656).
+      # `trademark` is the printed ™/® mark: carried and rendered back, but
+      # the same document with or without the mark.
       equality_ignored :separator, :separators, :rev_sep, :year_sep,
-                       :date_separator, :original_format
+                       :date_separator, :original_format, :trademark
 
       # Generate URN for this identifier
       #
@@ -57,6 +59,14 @@ module Pubid
       attribute :month_glued, :boolean, default: -> { false }
       attribute :day, :string
       attribute :redline, :boolean, default: -> { false }
+      # The IEEE trademark mark (™ / ®) the input printed after the number
+      # ("IEEE Std 802.3®-2018"): round-trippable, rendered back by the
+      # symbol the fixed list (`Pubid::Ieee.trademark_symbol_for`) gives the
+      # number — 802/8802/2030 are ®, every other series ™. Equality skips
+      # it (spelling facet), so the marked and unmarked spellings are one
+      # document. Relaton's `to_s(trademark: true)` flag still marks an
+      # unmarked identifier.
+      attribute :trademark, :boolean, default: -> { false }
       attribute :amendments, Identifier, collection: true # Amendment identifiers
       attribute :corrigenda, Identifier, collection: true # Corrigendum identifiers
       attribute :revision_of, Identifier                  # Revision relationships

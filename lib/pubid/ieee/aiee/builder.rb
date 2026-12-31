@@ -52,6 +52,9 @@ module Pubid
                                            "short"
                                          end
 
+          # Set the trademark mark (™ / ®) captured after the number.
+          attributes[:trademark] = true if parsed[:trademark]
+
           # Create identifier
           Identifier.new(**attributes)
         end

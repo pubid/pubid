@@ -110,7 +110,7 @@ module Pubid
           # The mark goes after the code number, before the draft and the year
           # ("ISO/IEC/IEEE P26511™/D8-2018"), so it is threaded into the
           # format builders rather than appended to the finished string.
-          mark = if trademark
+          mark = if trademark || self.trademark
                    Pubid::Ieee.trademark_symbol_for(code&.number,
                                                     code&.prefix,
                                                     publishers: publishers)

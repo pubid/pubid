@@ -30,7 +30,7 @@ module Pubid
             # Unlike the year-first NESC editions, this form renders a code, so
             # the mark goes after it and before the year — as everywhere else.
             code_part = "C2"
-            code_part += trademark_symbol if trademark
+            code_part += trademark_symbol if trademark || self.trademark
             code_part += "-#{year}" if year
             annotate_plain_render("#{code_part} National Electrical Safety Code", **opts)
           end

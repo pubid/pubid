@@ -52,7 +52,7 @@ module Pubid
           # The code is the last token, so the end of the string already *is*
           # the code boundary — but the symbol is picked from the code, not by
           # scanning the string (which starts with the year).
-          if trademark
+          if trademark || self.trademark
             result += Pubid::Ieee.trademark_symbol_for(code_obj&.number,
                                                        code_obj&.prefix,
                                                        publishers: [publisher])
