@@ -46,11 +46,25 @@ module Pubid
       GLUED_NUMERIC = /\ASAE ?(?=\d)/
       GLUED_MARK = /\ASAE(?=[A-Z])/
       AMENDMENT_RECORD = /\A(SAE )AS ?(\d+)AR-(\d+)(?=[_:]|\z)/
+      # relaton-data-bsi#2 / pubid-grammar#226 — the catalogue's residual
+      # SAE spellings normalized to the canonical form:
+      # - `SAE GEIAS E0001:2014` -> `SAE GEIA-STD-0001:2014`
+      # - `SAE AIR 869B:08` -> `SAE AIR 869B:2008` (two-digit year)
+      # - `SAE JSTD016_1995:2015` -> `SAE STD016:2015`
+      # - `SAE ANSI B92.2M:1989` -> `SAE ANSIB92.2M:1989`
+      GEIAS_STD = /\ASAE GEIAS E(\d{4})\b/
+      AIR_TWO_DIGIT_YEAR = /\A(SAE AIR \d+[A-Z]*):(\d{2})\z/
+      JSTD_STABILISED = "SAE JSTD016_1995:2015".freeze
+      ANSI_SPACED = /\ASAE ANSI (?=[A-Z])/
 
       def self.preparse(string)
         string = string.sub(JOINT_J3097_ANSI, "SAE J3097Z26")
         string = string.sub(GLUED_NUMERIC, "SAE SAE")
         string = string.sub(GLUED_MARK, "SAE ")
+        string = string.sub(GEIAS_STD, 'SAE GEIA-STD-\1')
+        string = "SAE STD016:2015" if string == JSTD_STABILISED
+        string = string.sub(AIR_TWO_DIGIT_YEAR) { "#{$1}:20#{$2}" }
+        string = string.sub(ANSI_SPACED, "SAE ANSI")
         string.sub(AMENDMENT_RECORD, '\1AS\2-\3AR')
       end
 

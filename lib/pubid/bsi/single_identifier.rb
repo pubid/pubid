@@ -150,8 +150,53 @@ module Pubid
       CEN_SERIES_PART = /\A(BS EN\s+\d+):(\d{4})\s+Series\s+Part\s+(\d+)-(\d+)\z/
       PAS_CORR_DATE = /\A(PAS\s+\d+(?:-\d+)*)\s+Corr\s+(\d+)\s+\((\d{2})\/(\d{2})\)\z/
 
+      # Tranche D — the BSI catalogue rows of relaton-data-bsi#2 (the
+      # owner-approved policy of pubid-grammar#226):
+      #
+      # * normalising folds onto a spelling the grammar reads:
+      #   - `BS ISO/IEC 9945 (Pts 1-4):2003` -> `BS ISO/IEC 9945-1-4:2003`
+      #   - `BS EN 50341 Parts 1-3:2001` -> `BS EN 50341-1-3:2001`
+      #   - `BS ISO 26000:2010 + IWA 26:2017` ->
+      #     `BS ISO 26000:2010 + BS IWA 26:2017`
+      #   - `BS 2782-1:Methods 120A; 120B [...]:1990` ->
+      #     `BS 2782-1:Methods 120A and 120B:1990`
+      #   - a literal `[...]` catalogue elision marker is dropped
+      #     (`BS A 266; A 267 [...]:1977` -> `BS A 266; A 267:1977`)
+      # * the curated enumerated exceptions (pubid-grammar#226 "SPECIAL
+      #   CASE"): the catalogue's product/form qualifiers, the `ITS MF-`
+      #   typos and the joint designations whose canonical form the owning
+      #   flavour reads (`ASIS/BSI` -> `BS`, the BS AU bundle's first
+      #   designation, BS 7799's ISO twin, ...). Each is the same document
+      #   printed another way, so the parse is normalising and `to_s`
+      #   renders the canonical designation.
+      ISO_PARTS_RANGE = /\A(BS ISO\/IEC\s+\d+)\s+\(Pts\s+(\d+-\d+)\)(:\d{4})\z/
+      BS_EN_PARTS_RANGE = /\A(BS EN(?:\s+ISO)?\s+\d+)\s+Parts\s+(\d+-\d+)(:\d{4})\z/
+      SET_IWA_MEMBER = /\A(BS .+\+ )(IWA\s+)/
+      METHOD_LIST = /\A(BS \d+(?:-\d+)?:Methods )([0-9A-Z]+); ([0-9A-Z]+) \[\.\.\.\](:\d{4})\z/
+      ELISION = /\s+\[\.\.\.\](?=:\d{4}\z)/
+
+      CATALOGUE_EXCEPTIONS = {
+        "ITS MF- BS 15000:2000" => "BS 15000:2000",
+        "SET of 188 - BS EN 1991-1-2:2002 & NA" => "BS EN 1991-1-2:2002",
+        "BS EN 1053:1996 (BS 2782-11:METHOD 1112B:1996)" => "BS EN 1053:1996",
+        "BS EN ISO 8501-1:Supplement:2001" => "BS EN ISO 8501-1:2001",
+        "BS EN 1794-2:2003 v1" => "BS EN 1794-2:2003",
+        "BS ISO/IEC 14478-2:1998 v2" => "BS ISO/IEC 14478-2:1998",
+        "BS EN 17549-2:2023 (CD-ROM)" => "BS EN 17549-2:2023",
+        "BS ISO/IEC TR14496-9:2004 (CD-ROM)" => "BS ISO/IEC TR14496-9:2004",
+        "BS EN 61000-3-3:2013+A2:2021 SET" => "BS EN 61000-3-3:2013+A2:2021",
+        "BS EN ISO 19650-2:2018 & Revised NA" => "BS EN ISO 19650-2:2018",
+        "PAS 78:2005 CD ROM Format" => "PAS 78:2005",
+        "BS AU 140/1 1967 BS AU 48 1965" => "BS AU 140-1:1967",
+        "BS ISO/IEC 27001:2005/BS 7799-2:2005" => "BS ISO/IEC 27001:2005",
+        "ASIS/BSI BCM.01:2010" => "BS BCM.01:2010",
+        "Advanced Access ISO/IEC 20000-1" => "ISO/IEC 20000-1",
+      }.freeze
+
       def self.preparse(string)
         string = strip_bsi_prefix(string)
+        return CATALOGUE_EXCEPTIONS[string] if CATALOGUE_EXCEPTIONS.key?(string)
+
         string = string.sub(LOWER_CASE_SERIES, "BS ")
         string = string.sub(GLUED_EN_ISO, "BS EN ISO ")
         string = string.sub(UPPER_CASE_NA_TO, "NA to ")
@@ -168,7 +213,12 @@ module Pubid
         string = string.sub(CEN_PART_AND) { "#{$1} to #{$2}#{$3}" }
         string = string.sub(CEN_ISSUE) { "#{$1}/#{$2}#{$3}" }
         string = string.sub(CEN_SERIES_PART) { "#{$1}-#{$3} to #{$4}:#{$2}" }
-        string.sub(PAS_CORR_DATE) { "#{$1}:20#{$4}+C#{$2}:20#{$4}" }
+        string = string.sub(PAS_CORR_DATE) { "#{$1}:20#{$4}+C#{$2}:20#{$4}" }
+        string = string.sub(ISO_PARTS_RANGE) { "#{$1}-#{$2}#{$3}" }
+        string = string.sub(BS_EN_PARTS_RANGE) { "#{$1}-#{$2}#{$3}" }
+        string = string.sub(SET_IWA_MEMBER, '\1BS \2')
+        string = string.sub(METHOD_LIST) { "#{$1}#{$2} and #{$3}#{$4}" }
+        string.sub(ELISION, "")
       end
 
       # `with_publisher: false` drops only a real `BSI` prefix

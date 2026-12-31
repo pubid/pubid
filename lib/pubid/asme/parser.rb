@@ -22,9 +22,29 @@ module Pubid
         (?<section>#{ROMAN_SECTION})[.-](?<division>\d)\b
       /x
 
-      # Pre-parse ingestion normalization: every parse path feeds the
-      # grammar the same normalized string.
+      # The BSI catalogue's residual ASME spellings (relaton-data-bsi#2,
+      # pubid-grammar#226) normalized onto a spelling the grammar reads:
+      #
+      # - `ASME A18.1 Special Notice` -> `ASME A18.1 Notice`
+      # - `ASME OMa Code Addenda (09/02)` -> `ASME OM Code Addenda (09/02)`
+      # - `ASME A17.1 Interpret NO.29 2006-2007` -> `ASME A17.1 Interpret 29`
+      # - `ASME B16. 9:2001` -> `ASME B16.9:2001`
+      # - `ASME B56.11.6: 1992M (R00)` -> `ASME B56.11.6M:1992 (R00)`
+      OMA_CODE = /\AASME OMa Code\b/
+      INTERPRET_NO = /\bInterpret NO\.(\d+)(?:\s+\d{4}-\d{4})?\z/
+      NUMBER_DOT_SPACE = /(\d)\.\s+(?=\d)/
+      YEAR_SPACE_METRIC = /\A(ASME [A-Z0-9.]+): (\d{4})M(.*)\z/
+
       def self.normalize_input(string)
+        string = normalize_bpvc(string)
+        string = string.sub(" Special Notice", " Notice")
+        string = string.sub(OMA_CODE, "ASME OM Code")
+        string = string.sub(INTERPRET_NO, 'Interpret \1')
+        string = string.gsub(NUMBER_DOT_SPACE, '\1.')
+        string.sub(YEAR_SPACE_METRIC) { "#{$1}M:#{$2}#{$3}" }
+      end
+
+      def self.normalize_bpvc(string)
         match = VERBOSE_SECTION.match(string) || SUBDIVISION.match(string)
         return string unless match
 

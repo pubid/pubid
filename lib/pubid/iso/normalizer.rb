@@ -48,12 +48,25 @@ module Pubid
         "ADD" => "Add",
       }.freeze
 
+      CATALOGUE_FOLDS = {
+        "ISO/IEC 55002 Advanced Access" => "ISO/IEC 55002",
+        "ISO/IEC 55001 Advanced Access" => "ISO/IEC 55001",
+        "Advanced Access ISO/IEC 20000-1" => "ISO/IEC 20000-1",
+        "ISO 10303-108:2005 CD-ROM Ed 1" => "ISO 10303-108:2005",
+        "ISO/IEC 27001:2022 - SME" => "ISO/IEC 27001:2022",
+        "ISO/IEC T0-4:2010 Ed 1" => "ISO/IEC TR 0-4:2010",
+        "ISO/IEC T2:2012 ED1" => "ISO/IEC TR 2:2012",
+        "ISO 22301 Features and benefits-2016" => "ISO 22301",
+        "ISO 9001:2000 Insight Guidance CD" => "ISO 9001:2000",
+      }.freeze
+
       class << self
         # Apply all normalizations to an identifier string and return the
         # parsed identifier object.
         # @param identifier [String]
         # @return [Pubid::Iso::Identifier]
         def apply(identifier)
+          identifier = CATALOGUE_FOLDS.fetch(identifier, identifier)
           if (match = identifier.match(DAD_PATTERN))
             parse_dad_pattern(match)
           else
