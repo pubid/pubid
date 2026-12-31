@@ -12,3 +12,6 @@ DD 51:Section 7:1977
 BS 3224 Section B2:1970
 BS 3224 Section C1:1963
 BS 3224 Section D1:1960
+BS 1133 Section 7 Chapter 7.5:1981
+DD 75 Section 2-2.1:1982
+DD 75 Section 2-2.2:1982

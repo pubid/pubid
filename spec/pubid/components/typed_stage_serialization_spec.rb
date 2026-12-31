@@ -9,8 +9,12 @@ require "spec_helper"
 # identifier embeds a frozen nested model.
 RSpec.describe "default typed stages under lutaml delta tracking" do
   it "gives each BSI fallback identifier its own unfrozen typed stage" do
-    first = Pubid::Bsi.parse("EP 210")
-    second = Pubid::Bsi.parse("EP 526:2001")
+    # An unknown type token takes the builder's fallback branch
+    # (DEFAULT_TYPED_STAGE). EP no longer exercises that branch: it resolves
+    # to the ElectronicBook registry entry (pubid#912 Tranche B).
+    builder = Pubid::Bsi::Builder.new
+    first = builder.build({ type: "ZZ", number: "210" })
+    second = builder.build({ type: "ZZ", number: "526" })
 
     expect(first.typed_stage).not_to be_frozen
     expect(second.typed_stage).not_to be_frozen

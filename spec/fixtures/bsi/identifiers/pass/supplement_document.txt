@@ -34,3 +34,30 @@ BS 499-1:Supplement:1992
 BS 5012 Division XVII:1923
 BS 5350:General Introduction:1976
 BS AU 143c:Extract:1984
+CP 3 Chapter I-1:1964
+CP 3 Chapter I-2:1973
+CP 3 Chapter IV Part 2:1968
+CP 3 Chapter IV-1:1962
+CP 3 Chapter IV-1:1971
+CP 3 Chapter IV-3:1968
+CP 3 Chapter V-1:1967
+CP 3 Chapter V:1944
+CP 3 Chapter V:1952
+CP 3:Chapter I(B):1945
+CP 3:Chapter II:1970
+CP 3:Chapter III:1972
+CP 3:Chapter IV:1948
+CP 3:Chapter IX:1950
+CP 3:Chapter V-2:1972
+CP 3:Chapter VIII:1949
+CP 3:Chapter X:1950
+!CP3 Chapter IV:1948!CP 3 Chapter IV:1948
+BS 1000 Auxiliaries I(e)-2:1988
+BS 1000 Auxiliaries I(e)-3:1993
+BS 3483:Introduction:1974
+BS 3939:Introduction:1966
+BS 4618:Introduction:1970
+BS 5131:Introduction:1975
+BS 5012 Divisions VI VII and VIII:1927
+BS 5012 Divisions XIX to XXIII:1924
+BS 5012 Divs I-V IX-XVI and XVIII:1922
