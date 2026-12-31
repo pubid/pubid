@@ -32,12 +32,13 @@ module Pubid
       # - `ASME B56.11.6: 1992M (R00)` -> `ASME B56.11.6M:1992 (R00)`
       OMA_CODE = /\AASME OMa Code\b/
       INTERPRET_NO = /\bInterpret NO\.(\d+)(?:\s+\d{4}-\d{4})?\z/
+      SPECIAL_NOTICE = /\sSpecial Notice\z/
       NUMBER_DOT_SPACE = /(\d)\.\s+(?=\d)/
       YEAR_SPACE_METRIC = /\A(ASME [A-Z0-9.]+): (\d{4})M(.*)\z/
 
       def self.normalize_input(string)
         string = normalize_bpvc(string)
-        string = string.sub(" Special Notice", " Notice")
+        string = string.sub(SPECIAL_NOTICE, " Notice")
         string = string.sub(OMA_CODE, "ASME OM Code")
         string = string.sub(INTERPRET_NO, 'Interpret \1')
         string = string.gsub(NUMBER_DOT_SPACE, '\1.')
