@@ -140,7 +140,7 @@ module Pubid
       # - `BS EN 17988:2024 Series Part 1-6` ->
       #   `BS EN 17988-1 to 6:2024`
       # - `PAS 1192-2 Corr 1 (03/13)` -> `PAS 1192-2:2013+C1:2013`
-      AU_SECTION = /\A(BS(?:\s+[A-Z0-9]+)?\s+\d+):Part\s+([0-9A-Za-z.]+):Section\s+([0-9A-Za-z.]+)(:\d{4})\z/
+      AU_SECTION = /\A(BS AU\s+\d+):Part\s+([0-9A-Za-z.]+):Section\s+([0-9A-Za-z.]+)(:\d{4})\z/
       CP_RANGE_YEAR = /\A(CP\s+\d+(?:-\d+)?)\/(\d+(?:-\d+)?)\s+\((\d{4})\)\z/
       ISO_PARTS_WORD = /\A(BS ISO\/IEC\s+\d+)\s+PARTS\s+(\d+-\d+)(:\d{4})\z/
       ISO_PART_LIST = /\A(BS ISO\/IEC\s+\d+)\s+(\d+-\d+(?:,\s?\d+-\d+)+)(:\d{4})\z/
