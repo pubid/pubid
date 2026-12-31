@@ -149,6 +149,9 @@ module Pubid
             number_str += "-#{subpart_str}"
           end
 
+          # pubid#912 Tranche B — the slash sub-part face (BS 1673-5/5.1).
+          number_str += id.slash_subpart.to_s if id.slash_subpart
+
           if id.iteration && !id.iteration.empty?
             number_str += "[#{id.iteration}]"
           end
@@ -439,9 +442,19 @@ module Pubid
       end
 
       def render_committee_document(id)
-        return "#{id.number} DC" unless id.date
-
-        "#{id.date.render(context: @context).to_s[-2, 2]}/#{id.number} DC"
+        date_part = if id.date
+                      "#{id.date.render(context: @context).to_s[-2, 2]}/"
+                    else
+                      ""
+                    end
+        tail = if id.dc_tail == "DC"
+                 "DC"
+               elsif id.dc_prefix
+                 ""
+               else
+                 " DC"
+               end
+        "#{id.dc_prefix}#{date_part}#{id.number}#{tail}"
       end
 
       def render_consolidated_identifier(id, opts)
@@ -914,6 +927,8 @@ module Pubid
         else
           result += " Section #{id.section_id}"
         end
+
+        result += " Chapter #{id.chapter_id}" if id.chapter_id
 
         if id.date
           year_val = id.date.render(context: @context)

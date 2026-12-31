@@ -34,6 +34,14 @@ module Pubid
           ),
         ].freeze)
 
+        # pubid#912 Tranche B — the catalogue's other two DC spellings:
+        # the unspaced suffix ("17/30342695DC") and the prefix form
+        # ("DC17/30366495"). The printed face is preserved verbatim; an
+        # identifier stored before these attributes existed (no dc_tail /
+        # dc_prefix key) still renders the canonical "YY/NNNNNNNN DC".
+        attribute :dc_tail, :string
+        attribute :dc_prefix, :string
+
         def self.type
           { key: :committee_document, title: "Committee Document", short: "DC" }
         end

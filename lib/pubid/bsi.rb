@@ -211,6 +211,18 @@ module Pubid
         harmonized_stages: %w[60.00 60.60],
       ),
 
+      # Electronic Publication (EP) — pubid#912 Tranche B: the grammar's
+      # ep_type token now resolves to the ElectronicBook class instead of
+      # falling back to the BS typed stage.
+      Pubid::Components::TypedStage.new(
+        code: :pubep,
+        stage_code: :published,
+        type_code: :ep,
+        abbr: ["EP"],
+        name: "Electronic Publication",
+        harmonized_stages: %w[60.00 60.60],
+      ),
+
       # Technical Specification
       Pubid::Components::TypedStage.new(
         code: :pubts,
