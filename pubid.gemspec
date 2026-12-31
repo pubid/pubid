@@ -25,17 +25,8 @@ Gem::Specification.new do |spec|
   spec.required_ruby_version = Gem::Requirement.new(">= 3.0.0")
 
   spec.add_dependency "lutaml", "~> 0.12.48"
+  spec.add_dependency "parsanol", "~> 1.8", ">= 1.8.36.0"
   spec.add_dependency "precono", "~> 0.1"
-  # The PARG artifact runtime: the baked flavor grammars parse through
-  # Parsanol::PARG (the Gemfile's git pin is the dev source; published
-  # gems resolve this from rubygems). 1.3.57 is the first release whose
-  # extension builds against the 0.10 engine line.
-  # Pessimistic on 1.3.122: 1.3.122 restores the flat occurrence pairing
-  # the shipped artifacts are written against (1.3.121's per-instance
-  # pairing, ruby#381, materialized phantom array-group rows), and
-  # `edition` records "v1"/"v2" in the artifact envelope — 1.3.114
-  # introduced the field. 1.4 is the next minor line.
-  spec.add_dependency "parsanol", "~> 1.7"
   # Bundled gem required by lib code: benchmark in lib/tasks/benchmark.rake (metanorma/metanorma#669)
   spec.add_dependency "benchmark"
   spec.metadata["rubygems_mfa_required"] = "true"
