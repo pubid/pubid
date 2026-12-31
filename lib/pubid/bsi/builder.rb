@@ -339,9 +339,11 @@ module Pubid
         section_id = nil
         format = "space" # default
 
+        chapter_id = nil
         if section_suffix_data.is_a?(Hash)
           section_id = section_suffix_data[:section_id].to_s if section_suffix_data[:section_id]
           format = "colon" if section_suffix_data[:colon_sep]
+          chapter_id = section_suffix_data[:chapter_id].to_s if section_suffix_data[:chapter_id]
         end
 
         # Build attributes hash (conditional arguments must be handled separately)
@@ -350,6 +352,7 @@ module Pubid
           section_id: section_id,
           section_format: format,
         }
+        attrs[:chapter_id] = chapter_id if chapter_id
         if publisher_val
           attrs[:publisher] =
             Components::Publisher.new(body: publisher_val)
@@ -988,6 +991,10 @@ module Pubid
           number: Components::Code.new(value: document_number),
         }
         attrs[:date] = Components::Date.new(year: full_year.to_i) if full_year
+        # The canonical face keeps its space (absent from the hash, as before);
+        # only the unspaced spelling carries the facet.
+        attrs[:dc_tail] = "DC" if data[:dc_tail].to_s == "DC"
+        attrs[:dc_prefix] = data[:dc_prefix].to_s if data[:dc_prefix]
 
         Identifiers::CommitteeDocument.new(attrs)
       end

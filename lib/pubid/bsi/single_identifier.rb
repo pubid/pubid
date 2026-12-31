@@ -203,6 +203,7 @@ module Pubid
       attribute :revision, :string # BS 1048-(1R):1942 -> "1R"
       attribute :revision_sep, :string # "-" or " "
       attribute :dotted_part, :boolean, default: -> { false } # BS 6002.2:2007
+      attribute :slash_subpart, :string # pubid#912 Tranche B: "BS 1673-5/5.1:1963" -> "/5.1"
       # The reaffirmation marker "(R2004)"/"(R12)" — the printed digits,
       # kept verbatim. Declared here because the plain BS series carries it
       # too (pubid#912); the adoption wrappers read the same attribute.

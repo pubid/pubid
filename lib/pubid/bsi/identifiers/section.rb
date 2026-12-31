@@ -10,6 +10,7 @@ module Pubid
       class Section < SingleIdentifier
         attribute :section_id, :string # Section identifier (0-7 or B2, C1, D1, etc.)
         attribute :section_format, :string # Preserve ":Section" or " Section" separator
+        attribute :chapter_id, :string # pubid#912 Tranche B: "BS 1133 Section 7 Chapter 7.5:1981"
 
         TYPED_STAGES = Pubid::RactorSupport.shareable_value([
           Pubid::Components::TypedStage.new(

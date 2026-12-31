@@ -85,6 +85,12 @@ module Pubid
       atom "bundle_type", "btype"
       atom "identifiers", "ids", kind: :ids
       atom "na_supplements", "nasup", kind: :ids
+      # pubid#912 Tranche B — the DC spelling facets, the slash sub-part
+      # and the Section's Chapter suffix.
+      atom "dc_tail", "dctail"
+      atom "dc_prefix", "dcprefix"
+      atom "slash_subpart", "ssub"
+      atom "chapter_id", "chapid"
       # The document graph (issue #806): the consolidated edge toward the
       # first member.
       atom "relations", "edges", kind: :edges

@@ -31,6 +31,22 @@ module Pubid
         def publisher
           base&.publisher
         end
+
+        # `publisher` is derived from `base` (the wrapper carries no
+        # publisher of its own). Emitting it breaks the canonical hash and
+        # the pubid-URN round-trip when the base carries a non-default
+        # publisher (the CP series, pubid#912 Tranche B): default-omitted
+        # on the parse path but re-emitted after from_hash materializes
+        # the default. Drop it — `base` rebuilds it.
+        def to_hash(*args)
+          hash = super
+          hash.delete("publisher") if hash.is_a?(::Hash)
+          hash
+        end
+
+        def self.compact_hash(_model, hash)
+          hash.delete("publisher") if hash.is_a?(::Hash)
+        end
       end
     end
   end
