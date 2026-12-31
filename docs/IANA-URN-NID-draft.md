@@ -1,7 +1,10 @@
 # IANA URN Namespace Registration Draft: `urn:pubid:`
 
 **Status: DRAFT — version 1, not yet submitted.** Issue pubid/pubid#789, part of
-the SOTA 2027 credibility pillar (pubid#790).
+the SOTA 2027 credibility pillar (pubid#790); gate issue pubid/pubid#808.
+Refreshed 2026-12-31: resolution service live (see Resolution), evidence
+appendix re-measured over pubid-testsuite main `5589bb90` (57 flavors,
+145,571 corpus cases).
 
 This document is the NID application, authored from the codec as the source of
 truth: the shared `urn:pubid:` codec in `lib/pubid/pubid_urn/`, the per-flavor
@@ -56,7 +59,7 @@ Request **`pubid`** of IANA (formal namespace).
 
 ### Date
 
-2026-11-26
+2026-12-31
 
 ### Registrant
 
@@ -387,7 +390,7 @@ the requirements for advertisement will be added to a revised registration
   <https://github.com/pubid/pubid> — encoder, decoder, escape, schema, paths;
   the Ruby gem `pubid` on RubyGems.
 - **The design document:** `docs/URN-SCHEMES.adoc` (the index) plus one
-  per-flavor scheme file `lib/pubid/<flavor>/urn.adoc` (52 files; IHO and
+  per-flavor scheme file `lib/pubid/<flavor>/urn.adoc` (59 files; IHO and
   IALA are the full formal exemplars).
 - **The grammars:** <https://github.com/pubid/pubid-grammar> — the declarative
   PFS layer and parsanol-syntax formal grammars shared by the Ruby, TypeScript
@@ -465,13 +468,15 @@ flavor), which machine-checks, for **every** corpus identifier:
 | (d) path-safe | `/\Aurn:pubid:[A-Za-z0-9._~,()\-:]+\z/`, no `::`, no trailing `:` |
 | (e) facet-cut | with every `f` group cut, the decoded identifier is `==`, hash-equal and `===` to the full one |
 
-**Measured at this draft's revision** (pubid `main` @ `64250fab`,
-2026-11-26, by the contract spec's input-counting method): **101,917 unique
-pass-corpus identifiers across 52 flavors**, each of which emits, round-trips,
-collides with nothing and stays path-safe. (The program figure quoted in issue
-#789, 100,081, is the same attestation at its writing date; the corpus grows
-with every classification round.) adobe and sae, which have no fixture corpus,
-are exercised over a fixed literal list. Reproduce with:
+**Measured at this draft's revision** (pubid `main` @ `873ef275`, pubid
+2.0.112, 2026-12-31, by the contract spec's input-counting method):
+**120,947 unique pass-corpus identifiers across 59 flavors**, each of which
+emits, round-trips, collides with nothing and stays path-safe. (The previous
+revision recorded 101,917 unique identifiers across 52 flavors at pubid
+`64250fab`; the program figure quoted in issue #789, 100,081, is the same
+attestation at its writing date — the corpus grows with every classification
+round.) adobe and sae, which have no fixture corpus, are exercised over a
+fixed literal list. Reproduce with:
 
 ```
 bundle exec rspec spec/pubid/pubid_urn_contract_spec.rb
@@ -484,7 +489,9 @@ mirror (pubid-ts) regenerates its fixtures from the corpus and is gated to
 **byte-identical URNs against the Ruby gem** (pubid-ts#162: 99,686-row byte
 parity at its landing; the stage-slot gaps found then — 30.20/50.00/dcor/dish
 — were closed gem- and mirror-side by pubid#787, which regenerated the parity
-fixtures). The Rust mirror (pubid-rs) follows the same testsuite corpus. The
+fixtures; the current parity fixture carries 57 flavors / 145,571 URNs with 0
+hash overrides, regenerated at pubid-ts 0.1.121). The Rust mirror (pubid-rs)
+follows the same testsuite corpus (vendored slices at 5589bb90, 0.1.12). The
 grammars themselves are language-independent artifacts shared by all three
 implementations (pubid-grammar).
 
