@@ -90,7 +90,7 @@ module Pubid
           # @return [String] String representation
           def to_s(trademark: false, **opts)
             result = ["IEEE Std", year, name_portion].compact.join(" ")
-            result += trademark_symbol if trademark
+            result += trademark_symbol if trademark || self.trademark
             annotate_plain_render(result, **opts)
           end
 

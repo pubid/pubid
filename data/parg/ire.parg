@@ -19,6 +19,7 @@ grammar PubidIre version "0.1.0" edition 2 {
   year_short = (%x31-36 %x30-39)
   year_full = (("191" %x30-39)) / (("19" ("2" / "3" / "4" / "5") %x30-39)) / (("196" %x30-33))
   ire_prefix = ("IEEE-IRE" / "IRE") as publisher
+  trademark = (("™" / "®")) as trademark
   ire_type = ("Trans." / "Standard" / "Std") as type
   number = {
     (
@@ -40,21 +41,21 @@ grammar PubidIre version "0.1.0" edition 2 {
       / ("196" %x30-33)
       / (%x31-36 %x30-39)
     ) as year
-    " " ire_prefix " " [ire_type " "] number
+    " " ire_prefix " " [ire_type " "] number [trademark]
     [ yr_sep (
       ("191" %x30-39)
       / ("19" ("2" / "3" / "4" / "5") %x30-39)
       / ("196" %x30-33)
-    ) as full_year ]
+    ) as full_year ] [trademark]
   }
   ire_identifier_prefix_first = {
-    ire_prefix " " [ire_type " "] number
+    ire_prefix " " [ire_type " "] number [trademark]
     [ yr_sep (
       ("191" %x30-39)
       / ("19" ("2" / "3" / "4" / "5") %x30-39)
       / ("196" %x30-33)
       / (%x31-36 %x30-39)
-    ) as year ]
+    ) as year ] [trademark]
   }
   ire_identifier = ire_identifier_year_first / ire_identifier_prefix_first
 
@@ -66,6 +67,7 @@ grammar PubidIre version "0.1.0" edition 2 {
     number -> number (string)
     year -> year (string)
     full_year -> full_year (string)
+    trademark -> trademark (string)
   }
 
   test {
@@ -73,6 +75,7 @@ grammar PubidIre version "0.1.0" edition 2 {
     accept "1930 IRE 20"
     accept "IRE Standard 15 S1"
     accept "IRE 28"
+    accept "52 IRE 7.S2™"
     reject "nonsense"
   }
 }

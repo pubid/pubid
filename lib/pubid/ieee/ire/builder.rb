@@ -38,6 +38,9 @@ module Pubid
             attributes[:year] = full_year_str.to_i.to_s
           end
 
+          # Set the trademark mark (™ / ®) captured after the number.
+          attributes[:trademark] = true if parsed[:trademark]
+
           # Create identifier
           Identifier.new(**attributes)
         end

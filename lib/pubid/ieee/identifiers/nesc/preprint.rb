@@ -31,7 +31,7 @@ module Pubid
           def to_s(trademark: false, **opts)
             body = ["C2", year, "Preprint"].compact.join(".")
             result = ["IEEE Std", body].join(" ")
-            result += trademark_symbol if trademark
+            result += trademark_symbol if trademark || self.trademark
             annotate_plain_render(result, **opts)
           end
         end

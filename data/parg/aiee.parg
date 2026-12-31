@@ -104,7 +104,10 @@ grammar PubidAiee version "0.1.0" edition 2 {
   }
   date = [(date_short / date_long)]
 
-  aiee_identifier = aiee_prefix " " [aiee_type " "] number date
+  # The trademark mark (™ / ®) prints after the number, before the
+  # date ("AIEE No 13™-1930"), or at the end after the date.
+  trademark = (("™" / "®")) as trademark
+  aiee_identifier = aiee_prefix " " [aiee_type " "] number [trademark] date [trademark]
 
   entry aiee_identifier: aiee_identifier
 
@@ -115,6 +118,7 @@ grammar PubidAiee version "0.1.0" edition 2 {
     separator -> separator (string)
     month -> month (string)
     year -> year (string)
+    trademark -> trademark (string)
   }
 
   test {
@@ -122,6 +126,7 @@ grammar PubidAiee version "0.1.0" edition 2 {
     accept "AIEE Std 800"
     accept "IEEE-AIEE No 18-1938"
     accept "AIEE Standard 19"
+    accept "AIEE No 13™-1930"
     reject "nonsense"
   }
 }

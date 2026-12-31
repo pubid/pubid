@@ -48,8 +48,9 @@ module Pubid
           base = result.join(" ")
 
           # IEEE attaches the mark to the number, before the date suffix
-          # ("AIEE No 13™-1930").
-          if trademark
+          # ("AIEE No 13™-1930"). The identifier's own `trademark` flag (a
+          # marked input parsed) prints the mark on a plain `to_s`.
+          if trademark || self.trademark
             base += Pubid::Ieee.trademark_symbol_for(code_obj&.number,
                                                      code_obj&.prefix,
                                                      publishers: [publisher])

@@ -25,7 +25,7 @@ module Pubid
           # @return [String] YYYY NESC Redline format
           def to_s(trademark: false, **opts)
             result = [year, "NESC Redline"].compact.join(" ")
-            result += trademark_symbol if trademark
+            result += trademark_symbol if trademark || self.trademark
             annotate_plain_render(result, **opts)
           end
         end

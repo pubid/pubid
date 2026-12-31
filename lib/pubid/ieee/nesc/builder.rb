@@ -69,6 +69,9 @@ module Pubid
             identifier.month = parsed_hash[:month].to_s
           end
 
+          # Set the trademark mark (™ / ®) captured in the input.
+          identifier.trademark = true if parsed_hash[:trademark]
+
           # Registered-trademark "(R)" marks and the "(NESC(R))" abbreviation
           # suffix (year-first forms) — see Identifiers::Nesc::Base#name_portion.
           identifier.registered = true if parsed_hash[:name_registered] ||

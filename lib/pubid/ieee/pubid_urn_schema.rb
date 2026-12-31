@@ -114,6 +114,7 @@ module Pubid
       facet "year_sep", "yearsep"
       facet "date_separator", "datesep"
       facet "original_format", "format"
+      facet "trademark", "tm", kind: :bool
       facet "languages.*.original_code", "langsrc"
 
       type "pubid:ieee:standard", "std"

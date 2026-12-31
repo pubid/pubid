@@ -52,12 +52,15 @@ module Pubid
       private
 
       # Trademark mark for a document number, or "" when the flag is off.
+      # The render option (`to_s(trademark: true)`) forces the mark on an
+      # unmarked identifier; an identifier parsed from a marked input carries
+      # `trademark: true` and prints its mark on a plain `to_s`.
       # @param number [String, nil] bare document number
       # @param prefix [String, nil] letter series of the code
       # @param publishers [Array<String>] printed publisher tokens — the ®
       #   series belongs to IEEE, not to another body numbering a document 802
       def mark(number, prefix = nil, publishers: nil)
-        return "" unless @trademark
+        return "" unless @trademark || @id.trademark
 
         Pubid::Ieee.trademark_symbol_for(number, prefix, publishers: publishers)
       end

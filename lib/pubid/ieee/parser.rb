@@ -197,7 +197,10 @@ module Pubid
           '\1\2'
         )
 
-        cleaned.gsub!(/[™®]/, "")
+        # The IEEE trademark mark (™ / ®) is round-trippable: the grammar
+        # captures it after the number (and at the trailing positions) and
+        # the builder stores `trademark: true`; the renderer prints the
+        # symbol the fixed list gives the number. Do not strip it here.
 
         # NEW Phase 1 (Session 141): Fix specific year typo
         # "19969" → "1969" (very specific pattern, won't affect other text)

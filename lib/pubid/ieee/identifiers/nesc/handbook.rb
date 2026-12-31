@@ -33,7 +33,7 @@ module Pubid
             parts = [["IEEE Std", year, "#{abbr} Handbook"].compact.join(" ")]
             parts << ", #{edition}" if edition
             result = parts.join
-            result += trademark_symbol if trademark
+            result += trademark_symbol if trademark || self.trademark
             annotate_plain_render(result, **opts)
           end
         end

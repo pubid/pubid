@@ -262,8 +262,11 @@ RSpec.describe "IEEE trademark position" do
         marked = id.to_s(trademark: true)
         checked += 1
 
-        # The mark must be purely additive...
-        additive = marked.delete("™®") == plain
+        # The mark must be purely additive: the trademarked rendering is the
+        # plain rendering with the mark inserted (a marked input's plain
+        # `to_s` already carries its own mark, so compare the mark-stripped
+        # forms).
+        additive = marked.delete("™®") == plain.delete("™®")
         # ...and present — but only where there is something to mark. One
         # malformed fixture input ("IEEE Std 1299/C62.22.1-1 996") parses to a
         # MultiNumberedIdentifier with a nil primary_identifier and renders "";
