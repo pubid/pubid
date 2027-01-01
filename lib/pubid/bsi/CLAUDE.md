@@ -206,3 +206,25 @@ Pure catalogue products with no standard designation (`Cyber Essentials`,
 `ASME Complete Set:2019`, `BSI Shade gauge`, …) are not designations: the
 Pages machine index excludes the curated list in `Relaton::Bsi::INDEX_EXCEPTIONS`
 without reporting them as unparseable (relaton gem).
+
+## Tranche E catalogue product forms (pubid#912)
+
+The 78 remaining catalogue product-form rows of the #912 §4.1 classification —
+42 parenthesised product/format qualifiers (`(CD-ROM)`, `(Spanish) (Paperback)`,
+`(Pack of 10)`, `(AS ISO …)`), 13 trailing `SET` / `- SET` tails and 23
+product-form/marketing words (`CD-ROM`, `Version 1`, `Series Kit`, `Handbook`,
+`WELSH TRANSLATION`, …) — are curated in `CATALOGUE_EXCEPTIONS` as exact
+printed ids mapping to the base designation (the same base the BSI fetcher's
+suffix cleanup, relaton-fetch `Build.designator_of`, strips before parsing).
+Locked by `spec/pubid/bsi/tranche_e_spec.rb` and the mirrored `preprocessBsi`
+table in pubid-ts.
+
+The 3 non-designation merchandise rows of the §4.1 list (`BSI Conversion
+Slide`, `BSI ROOT Thesaurus`, `BSI Shade gauge`) have no designation: they
+stay unparseable and are excluded from the machine index through
+`Relaton::Bsi::INDEX_EXCEPTIONS`. Three more product-form rows
+(`BS 5499-11:2002 (AMD 16783)`, `PD ISO 22000:2018 Handbook`,
+`PD ISO 45001:2018 Handbook`) are pinned as negatives by pubid-testsuite
+(`tests/bsi/_negative.yaml` and `tests/bsi_pfs/_negative.yaml`) and stay out
+of the table until a testsuite corpus round graduates them; the fetcher
+cleanup strips them at crawl time.
