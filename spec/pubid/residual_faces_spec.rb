@@ -146,9 +146,15 @@ RSpec.describe "Pubid residual faces (pubid#917 #918 #919 #920 #934 #947)" do
     end
   end
 
-  describe "the named residuals stay refused" do
-    it "refuses a stray space inside an ASME designator" do
-      expect { Pubid::Asme::Identifier.parse("ASME STP- NU-015") }
+  describe "the named residuals" do
+    # The stray space inside the ASME STP designation is a real catalogue
+    # print (relaton-data-asme#1, `ASME STP- NU-015-2008`):
+    # Parser.normalize_input folds it, while the raw grammar still refuses the
+    # stray-space print.
+    it "folds a stray space inside an ASME designator" do
+      expect(Pubid::Asme::Identifier.parse("ASME STP- NU-015").to_s)
+        .to eq("ASME STP-NU-015")
+      expect { Pubid::Parg::Model.bound(:asme, "ASME STP- NU-015") }
         .to raise_error(Pubid::Errors::ParseError)
     end
 

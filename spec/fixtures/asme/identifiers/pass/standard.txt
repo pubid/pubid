@@ -979,3 +979,6 @@ ASME/ANS RA-S-1.2-2024
 !ASME V&V 10.1-2012!ASME V&V10.1-2012
 !ASME V&V 20-2009!ASME V&V20-2009
 !ASME V&V 40-2018!ASME V&V40-2018
+# The asme.org catalogue's stuck-space designation (relaton-data-asme#1):
+# FullDesignator "STP- NU-015" is the printed "STP-NU-015".
+!ASME STP- NU-015-2008!ASME STP-NU-015-2008

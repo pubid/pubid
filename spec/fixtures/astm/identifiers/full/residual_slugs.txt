@@ -1,0 +1,45 @@
+# The DOI-slug residuals of relaton-data-astm#1 (the auto-filed "Documents
+# missing from the machine index" issue): the ASTM Crossref deposit encodes
+# the designation in its DOI suffix, and the crawler read that suffix back
+# verbatim. `Pubid::Astm::Identifier.preparse` folds each onto the printed
+# designation the grammar reads (the folds are pinned in
+# spec/pubid/astm/preparse_spec.rb).
+#
+# Not designations, so folded or skipped by Relaton::Astm instead:
+#   ASTM E0255-07R14-E010114, ASTM E1361-02R14E01-E010114
+#     (ballot DOIs duplicating E0255-07R14 / E1361-02R14E01)
+#   ASTM MNLDS67D2016FM
+#     (front matter of the DS67D ebook; index exception)
+
+# Dual unit, glued on the DOI suffix; dual unit with the M dropped
+ASTM A441A441M-85
+ASTM A680A680M-81E1
+ASTM A840A840M-91R96E1
+ASTM A0199/A0199
+ASTM A0442/A0442
+ASTM A0731/A0731
+ASTM A0791/A0791
+
+# The jointly published families, publisher marks glued on the DOI suffix
+ASTM ISOASTM51026-15
+ASTM ISOASTM51310-04R12
+ASTM ISOASTM52921-13R19
+ASTM ANSIASTMISO55000-24
+ASTM ANSIASTMISO55000
+ASTM NACEASTMG0031-12
+ASTM NACEASTMG0031-72R04
+ASTM NACEASTMG0193-12D
+ASTM IEC/ASTM62885.6-18
+ASTM IEC/ASTM62885.7-20
+ASTM 10.1520/IEC/ASTM62885.6-18
+
+# Reapproval and sub-year spellings
+ASTM A0695-90B95E01
+ASTM B0567-98R09A
+
+# The ASTM R-series publications (the store's PDF-only manuals)
+ASTM R0028
+ASTM R0030
+ASTM R0069
+ASTM R0070
+ASTM R0143
