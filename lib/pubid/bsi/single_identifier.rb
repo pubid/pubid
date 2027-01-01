@@ -202,10 +202,10 @@ module Pubid
         # designator cleanup strips before parsing (relaton-fetch
         # Build.designator_of); the exact printed ids are curated here so the
         # raw catalogue string also parses to the base designation. The three
-        # product-form rows pubid-testsuite pins in tests/bsi/_negative.yaml
-        # (BS 5499-11:2002 (AMD 16783), PD ISO 22000:2018 Handbook, PD ISO
-        # 45001:2018 Handbook) stay out until a testsuite round graduates them;
-        # the fetcher cleanup already strips them at crawl time.
+        # remaining product-form rows (BS 5499-11:2002 (AMD 16783), PD ISO
+        # 22000:2018 Handbook, PD ISO 45001:2018 Handbook) were pinned as
+        # testsuite negatives until the graduation round moved them to pass;
+        # the fetcher cleanup strips the same tails at crawl time.
         # parenthesised product/format qualifier (42)
         "BS 1339-2:2009 (CD-ROM)" => "BS 1339-2:2009",
         "BS 25999-1:2006 (Spanish) (Paperback)" => "BS 25999-1:2006 (Spanish)",
@@ -287,6 +287,10 @@ module Pubid
         "PAS 78:2006 WELSH TRANSLATION" => "PAS 78:2006",
         "PAS 9980:2022 - Digital" => "PAS 9980:2022",
         "PAS 9980:2022 - Hardcopy" => "PAS 9980:2022",
+        # graduated from the testsuite negative ledger (pubid-testsuite round)
+        "BS 5499-11:2002 (AMD 16783)" => "BS 5499-11:2002",
+        "PD ISO 22000:2018 Handbook" => "PD ISO 22000:2018",
+        "PD ISO 45001:2018 Handbook" => "PD ISO 45001:2018",
       }.freeze
 
       def self.preparse(string)

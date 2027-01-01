@@ -102,7 +102,8 @@ RSpec.describe "Pubid::Bsi Tranche E catalogue product forms" do
     end
   end
 
-  # trailing product-form / marketing words (23)
+  # trailing product-form / marketing words (23) plus the three rows the
+  # testsuite negative ledger pinned until the graduation round
   {
     "BS 308 Students Edition" => "BS 308",
     "BS 5499 CD-ROM" => "BS 5499",
@@ -127,6 +128,9 @@ RSpec.describe "Pubid::Bsi Tranche E catalogue product forms" do
     "PAS 78:2006 WELSH TRANSLATION" => "PAS 78:2006",
     "PAS 9980:2022 - Digital" => "PAS 9980:2022",
     "PAS 9980:2022 - Hardcopy" => "PAS 9980:2022",
+    "BS 5499-11:2002 (AMD 16783)" => "BS 5499-11:2002",
+    "PD ISO 22000:2018 Handbook" => "PD ISO 22000:2018",
+    "PD ISO 45001:2018 Handbook" => "PD ISO 45001:2018",
   }.each do |input, rendered|
     it "parses #{input.inspect} to #{rendered.inspect}" do
       expect(parse(input).to_s).to eq(rendered)

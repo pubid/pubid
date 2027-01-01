@@ -224,10 +224,9 @@ Slide`, `BSI ROOT Thesaurus`, `BSI Shade gauge`) have no designation: they
 stay unparseable and are excluded from the machine index through
 `Relaton::Bsi::INDEX_EXCEPTIONS`. Three more product-form rows
 (`BS 5499-11:2002 (AMD 16783)`, `PD ISO 22000:2018 Handbook`,
-`PD ISO 45001:2018 Handbook`) are pinned as negatives by pubid-testsuite
-(`tests/bsi/_negative.yaml` and `tests/bsi_pfs/_negative.yaml`) and stay out
-of the table until a testsuite corpus round graduates them; the fetcher
-cleanup strips them at crawl time.
+`PD ISO 45001:2018 Handbook`) were pinned as negatives by pubid-testsuite
+until the graduation corpus round moved them to pass; they are now curated in
+`CATALOGUE_EXCEPTIONS` like the other product-form rows.
 
 ## Catalogue follow-ups: glued EN and bare adopted reaffirmation (pubid#1009, relaton-fetch#62)
 
