@@ -115,7 +115,8 @@ module Pubid
       # - `Bs 434:1931`: the lower-case series spelling of `BS`
       # - `BS ENISO 14951-10:1999`: the glued `EN ISO` copublisher tokens
       # - `NA+A1:2014 to BS EN1991-1-7:2006+A1:2014`: the glued `EN` of the
-      #   catalogue's amendment-mapping national annex (pubid#1009)
+      #   catalogue's amendment-mapping national annex (pubid#1009), both
+      #   `BS EN<digit>` and `BSEN<digit>` glued prints folded to `BS EN <digit>`
       # - `NA TO BS EN 1990-2:2026`: the upper-case `TO` of the national
       #   annex form (the grammar spells it `NA to BS EN …`)
       # - `BS EN 13445‐3:2021`: a typographic hyphen (U+2010 …) in a part
@@ -123,7 +124,7 @@ module Pubid
       # - `BS 236 1929`: the year separated by a space, no colon
       LOWER_CASE_SERIES = /\ABs\s+(?=\d)/
       GLUED_EN_ISO = /\ABS ENISO\s+(?=\d)/
-      GLUED_EN = /\bBS\s+EN(?=\d)/
+      GLUED_EN = /\bBS\s*EN\s*(?=\d)/
       UPPER_CASE_NA_TO = /\ANA TO\s+(?=BS\b)/
       TYPOGRAPHIC_HYPHENS = "‐‑‒–−"
       SPACE_SEPARATED_YEAR = /\A(BS\s+\d+)\s+(\d{4})\z/
