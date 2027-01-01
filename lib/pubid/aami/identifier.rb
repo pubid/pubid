@@ -100,8 +100,26 @@ module Pubid
 
         identifier = ::Pubid.utf8_input(identifier)
 
-        parsed = Pubid::Parg::Model.bound(:aami, identifier)
+        parsed = Pubid::Parg::Model.bound(:aami, preparse(identifier))
         Builder.build(parsed)
+      end
+
+      # The AAMI deposit's residual title spellings (relaton-data-aami#1):
+      # the deposit prints the performance-specification mark with a space
+      # before it and a corrigendum in words before its base designation,
+      # where the grammar reads the mark unspaced and the corrigendum as a
+      # tail. Both fold onto the grammar's form — a normalising parse whose
+      # hash equals the canonical form's.
+      #
+      # - `AAMI HIT1000-3 (PS):2019` -> `AAMI HIT1000-3(PS):2019`
+      # - `Corrigendum 1 to ANSI/AAMI EQ110:2024` ->
+      #   `ANSI/AAMI EQ110:2024 Corrigendum 1`
+      PS_SPACE = /\s+(?=\(PS\))/
+      CORRIGENDUM_PREFIX = /\ACorrigendum (\d+) to (.+)\z/
+
+      def self.preparse(identifier)
+        identifier = identifier.gsub(PS_SPACE, "")
+        identifier.sub(CORRIGENDUM_PREFIX, '\2 Corrigendum \1')
       end
 
       def to_s(**opts)

@@ -1,0 +1,4 @@
+# The asme.org catalogue's stuck-space designation (relaton-data-asme#1):
+# the STP-NU product's FullDesignator prints "STP- NU-015" where the printed
+# designation is "STP-NU-015".
+ASME STP- NU-015-2008

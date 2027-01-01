@@ -1,0 +1,7 @@
+# The AAMI deposit's residual title spellings (relaton-data-aami#1): the
+# performance-specification mark spaced, the corrigendum printed before its
+# base designation, and the deposit's " and " amendment chain.
+AAMI HIT1000-3 (PS):2019
+AAMI HIT1000-4 (PS):2020
+ANSI/AAMI/IEC 62304:2006 and A1:2016
+Corrigendum 1 to ANSI/AAMI EQ110:2024

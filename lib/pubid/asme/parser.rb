@@ -35,9 +35,16 @@ module Pubid
       SPECIAL_NOTICE = /\sSpecial Notice\z/
       NUMBER_DOT_SPACE = /(\d)\.\s+(?=\d)/
       YEAR_SPACE_METRIC = /\A(ASME [A-Z0-9.]+): (\d{4})M(.*)\z/
+      # The asme.org catalogue's stuck-space designation
+      # (relaton-data-asme#1): the STP-NU product prints "STP- NU-015" as
+      # its FullDesignator where the printed designation is "STP-NU-015"
+      # ("ASME STP-NU-015-2008"). A space right after the leading code's dash
+      # is the catalogue's print error, not a separator.
+      STRAY_CODE_SPACE = /\A(ASME [A-Z]{2,})-\s+(?=[A-Z0-9])/
 
       def self.normalize_input(string)
         string = normalize_bpvc(string)
+        string = string.sub(STRAY_CODE_SPACE, '\1-')
         string = string.sub(SPECIAL_NOTICE, " Notice")
         string = string.sub(OMA_CODE, "ASME OM Code")
         string = string.sub(INTERPRET_NO, 'Interpret \1')
