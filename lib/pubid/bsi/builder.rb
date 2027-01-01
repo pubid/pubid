@@ -1661,7 +1661,21 @@ module Pubid
         end
 
         # If this is a bare adopted identifier (no BSI prefix), return it as-is
-        return adopted_id if is_bare && adopted_id
+        # — with the printed reaffirmation put back on its own slot. The
+        # `(Rnn)` marker was extracted above before the foreign parse, and the
+        # foreign identifier declares `reaffirmation_year` (ISO does), so the
+        # slot renders it. Dropping it made the render non-idempotent
+        # (`ISO 5815-2:2003 (R08) Ed 1` rendered `ISO 5815-2:2003 (R08)`,
+        # whose re-parse rendered `ISO 5815-2:2003` — failing the BSI item
+        # round-trip, relaton-fetch#62).
+        if is_bare && adopted_id
+          if data[:reaffirmation_year] &&
+             adopted_id.class.attributes.key?(:reaffirmation_year)
+            adopted_id.reaffirmation_year = data[:reaffirmation_year].to_s
+          end
+
+          return adopted_id
+        end
 
         # Return appropriate wrapper based on adoption type
         if adopted_id

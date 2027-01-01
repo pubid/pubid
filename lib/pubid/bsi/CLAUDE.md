@@ -228,3 +228,20 @@ stay unparseable and are excluded from the machine index through
 (`tests/bsi/_negative.yaml` and `tests/bsi_pfs/_negative.yaml`) and stay out
 of the table until a testsuite corpus round graduates them; the fetcher
 cleanup strips them at crawl time.
+
+## Catalogue follow-ups: glued EN and bare adopted reaffirmation (pubid#1009, relaton-fetch#62)
+
+- **Glued `EN` (pubid#1009).** `SingleIdentifier.preparse` folds a catalogue
+  `BS EN` glued to its number onto the spaced adopted form
+  (`NA+A1:2014 to BS EN1991-1-7:2006+A1:2014` → `NA+A1:2014 to BS EN
+  1991-1-7:2006+A1:2014`, a `NationalAnnex` over the consolidated EN;
+  `GLUED_EN`). Locked by `spec/pubid/bsi/na_amendment_mapping_spec.rb`.
+- **Bare adopted reaffirmation (relaton-fetch#62).** The builder extracts a
+  printed `(Rnn)`/`(Rnnnn)` marker before parsing the adopted body; for a
+  **bare** adopted identifier (a resold designation with no `BS` prefix,
+  `ISO 5963:1985 (R07)`, `ISO 5815-2:2003 (R08) Ed 1`) the marker is now
+  applied back to the foreign identifier's own `reaffirmation_year` slot
+  (`ISO` declares it), so the render keeps `(R07)` and re-parsing the render
+  is idempotent (previously the bare render dropped the marker, which also
+  failed the relaton item round-trip). Locked by
+  `spec/pubid/bsi/bare_adopted_reaffirmation_spec.rb`.
