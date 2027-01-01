@@ -13,6 +13,12 @@ permissions:
 jobs:
   build-matrix:
     uses: metanorma/ci/.github/workflows/prepare-rake.yml@main
+    with:
+      # relaton's native dependencies (sqlite3 2.12.0 / nokogiri 1.20.0) do
+      # not build under the MSVC mswin-4.1 Ruby: sqlite3's nmake step dies
+      # on a makefile syntax error. The shared prepare-rake input exists for
+      # exactly this case; Windows coverage stays on Ruby 3.4 and 4.0.
+      excluded-rubies: '["mswin-4.1"]'
 
   discover-gems:
     name: Discover pubid gems
