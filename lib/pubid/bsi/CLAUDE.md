@@ -232,7 +232,8 @@ cleanup strips them at crawl time.
 ## Catalogue follow-ups: glued EN and bare adopted reaffirmation (pubid#1009, relaton-fetch#62)
 
 - **Glued `EN` (pubid#1009).** `SingleIdentifier.preparse` folds a catalogue
-  `BS EN` glued to its number onto the spaced adopted form
+  `BS EN` glued to its number onto the spaced adopted form — both the
+  `BS EN1991…` print and the later `BSEN1991…` print
   (`NA+A1:2014 to BS EN1991-1-7:2006+A1:2014` → `NA+A1:2014 to BS EN
   1991-1-7:2006+A1:2014`, a `NationalAnnex` over the consolidated EN;
   `GLUED_EN`). Locked by `spec/pubid/bsi/na_amendment_mapping_spec.rb`.
