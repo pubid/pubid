@@ -2,9 +2,9 @@
 
 **Status: DRAFT — version 1, not yet submitted.** Issue pubid/pubid#789, part of
 the SOTA 2027 credibility pillar (pubid#790); gate issue pubid/pubid#808.
-Refreshed 2026-12-31: resolution service live (see Resolution), evidence
-appendix re-measured over pubid-testsuite main `5589bb90` (57 flavors,
-145,571 corpus cases).
+Refreshed 2027-01-02: resolution service live (see Resolution), evidence
+appendix re-measured over pubid-testsuite main `102429d9` (57 flavors,
+148,391 corpus cases).
 
 This document is the NID application, authored from the codec as the source of
 truth: the shared `urn:pubid:` codec in `lib/pubid/pubid_urn/`, the per-flavor
@@ -59,7 +59,7 @@ Request **`pubid`** of IANA (formal namespace).
 
 ### Date
 
-2026-12-31
+2027-01-02
 
 ### Registrant
 
@@ -126,8 +126,9 @@ Expert Review of Section 6.2.
    <https://www.pubid.com> playground renders and round-trips them
    interactively.
 
-6. **Resolution services.** No global resolution infrastructure is implied
-   (see Resolution).
+6. **Resolution services.** The registrant operates a public resolution
+   service for this namespace (see Resolution); no global resolution
+   infrastructure is implied for decoding or validating URNs.
 
 7. **Standards constituent.** Not a constituent part of an IETF or other
    recognized standards body's standard at this time. Should that change, the
@@ -380,9 +381,10 @@ Consumer-side resolution also exists and remains a deployment path:
 - **<https://www.pubid.com>**: the documentation site and interactive
   playground.
 
-If the registrant later introduces a publicly advertised resolution service,
-the requirements for advertisement will be added to a revised registration
-(version 2), per RFC 8141 Section 6.4.6.
+This registration advertises the registrant's resolution service; if the
+deployment topology changes materially (for example, adding a formal RFC 2483-style
+DDDS resolution advertisement), the requirements will be added to a revised
+registration (version 2), per RFC 8141 Section 6.4.6.
 
 ### Documentation
 
@@ -468,12 +470,12 @@ flavor), which machine-checks, for **every** corpus identifier:
 | (d) path-safe | `/\Aurn:pubid:[A-Za-z0-9._~,()\-:]+\z/`, no `::`, no trailing `:` |
 | (e) facet-cut | with every `f` group cut, the decoded identifier is `==`, hash-equal and `===` to the full one |
 
-**Measured at this draft's revision** (pubid `main` @ `873ef275`, pubid
-2.0.112, 2026-12-31, by the contract spec's input-counting method):
-**120,947 unique pass-corpus identifiers across 59 flavors**, each of which
+**Measured at this draft's revision** (pubid `main` @ `2eff817a`, pubid
+2.0.120, 2027-01-02, by the contract spec's input-counting method):
+**123,736 unique pass-corpus identifiers across 59 flavors**, each of which
 emits, round-trips, collides with nothing and stays path-safe. (The previous
-revision recorded 101,917 unique identifiers across 52 flavors at pubid
-`64250fab`; the program figure quoted in issue #789, 100,081, is the same
+revision recorded 120,947 unique identifiers across 59 flavors at pubid
+`873ef275`; the program figure quoted in issue #789, 100,081, is the same
 attestation at its writing date — the corpus grows with every classification
 round.) adobe and sae, which have no fixture corpus, are exercised over a
 fixed literal list. Reproduce with:
@@ -489,9 +491,9 @@ mirror (pubid-ts) regenerates its fixtures from the corpus and is gated to
 **byte-identical URNs against the Ruby gem** (pubid-ts#162: 99,686-row byte
 parity at its landing; the stage-slot gaps found then — 30.20/50.00/dcor/dish
 — were closed gem- and mirror-side by pubid#787, which regenerated the parity
-fixtures; the current parity fixture carries 57 flavors / 145,571 URNs with 0
-hash overrides, regenerated at pubid-ts 0.1.121). The Rust mirror (pubid-rs)
-follows the same testsuite corpus (vendored slices at 5589bb90, 0.1.12). The
+fixtures; the current parity fixture carries 57 flavors / 148,391 URNs with 0
+hash overrides, regenerated at pubid-ts 0.1.129). The Rust mirror (pubid-rs)
+follows the same testsuite corpus (vendored slices at 102429d9, 0.1.15). The
 grammars themselves are language-independent artifacts shared by all three
 implementations (pubid-grammar).
 
