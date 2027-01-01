@@ -85,7 +85,7 @@ Expert Review of Section 6.2.
    drafts, consolidated editions, adoptions and bundles — whose identities are
    already expressed as *PubIDs*, the publication identifiers printed by
    standards development organizations (SDOs). One flavor exists per SDO or
-   identifier family; at this draft's revision the codec carries **52
+   identifier family; at this draft's revision the codec carries **59
    registered flavors** (ISO, IEC, IEEE, ITU, NIST, IETF, ETSI, BSI, CEN/
    CENELEC, JIS, IHO, WMO, OASIS, OGC, W3C, ASTM, ASME, ANSI, GOST, and
    others), each declared by a schema in the codec.
