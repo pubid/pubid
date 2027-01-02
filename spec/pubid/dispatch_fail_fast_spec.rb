@@ -291,6 +291,24 @@ RSpec.describe "Pubid.parse sound flavor-dispatch prune (#803)" do
       )
     end
 
+    it "does not probe later flavors on a cold exact owner round trip" do
+      store = Pubid::RactorSupport.store(Pubid)
+      saved = store[:accepts_bare]
+      store.delete(:accepts_bare)
+      counts = Hash.new(0)
+      install_counting_spies(counts)
+
+      expect(Pubid.parse("GB/T 42589-2023").to_s).to eq("GB/T 42589-2023")
+      expect(counts.keys).to eq([Pubid::Gb])
+      expect(counts[Pubid::Gb]).to eq(1)
+    ensure
+      if saved.nil?
+        store.delete(:accepts_bare)
+      else
+        store[:accepts_bare] = saved
+      end
+    end
+
     it "matches a prefix occurring after a separator (co-published tail)" do
       expect(Pubid.send(:flavor_compatible?, Pubid::Asme,
                         "api 579-2 /asme ptb-14-2009")).to be(true)

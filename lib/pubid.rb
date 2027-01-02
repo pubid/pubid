@@ -621,9 +621,8 @@ module Pubid
     fallback = nil
 
     prefix_owners = candidates_by_prefix(string)
-    candidates = dispatch_candidates(string, prefix_owners)
 
-    candidates.each do |mod|
+    each_dispatch_candidate(string, prefix_owners).each do |mod|
       # An umbrella flavor (ANSI) also parses the joint prefix of a
       # co-publisher that has its own flavor; that flavor's parse wins.
       # Only as a prefix owner: in the exhaustive pass the umbrella is one
@@ -811,15 +810,37 @@ module Pubid
   # @return [Array<Module>]
   # @api private
   def self.dispatch_candidates(string, prefix_owners)
-    if prefix_owners.empty?
-      return prefix_owners + other_candidates(prefix_owners)
-    end
-
-    lowered = string.downcase
-    (prefix_owners + other_candidates(prefix_owners))
-      .select { |mod| flavor_compatible?(mod, lowered) }
+    each_dispatch_candidate(string, prefix_owners).to_a
   end
   private_class_method :dispatch_candidates
+
+  # Yield the dispatch candidates for +string+ in order, applying the
+  # compatibility prune lazily as each candidate is reached.
+  #
+  # The prune is a filter over the full order, so yielding on demand produces
+  # exactly the sequence {dispatch_candidates} returns. Lazily matters for a
+  # cold process: {flavor_compatible?} can trigger {accepts_bare?}'s probe
+  # parses, and each probe of a PARG flavor compiles its grammar. An exact
+  # round trip from the first candidate (the common prefixed case) returns
+  # from {parse_by_prefix} before any later candidate's compatibility is
+  # evaluated, so no other flavor's grammar is compiled just to route it.
+  #
+  # @param string [String] a human-readable identifier
+  # @param prefix_owners [Array<Module>] see {candidates_by_prefix}
+  # @return [Enumerator<Module>]
+  # @api private
+  def self.each_dispatch_candidate(string, prefix_owners)
+    ordered = prefix_owners + other_candidates(prefix_owners)
+    return ordered.each if prefix_owners.empty?
+
+    lowered = string.downcase
+    Enumerator.new do |yielder|
+      ordered.each do |mod|
+        yielder << mod if flavor_compatible?(mod, lowered)
+      end
+    end
+  end
+  private_class_method :each_dispatch_candidate
 
   # A meaningless string no real identifier scheme should claim. Used to find
   # the flavors whose grammar accepts anything.
@@ -891,11 +912,14 @@ module Pubid
   # @return [Boolean]
   # @api private
   def self.flavor_compatible?(mod, lowered_string)
-    return true if accepts_bare?(mod)
-
-    mod.prefixes.any? do |prefix|
+    # Prefix occurrence is a pure string scan and usually proves compatibility
+    # for a kept flavor. Check it before {accepts_bare?}: that probe calls
+    # {parse} on the flavor and can compile a PARG grammar on a cold process.
+    return true if mod.prefixes.any? do |prefix|
       prefix_token_occurs?(lowered_string, prefix.downcase)
     end
+
+    accepts_bare?(mod)
   end
   private_class_method :flavor_compatible?
 
