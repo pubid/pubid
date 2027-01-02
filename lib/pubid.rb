@@ -660,7 +660,18 @@ module Pubid
       # flavor in registry order claims every unclaimed string and invents
       # structure that was not in the input. Same test isodoc applies before
       # it will annotate a parsed id.
-      return parsed if parsed.to_s == string
+      rendered = parsed.to_s
+      return parsed if rendered == string
+
+      # A prefix owner may spell the same identifier with ASCII "-" where the
+      # input used a typographic dash (U+2010–U+2015, U+2212). Treat that as
+      # an owner round trip and stop: the remaining dispatch candidates can
+      # only search for a byte-exact parse, which for such an input means
+      # parsing every bare-accepting flavor just to reject it.
+      if prefix_owners.include?(mod) &&
+          dash_equivalent?(rendered, string)
+        return parsed
+      end
 
       # A non-exact parse is still usable, but only from a flavor with an
       # actual claim on the string — several flavors legitimately normalise
@@ -674,6 +685,7 @@ module Pubid
       # `IEC CIE`, astm answers `123` with `ASTM 123`). Reporting that no
       # flavor could be determined beats inventing one.
       next unless prefix_owners.include?(mod)
+
       fallback ||= parsed unless accepts_anything?(mod)
     end
 
@@ -969,6 +981,29 @@ module Pubid
     false
   end
   private_class_method :prefix_token_occurs?
+
+  # Typographic dash code points that a flavor's normalizer folds to ASCII
+  # hyphen: HYPHEN U+2010, NON-BREAKING HYPHEN U+2011, FIGURE DASH U+2012,
+  # EN DASH U+2013, EM DASH U+2014, HORIZONTAL BAR U+2015 and MINUS SIGN
+  # U+2212.
+  DASH_VARIANTS = /[\u2010-\u2015\u2212]/
+  private_constant :DASH_VARIANTS
+
+  # True when +left+ and +right+ differ only by {DASH_VARIANTS} versus ASCII
+  # "-".
+  #
+  # @param left [String]
+  # @param right [String]
+  # @return [Boolean]
+  # @api private
+  def self.dash_equivalent?(left, right)
+    has_dash_left = left.match?(DASH_VARIANTS)
+    has_dash_right = right.match?(DASH_VARIANTS)
+    return false unless has_dash_left || has_dash_right
+
+    left.gsub(DASH_VARIANTS, "-") == right.gsub(DASH_VARIANTS, "-")
+  end
+  private_class_method :dash_equivalent?
 
   # True when +mod+'s grammar accepts an unprefixed input — a bare form none
   # of its prefixes leads. astm reads "123" as "ASTM 123", iec reads "CIE" as

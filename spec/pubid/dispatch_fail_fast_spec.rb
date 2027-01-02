@@ -309,6 +309,26 @@ RSpec.describe "Pubid.parse sound flavor-dispatch prune (#803)" do
       expect(counts[Pubid::Gb]).to eq(1)
     end
 
+    it "accepts a prefix owner parse differing only by dash spelling" do
+      counts = Hash.new(0)
+      install_counting_spies(counts)
+
+      parsed = Pubid.parse("GB/T 5271.17\u20142010")
+      expect(parsed).to be_a(Pubid::Gb::Identifier)
+      expect(parsed.to_s).to eq("GB/T 5271.17-2010")
+      expect(counts.keys).to eq([Pubid::Gb])
+      expect(counts[Pubid::Gb]).to eq(1)
+    end
+
+    it "recognizes Unicode dash variants only, not other differences" do
+      expect(Pubid.send(:dash_equivalent?, "GB/T 1\u20142010",
+                        "GB/T 1-2010")).to be(true)
+      expect(Pubid.send(:dash_equivalent?, "GB/T 1\u20132010",
+                        "GB/T 1\u2212-2010")).to be(false)
+      expect(Pubid.send(:dash_equivalent?, "GB/T 1—2010",
+                        "GB/T 1-2011")).to be(false)
+    end
+
     it "matches a prefix occurring after a separator (co-published tail)" do
       expect(Pubid.send(:flavor_compatible?, Pubid::Asme,
                         "api 579-2 /asme ptb-14-2009")).to be(true)
