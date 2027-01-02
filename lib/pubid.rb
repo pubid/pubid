@@ -621,9 +621,8 @@ module Pubid
     fallback = nil
 
     prefix_owners = candidates_by_prefix(string)
-    candidates = dispatch_candidates(string, prefix_owners)
 
-    candidates.each do |mod|
+    each_dispatch_candidate(string, prefix_owners).each do |mod|
       # An umbrella flavor (ANSI) also parses the joint prefix of a
       # co-publisher that has its own flavor; that flavor's parse wins.
       # Only as a prefix owner: in the exhaustive pass the umbrella is one
@@ -661,7 +660,18 @@ module Pubid
       # flavor in registry order claims every unclaimed string and invents
       # structure that was not in the input. Same test isodoc applies before
       # it will annotate a parsed id.
-      return parsed if parsed.to_s == string
+      rendered = parsed.to_s
+      return parsed if rendered == string
+
+      # A prefix owner may spell the same identifier with ASCII "-" where the
+      # input used a typographic dash (U+2010–U+2015, U+2212). Treat that as
+      # an owner round trip and stop: the remaining dispatch candidates can
+      # only search for a byte-exact parse, which for such an input means
+      # parsing every bare-accepting flavor just to reject it.
+      if prefix_owners.include?(mod) &&
+          dash_equivalent?(rendered, string)
+        return parsed
+      end
 
       # A non-exact parse is still usable, but only from a flavor with an
       # actual claim on the string — several flavors legitimately normalise
@@ -675,6 +685,7 @@ module Pubid
       # `IEC CIE`, astm answers `123` with `ASTM 123`). Reporting that no
       # flavor could be determined beats inventing one.
       next unless prefix_owners.include?(mod)
+
       fallback ||= parsed unless accepts_anything?(mod)
     end
 
@@ -811,24 +822,45 @@ module Pubid
   # @return [Array<Module>]
   # @api private
   def self.dispatch_candidates(string, prefix_owners)
-    if prefix_owners.empty?
-      return prefix_owners + other_candidates(prefix_owners)
-    end
-
-    lowered = string.downcase
-    (prefix_owners + other_candidates(prefix_owners))
-      .select { |mod| flavor_compatible?(mod, lowered) }
+    each_dispatch_candidate(string, prefix_owners).to_a
   end
   private_class_method :dispatch_candidates
+
+  # Yield the dispatch candidates for +string+ in order, applying the
+  # compatibility prune lazily as each candidate is reached.
+  #
+  # The prune is a filter over the full order, so yielding on demand produces
+  # exactly the sequence {dispatch_candidates} returns. Lazily matters for a
+  # cold process: {flavor_compatible?} can reject without parsing (the
+  # precomputed {BARE_ACCEPTING_FLAVOR_KEYS} lookup and prefix scan are pure
+  # Ruby), and a later candidate need not be yielded at all once an earlier
+  # candidate satisfies {parse_by_prefix}.
+  #
+  # @param string [String] a human-readable identifier
+  # @param prefix_owners [Array<Module>] see {candidates_by_prefix}
+  # @return [Enumerator<Module>]
+  # @api private
+  def self.each_dispatch_candidate(string, prefix_owners)
+    ordered = prefix_owners + other_candidates(prefix_owners)
+    return ordered.each if prefix_owners.empty?
+
+    lowered = string.downcase
+    Enumerator.new do |yielder|
+      ordered.each do |mod|
+        yielder << mod if flavor_compatible?(mod, lowered)
+      end
+    end
+  end
+  private_class_method :each_dispatch_candidate
 
   # A meaningless string no real identifier scheme should claim. Used to find
   # the flavors whose grammar accepts anything.
   ROUTING_PROBE = "zzqx-nonsense-9714"
   private_constant :ROUTING_PROBE
 
-  # Unprefixed probe shapes for {accepts_bare?}: the bare (publisher-less)
-  # forms a grammar can accept, one representative per observed shape family.
-  # Measured acceptance over the registered flavors:
+  # Unprefixed probe shapes for the bare-acceptance classification: the bare
+  # (publisher-less) forms a grammar can accept, one representative per
+  # observed shape family. Measured acceptance over the registered flavors:
   #
   #   * "123" — a bare number (astm, iec, ieee, iso, nist, iana, adobe)
   #   * "1234-56" — a bare dash-number (ogc)
@@ -844,12 +876,22 @@ module Pubid
   # A flavor that parses ANY of these accepts unprefixed input, so the
   # dispatch prune (issue #803) may never drop it — its grammar does not
   # require a leading prefix, and a string carrying none of its prefixes can
-  # still be its identifier. Measured like {accepts_anything?}: probed, not
-  # listed, so a grammar that gains or loses the property is classified
-  # without anyone editing a constant.
+  # still be its identifier. The measured result is precomputed in
+  # {BARE_ACCEPTING_FLAVOR_KEYS}; the routing spec re-probes every flavor with
+  # these shapes so the table cannot silently drift from the grammars.
   BARE_FORM_PROBES = ["123", "1234-56", "abc", "TR 123", "978-1-56619-909-4",
                       "10.1234/foo", "AB/CD", "TS 1.1"].freeze
   private_constant :BARE_FORM_PROBES
+
+  # The flavors whose grammar accepts an unprefixed input, measured over
+  # {BARE_FORM_PROBES}. Precomputed instead of probed at runtime: probing a
+  # flavor calls its parser, which compiles its PARG grammar on a cold
+  # process — routing one prefixed string used to compile every flavor's
+  # grammar just to classify them.
+  BARE_ACCEPTING_FLAVOR_KEYS = %i[
+    3gpp adobe ashrae astm bsi doi doi_pfs iana iec ieee isbn iso nist ogc un
+  ].freeze
+  private_constant :BARE_ACCEPTING_FLAVOR_KEYS
 
   # True when +mod+'s grammar accepts an arbitrary slug.
   #
@@ -891,13 +933,27 @@ module Pubid
   # @return [Boolean]
   # @api private
   def self.flavor_compatible?(mod, lowered_string)
-    return true if accepts_bare?(mod)
+    # Prefix occurrence is a pure string scan and usually proves compatibility
+    # for a kept flavor. Check it before the {accepts_bare?} table lookup.
+    return true if prefix_occurs?(mod, lowered_string)
 
+    accepts_bare?(mod)
+  end
+  private_class_method :flavor_compatible?
+
+  # True when any declared prefix of +mod+ occurs in +lowered_string+ at a
+  # token-start position.
+  #
+  # @param mod [Module] a flavor module
+  # @param lowered_string [String] the input, downcased once by the caller
+  # @return [Boolean]
+  # @api private
+  def self.prefix_occurs?(mod, lowered_string)
     mod.prefixes.any? do |prefix|
       prefix_token_occurs?(lowered_string, prefix.downcase)
     end
   end
-  private_class_method :flavor_compatible?
+  private_class_method :prefix_occurs?
 
   # True when +lowered_prefix+ occurs in +lowered_string+ at a token-start
   # position: preceded by the start of the string or by a non-alphanumeric
@@ -926,26 +982,46 @@ module Pubid
   end
   private_class_method :prefix_token_occurs?
 
+  # Typographic dash code points that a flavor's normalizer folds to ASCII
+  # hyphen: HYPHEN U+2010, NON-BREAKING HYPHEN U+2011, FIGURE DASH U+2012,
+  # EN DASH U+2013, EM DASH U+2014, HORIZONTAL BAR U+2015 and MINUS SIGN
+  # U+2212.
+  DASH_VARIANTS = /[\u2010-\u2015\u2212]/
+  private_constant :DASH_VARIANTS
+
+  # True when +left+ and +right+ differ only by {DASH_VARIANTS} versus ASCII
+  # "-".
+  #
+  # @param left [String]
+  # @param right [String]
+  # @return [Boolean]
+  # @api private
+  def self.dash_equivalent?(left, right)
+    has_dash_left = left.match?(DASH_VARIANTS)
+    has_dash_right = right.match?(DASH_VARIANTS)
+    return false unless has_dash_left || has_dash_right
+
+    left.gsub(DASH_VARIANTS, "-") == right.gsub(DASH_VARIANTS, "-")
+  end
+  private_class_method :dash_equivalent?
+
   # True when +mod+'s grammar accepts an unprefixed input — a bare form none
   # of its prefixes leads. astm reads "123" as "ASTM 123", iec reads "CIE" as
   # "IEC CIE", isbn reads a bare ISBN, doi reads a bare "10.…": such a flavor
   # owns strings that carry no prefix token of its at all, so the dispatch
   # prune (issue #803) may never drop it from the walk.
   #
-  # Detected by probing ({BARE_FORM_PROBES}) rather than by a hardcoded list,
-  # like {accepts_anything?}: one probe round per flavor, memoised, so a
-  # grammar that gains or loses the property is classified without anyone
-  # remembering to edit a constant.
+  # Read from the precomputed {BARE_ACCEPTING_FLAVOR_KEYS} table, measured
+  # over {BARE_FORM_PROBES}. Probing at runtime is deliberately avoided:
+  # each probe parse compiled the flavor's PARG grammar on a cold process.
+  # The dispatch spec re-probes every registered flavor and fails when the
+  # table disagrees with the grammars.
   #
   # @param mod [Module] a flavor module
   # @return [Boolean]
   # @api private
   def self.accepts_bare?(mod)
-    store = Pubid::RactorSupport.store(self)
-    store[:accepts_bare] ||= {}
-    return store[:accepts_bare][mod] if store[:accepts_bare].key?(mod)
-
-    store[:accepts_bare][mod] = BARE_FORM_PROBES.any? { |p| parses_probe?(mod, p) }
+    BARE_ACCEPTING_FLAVOR_KEYS.include?(mod.prefix_flavor_key)
   end
   private_class_method :accepts_bare?
 

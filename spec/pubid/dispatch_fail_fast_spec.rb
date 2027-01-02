@@ -13,15 +13,13 @@ Pubid.eager_load_flavors!
 # accept the string: it declares prefix tokens, accepts no bare (unprefixed)
 # form, and none of its prefixes occurs anywhere in the string. A flavor
 # that accepts a bare form is never dropped, so sole-owner, ambiguous and
-# prefixed strings alike walk the survivors in the original order. The
-# one-time calibration that classifies each flavor (accepts_bare?,
-# accepts_anything?) is settled by {warm_calibration} before the spies are
-# installed, so the counts are routing invocations only.
+# prefixed strings alike walk the survivors in the original order. Bare
+# acceptance is a precomputed table (re-probed in the classification
+# example); the anything-goes memo is settled before the spies are installed,
+# so the counts are routing invocations only.
 RSpec.describe "Pubid.parse sound flavor-dispatch prune (#803)" do
-  # Settle the probe memos and the artifact loads: one prefixed parse probes
-  # every non-owning candidate's bare acceptance, one no-owner rejection
-  # settles the anything-goes classification, one normalizing owner parse
-  # settles its own.
+  # Warm the artifacts and any memoised routing state before the spies are
+  # installed, so the counts are routing invocations only.
   def warm_calibration
     ["ISO 9001:2015", "iec.60050", "OGC 06-121r9"]
       .each { |s| parse_calibrating(s) }
@@ -93,12 +91,8 @@ RSpec.describe "Pubid.parse sound flavor-dispatch prune (#803)" do
       .select { |mod| Pubid.send(:flavor_compatible?, mod, lowered) }
   end
 
-  # The flavors measured to accept a bare form (each probe shape's coverage
-  # is recorded on Pubid::BARE_FORM_PROBES' comment). Reads the memo only —
-  # any calibration parse here would run under the installed spies, so
-  # {warm_calibration} must have run first (dispatch_counts does). `bsi`
-  # joined with the Tranche A dotted-part round (pubid#912): the `TS 1.1`
-  # probe parses as a TechnicalSpecification (`TS 1-1` always did).
+  # The flavors classified as bare-accepting in the precomputed table. The
+  # fresh-probe example checks that table against the grammars.
   def bare_accepting_flavors
     @bare_accepting_flavors ||=
       Pubid::Registry.flavor_names.filter_map do |name|
@@ -118,6 +112,21 @@ RSpec.describe "Pubid.parse sound flavor-dispatch prune (#803)" do
       expect(bare_accepting_flavors.map(&:prefix_flavor_key)).to eq(
         %i[3gpp adobe ashrae astm bsi doi doi_pfs iana iec ieee isbn iso
            nist ogc un],
+      )
+    end
+
+    it "matches fresh probes of the registered grammars" do
+      probes = Pubid.const_get(:BARE_FORM_PROBES)
+      measured = Pubid::Registry.flavor_names.filter_map do |name|
+        mod = Pubid::Registry.get(name)
+        next unless mod.respond_to?(:prefixes)
+        next unless probes.any? { |p| Pubid.send(:parses_probe?, mod, p) }
+
+        mod.prefix_flavor_key
+      end
+
+      expect(measured).to match_array(
+        bare_accepting_flavors.map(&:prefix_flavor_key),
       )
     end
   end
@@ -289,6 +298,35 @@ RSpec.describe "Pubid.parse sound flavor-dispatch prune (#803)" do
       expect(Pubid.send(:dispatch_candidates, "AMD 11015", [])).to eq(
         [] + Pubid.send(:other_candidates, []),
       )
+    end
+
+    it "does not probe later flavors on a cold exact owner round trip" do
+      counts = Hash.new(0)
+      install_counting_spies(counts)
+
+      expect(Pubid.parse("GB/T 42589-2023").to_s).to eq("GB/T 42589-2023")
+      expect(counts.keys).to eq([Pubid::Gb])
+      expect(counts[Pubid::Gb]).to eq(1)
+    end
+
+    it "accepts a prefix owner parse differing only by dash spelling" do
+      counts = Hash.new(0)
+      install_counting_spies(counts)
+
+      parsed = Pubid.parse("GB/T 5271.17\u20142010")
+      expect(parsed).to be_a(Pubid::Gb::Identifier)
+      expect(parsed.to_s).to eq("GB/T 5271.17-2010")
+      expect(counts.keys).to eq([Pubid::Gb])
+      expect(counts[Pubid::Gb]).to eq(1)
+    end
+
+    it "recognizes Unicode dash variants only, not other differences" do
+      expect(Pubid.send(:dash_equivalent?, "GB/T 1\u20142010",
+                        "GB/T 1-2010")).to be(true)
+      expect(Pubid.send(:dash_equivalent?, "GB/T 1\u20132010",
+                        "GB/T 1\u2212-2010")).to be(false)
+      expect(Pubid.send(:dash_equivalent?, "GB/T 1—2010",
+                        "GB/T 1-2011")).to be(false)
     end
 
     it "matches a prefix occurring after a separator (co-published tail)" do
