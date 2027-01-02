@@ -5,10 +5,10 @@ module Pubid
   # Chinese Standard (GB) flavor.
   #
   # Covers national (GB), sector/industry (DB, QB, ZB, HB, JB, NY, YY, HJ,
-  # CJ, JG, MH, SL, DL, TB, TD, ...) and social-group (T/{ORG}) standards
-  # issued under the Chinese standards system. The mandate category is
-  # carried after a slash: T (recommended), Z (guideline), or omitted
-  # (mandatory).
+  # CJ, JG, MH, SL, DL, TB, TD, GM, ...) and social-group (T/{ORG})
+  # standards issued under the Chinese standards system. The mandate
+  # category is carried after a slash: T (recommended), Z (guideline), or
+  # omitted (mandatory).
   module Gb
     extend Pubid::PrefixesSupport
 
@@ -33,6 +33,7 @@ module Pubid
       DL DL/T
       TB TB/T
       TD TD/T
+      GM GM/T GM/Z
       T/
     ].freeze
 

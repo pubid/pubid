@@ -89,6 +89,28 @@ RSpec.describe Pubid::Gb::Identifier do
       end
     end
 
+    context "cryptography industry standard (GM/T)" do
+      subject(:parsed) { described_class.parse("GM/T 0062—2018") }
+
+      it "captures publisher code and mandate" do
+        expect(parsed.publisher.body).to eq("GM")
+        expect(parsed.mandate).to eq("T")
+      end
+
+      it "captures number and year" do
+        expect(parsed.number).to eq("0062")
+        expect(parsed.year).to eq("2018")
+      end
+
+      it "round-trips (em-dash normalized to ASCII dash)" do
+        expect(parsed.to_s).to eq("GM/T 0062-2018")
+      end
+
+      it "routes through Pubid.parse" do
+        expect(Pubid.parse("GM/T 0062—2018")).to be_a(described_class)
+      end
+    end
+
     context "social-group standard (T/{ORG})" do
       subject(:parsed) { described_class.parse("T/GZAEPI 001—2018") }
 
