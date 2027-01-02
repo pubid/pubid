@@ -91,6 +91,13 @@ jobs:
         # combination is excluded rather than run red. Drop a version from
         # this list once setup-ruby ships it for Windows.
         WINDOWS_UNAVAILABLE_RUBIES: '["4.1"]'
+        # The shared matrix also carries the experimental `mswin-4.1` MSVC
+        # Ruby 4.1 leg. setup-ruby rejects `mswin-*` on macOS and Linux, and
+        # on Windows the MSVC build sets neither RI_DEVKIT nor the MinGW
+        # toolchain parsanol's extension targets, so this leg cannot run on
+        # any runner. Excluded until ruby/setup-ruby and the extension build
+        # support it; drop it from this list when the leg becomes runnable.
+        UNAVAILABLE_RUBIES: '["mswin-4.1"]'
       run: |
         value="$(curl -L https://raw.githubusercontent.com/metanorma/ci/main/.github/workflows/ruby-matrix.json)"
         # Ruby 4.1 is a required leg here, not an experimental one. The
@@ -99,8 +106,9 @@ jobs:
         # `tests-passed` reports green with every 4.1 example failing. The
         # Windows 4.1 combination is excluded above, the way metanorma/ci's
         # prepare-rake does, until ruby/setup-ruby ships it.
-        value="$(printf '%s' "$value" | jq -c --argjson missing "$WINDOWS_UNAVAILABLE_RUBIES" '
-          .ruby |= map(if .version == "4.1" then .experimental = false else . end)
+        value="$(printf '%s' "$value" | jq -c --argjson missing "$WINDOWS_UNAVAILABLE_RUBIES" --argjson unavailable "$UNAVAILABLE_RUBIES" '
+          .ruby |= map(select(.version as $v | ($unavailable | index($v)) | not))
+          | .ruby |= map(if .version == "4.1" then .experimental = false else . end)
           | [.os[] | select(startswith("windows-"))] as $windows
           | [.ruby[] | select(.version as $v | $missing | index($v))] as $rubies
           | [$windows[] as $os | $rubies[] | {os: $os, ruby: .}] as $skip
