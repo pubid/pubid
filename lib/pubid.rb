@@ -819,11 +819,10 @@ module Pubid
   #
   # The prune is a filter over the full order, so yielding on demand produces
   # exactly the sequence {dispatch_candidates} returns. Lazily matters for a
-  # cold process: {flavor_compatible?} can trigger {accepts_bare?}'s probe
-  # parses, and each probe of a PARG flavor compiles its grammar. An exact
-  # round trip from the first candidate (the common prefixed case) returns
-  # from {parse_by_prefix} before any later candidate's compatibility is
-  # evaluated, so no other flavor's grammar is compiled just to route it.
+  # cold process: {flavor_compatible?} can reject without parsing (the
+  # precomputed {BARE_ACCEPTING_FLAVOR_KEYS} lookup and prefix scan are pure
+  # Ruby), and a later candidate need not be yielded at all once an earlier
+  # candidate satisfies {parse_by_prefix}.
   #
   # @param string [String] a human-readable identifier
   # @param prefix_owners [Array<Module>] see {candidates_by_prefix}
@@ -847,9 +846,9 @@ module Pubid
   ROUTING_PROBE = "zzqx-nonsense-9714"
   private_constant :ROUTING_PROBE
 
-  # Unprefixed probe shapes for {accepts_bare?}: the bare (publisher-less)
-  # forms a grammar can accept, one representative per observed shape family.
-  # Measured acceptance over the registered flavors:
+  # Unprefixed probe shapes for the bare-acceptance classification: the bare
+  # (publisher-less) forms a grammar can accept, one representative per
+  # observed shape family. Measured acceptance over the registered flavors:
   #
   #   * "123" — a bare number (astm, iec, ieee, iso, nist, iana, adobe)
   #   * "1234-56" — a bare dash-number (ogc)
@@ -865,12 +864,22 @@ module Pubid
   # A flavor that parses ANY of these accepts unprefixed input, so the
   # dispatch prune (issue #803) may never drop it — its grammar does not
   # require a leading prefix, and a string carrying none of its prefixes can
-  # still be its identifier. Measured like {accepts_anything?}: probed, not
-  # listed, so a grammar that gains or loses the property is classified
-  # without anyone editing a constant.
+  # still be its identifier. The measured result is precomputed in
+  # {BARE_ACCEPTING_FLAVOR_KEYS}; the routing spec re-probes every flavor with
+  # these shapes so the table cannot silently drift from the grammars.
   BARE_FORM_PROBES = ["123", "1234-56", "abc", "TR 123", "978-1-56619-909-4",
                       "10.1234/foo", "AB/CD", "TS 1.1"].freeze
   private_constant :BARE_FORM_PROBES
+
+  # The flavors whose grammar accepts an unprefixed input, measured over
+  # {BARE_FORM_PROBES}. Precomputed instead of probed at runtime: probing a
+  # flavor calls its parser, which compiles its PARG grammar on a cold
+  # process — routing one prefixed string used to compile every flavor's
+  # grammar just to classify them.
+  BARE_ACCEPTING_FLAVOR_KEYS = %i[
+    3gpp adobe ashrae astm bsi doi doi_pfs iana iec ieee isbn iso nist ogc un
+  ].freeze
+  private_constant :BARE_ACCEPTING_FLAVOR_KEYS
 
   # True when +mod+'s grammar accepts an arbitrary slug.
   #
@@ -913,15 +922,26 @@ module Pubid
   # @api private
   def self.flavor_compatible?(mod, lowered_string)
     # Prefix occurrence is a pure string scan and usually proves compatibility
-    # for a kept flavor. Check it before {accepts_bare?}: that probe calls
-    # {parse} on the flavor and can compile a PARG grammar on a cold process.
-    return true if mod.prefixes.any? do |prefix|
-      prefix_token_occurs?(lowered_string, prefix.downcase)
-    end
+    # for a kept flavor. Check it before the {accepts_bare?} table lookup.
+    return true if prefix_occurs?(mod, lowered_string)
 
     accepts_bare?(mod)
   end
   private_class_method :flavor_compatible?
+
+  # True when any declared prefix of +mod+ occurs in +lowered_string+ at a
+  # token-start position.
+  #
+  # @param mod [Module] a flavor module
+  # @param lowered_string [String] the input, downcased once by the caller
+  # @return [Boolean]
+  # @api private
+  def self.prefix_occurs?(mod, lowered_string)
+    mod.prefixes.any? do |prefix|
+      prefix_token_occurs?(lowered_string, prefix.downcase)
+    end
+  end
+  private_class_method :prefix_occurs?
 
   # True when +lowered_prefix+ occurs in +lowered_string+ at a token-start
   # position: preceded by the start of the string or by a non-alphanumeric
@@ -956,20 +976,17 @@ module Pubid
   # owns strings that carry no prefix token of its at all, so the dispatch
   # prune (issue #803) may never drop it from the walk.
   #
-  # Detected by probing ({BARE_FORM_PROBES}) rather than by a hardcoded list,
-  # like {accepts_anything?}: one probe round per flavor, memoised, so a
-  # grammar that gains or loses the property is classified without anyone
-  # remembering to edit a constant.
+  # Read from the precomputed {BARE_ACCEPTING_FLAVOR_KEYS} table, measured
+  # over {BARE_FORM_PROBES}. Probing at runtime is deliberately avoided:
+  # each probe parse compiled the flavor's PARG grammar on a cold process.
+  # The dispatch spec re-probes every registered flavor and fails when the
+  # table disagrees with the grammars.
   #
   # @param mod [Module] a flavor module
   # @return [Boolean]
   # @api private
   def self.accepts_bare?(mod)
-    store = Pubid::RactorSupport.store(self)
-    store[:accepts_bare] ||= {}
-    return store[:accepts_bare][mod] if store[:accepts_bare].key?(mod)
-
-    store[:accepts_bare][mod] = BARE_FORM_PROBES.any? { |p| parses_probe?(mod, p) }
+    BARE_ACCEPTING_FLAVOR_KEYS.include?(mod.prefix_flavor_key)
   end
   private_class_method :accepts_bare?
 
