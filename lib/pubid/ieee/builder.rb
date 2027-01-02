@@ -16,10 +16,6 @@ module Pubid
         "Jun" => "06", "Jul" => "07", "Aug" => "08", "Sep" => "09",
         "Oct" => "10", "Nov" => "11", "Dec" => "12",
       }.freeze
-      # The glued WD iteration spelling ("ISO/IEC/IEEE P42010.WD4:2019(E)"):
-      # UpdateCodes re-spells it to the ".YYYY/Dn" face; the builder folds
-      # its year back into the draft designator (pubid#955).
-      WD_ITERATION_FORM = /\.WD\d+(?:\.\d+)?:\d{4}\(E\)\z/i
       attr_accessor :original_input, :parser_input
       attr_reader :identifier_class
 
@@ -571,20 +567,20 @@ module Pubid
 
         identifier_class = determine_identifier_class(attributes)
         rename_supplement_keys(attributes)
-        fold_wd_iteration_year(attributes, identifier_class)
+        fold_project_draft_year(attributes, identifier_class)
         identifier_class.new(**attributes)
       end
 
-      # The glued WD iteration ("ISO/IEC/IEEE P42010.WD4:2019(E)"): UpdateCodes
-      # re-spells it to the ".YYYY/Dn" joint face, which parses to a project
-      # draft carrying `year` and a bare D-ordinal beside the draft-derived
-      # stage. The canonical identity — the plainer "P42010/D4, 2019"
-      # spelling's — folds the year into the draft designator ("D4, 2019")
-      # and carries neither year nor stage. Fold here so the spelling
-      # normalizes in one parse (pubid#955).
-      def fold_wd_iteration_year(attributes, identifier_class)
+      # A project draft carrying a separate `year` and a bare D-ordinal
+      # ("ISO/IEC/IEEE P23026.2013™/D2", "ISO/IEC/IEEE P42010.2019/D4", and
+      # the ".YYYY/Dn" face UpdateCodes produces for the glued WD iteration
+      # "ISO/IEC/IEEE P42010.WD4:2019(E)"): the canonical identity — the
+      # plainer "P23026™/D2, 2013" spelling's — folds the year into the
+      # draft designator ("D2, 2013") and carries neither year nor the
+      # draft-derived stage. Fold here so these spellings normalize in one
+      # parse (pubid#955; P23026 alias rows).
+      def fold_project_draft_year(attributes, identifier_class)
         return unless identifier_class == Identifiers::ProjectDraftIdentifier
-        return unless original_input.to_s.match?(WD_ITERATION_FORM)
 
         draft = attributes[:draft].to_s.delete_prefix("/")
         return unless attributes[:year] && draft.match?(/\AD\d+(?:\.\d+)?\z/)
@@ -592,8 +588,14 @@ module Pubid
         attributes[:draft] = "#{draft}, #{attributes[:year]}"
         attributes.delete(:draft_obj)
         attributes.delete(:year)
-        attributes.delete(:typed_stage)
-        attributes.delete(:type)
+        # A joint multi-publisher draft is the joint project-draft identity
+        # (no type/stage columns, rendered with the Draft word); a
+        # single-publisher IEEE project draft keeps its type/stage columns
+        # (the renderer drops the type word via the stage's project_status).
+        if attributes[:copublisher] && !attributes[:copublisher].empty?
+          attributes.delete(:typed_stage)
+          attributes.delete(:type)
+        end
       end
 
       # Supplement wrappers (Corrigendum/Amendment/Conformance/Interpretation)

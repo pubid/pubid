@@ -78,4 +78,54 @@ RSpec.describe "IEEE one-shot normalization (pubid#955)" do
       expect(id.to_hash).to eq(Pubid::Ieee.parse(canonical).to_hash)
     end
   end
+
+  describe "the dotted-year joint draft aliases" do
+    {
+      "ISO/IEC/IEEE P23026.2013™/D2" =>
+        ["ISO/IEC/IEEE Draft P23026™/D2, 2013",
+         "urn:ieee:iso-iec-ieee:23026:draft./D2, 2013", "D2, 2013"],
+      "ISO/IEC/IEEE P23026.2014™/D3" =>
+        ["ISO/IEC/IEEE Draft P23026™/D3, 2014",
+         "urn:ieee:iso-iec-ieee:23026:draft./D3, 2014", "D3, 2014"],
+    }.each do |spelling, (canonical, urn, draft)|
+      context "for #{spelling.inspect}" do
+        let(:id) { Pubid::Ieee.parse(spelling) }
+
+        it "folds the year into the draft designator" do
+          expect(id).to be_a(Pubid::Ieee::Identifiers::ProjectDraftIdentifier)
+          expect(id.to_hash).to eq(
+            "_type" => "pubid:ieee:project-draft-identifier",
+            "number" => "23026",
+            "publisher" => "ISO",
+            "copublisher" => %w[IEC IEEE],
+            "draft" => draft,
+            "trademark" => true,
+            "project_marker" => true,
+          )
+        end
+
+        it "renders the canonical human in one parse" do
+          expect(id.to_s).to eq(canonical)
+          expect(id.to_urn).to eq(urn)
+        end
+
+        it "equals the canonical human's identity" do
+          expect(id.to_hash).to eq(Pubid::Ieee.parse(canonical).to_hash)
+        end
+      end
+    end
+  end
+
+  describe "a single-publisher IEEE dotted-year draft" do
+    let(:id) { Pubid::Ieee.parse("IEEE P802.3-2013/D2") }
+
+    it "folds the year while keeping the type/stage columns" do
+      expect(id.to_s).to eq("IEEE P802.3/D2, 2013")
+      expect(id.to_urn).to eq("urn:ieee:ieee:p:802.3:draft./D2, 2013")
+      expect(id.to_hash).to include(
+        "draft" => "D2, 2013", "type" => "P", "stage" => "D2"
+      )
+      expect(id.to_hash).not_to have_key("year")
+    end
+  end
 end
