@@ -470,15 +470,15 @@ flavor), which machine-checks, for **every** corpus identifier:
 | (d) path-safe | `/\Aurn:pubid:[A-Za-z0-9._~,()\-:]+\z/`, no `::`, no trailing `:` |
 | (e) facet-cut | with every `f` group cut, the decoded identifier is `==`, hash-equal and `===` to the full one |
 
-**Measured at this draft's revision** (pubid `main` @ `2eff817a`, pubid
-2.0.120, 2027-01-02, by the contract spec's input-counting method):
-**123,736 unique pass-corpus identifiers across 59 flavors**, each of which
+**Measured at this draft's revision** (pubid `main` @ `15435bf8`, pubid
+2.0.121, 2027-01-02, by the contract spec's input-counting method):
+**123,741 unique pass-corpus identifiers across 59 flavors**, each of which
 emits, round-trips, collides with nothing and stays path-safe. (The previous
-revision recorded 120,947 unique identifiers across 59 flavors at pubid
-`873ef275`; the program figure quoted in issue #789, 100,081, is the same
-attestation at its writing date — the corpus grows with every classification
-round.) adobe and sae, which have no fixture corpus, are exercised over a
-fixed literal list. Reproduce with:
+revision recorded 123,736 unique identifiers across 59 flavors at pubid
+`2eff817a` / 2.0.120; the program figure quoted in issue #789, 100,081, is
+the same attestation at its writing date — the corpus grows with every
+classification round.) adobe and sae, which have no fixture corpus, are
+exercised over a fixed literal list. Reproduce with:
 
 ```
 bundle exec rspec spec/pubid/pubid_urn_contract_spec.rb
@@ -492,8 +492,8 @@ mirror (pubid-ts) regenerates its fixtures from the corpus and is gated to
 parity at its landing; the stage-slot gaps found then — 30.20/50.00/dcor/dish
 — were closed gem- and mirror-side by pubid#787, which regenerated the parity
 fixtures; the current parity fixture carries 57 flavors / 148,391 URNs with 0
-hash overrides, regenerated at pubid-ts 0.1.129). The Rust mirror (pubid-rs)
-follows the same testsuite corpus (vendored slices at 102429d9, 0.1.15). The
+hash overrides, regenerated at pubid-ts 0.1.130). The Rust mirror (pubid-rs)
+follows the same testsuite corpus (vendored slices at 102429d9, 0.1.16). The
 grammars themselves are language-independent artifacts shared by all three
 implementations (pubid-grammar).
 
